@@ -17,7 +17,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v2.0 • 3D-Hohlkehlen • 3+2 Senkbohrungen • Wasserdichtes STL
+            v2.1 • Weiche 3D-Hohlkehlen • 3+2 Senkbohrungen • Wasserdichtes STL
           </span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -355,7 +355,7 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v2.0 • 3D-Hohlkehlen • 3+2 Bohrungen • STL",
+      appBadge: "v2.1 • Weiche 3D-Hohlkehlen • 3+2 Bohrungen • STL",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: "Druckfertige .STL herunterladen",
       calcStl: "Berechne Fein-STL...",
@@ -429,7 +429,7 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v2.0 • 3D Fluted Web • 3+2 Holes • Watertight STL",
+      appBadge: "v2.1 • Smooth 3D Fluted Web • 3+2 Holes • Watertight STL",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download Printable .STL",
       calcStl: "Generating High-Res STL...",
@@ -503,7 +503,7 @@
     },
     es: {
       appTitle: "Estudio de Soporte Biónico",
-      appBadge: "v2.0 • Canaladuras 3D • 3+2 Taladros • STL Estanco",
+      appBadge: "v2.1 • Canaladuras 3D Suaves • 3+2 Taladros • STL Estanco",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar archivo .STL imprimible",
       calcStl: "Generando STL fino...",
@@ -577,7 +577,7 @@
     },
     fr: {
       appTitle: "Studio d'Équerre Bionique",
-      appBadge: "v2.0 • Cannelures 3D • 3+2 Trous • STL Étanche",
+      appBadge: "v2.1 • Cannelures 3D Douces • 3+2 Trous • STL Étanche",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger le .STL imprimable",
       calcStl: "Calcul du maillage STL...",
@@ -651,7 +651,7 @@
     },
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
-      appBadge: "v2.0 • Canais 3D • 3+2 Furos • STL Estanque",
+      appBadge: "v2.1 • Canais 3D Suaves • 3+2 Furos • STL Estanque",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar arquivo .STL pronto",
       calcStl: "Gerando malha STL...",
@@ -725,7 +725,7 @@
     },
     zh: {
       appTitle: "仿生层板托架设计工作室",
-      appBadge: "v2.0 • 3D纵槽筋 • 3+2 沉头孔 • 水密STL",
+      appBadge: "v2.1 • 柔顺3D纵槽筋 • 3+2 沉头孔 • 水密STL",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载可打印 .STL 文件",
       calcStl: "正在生成高精度 STL...",
@@ -799,7 +799,7 @@
     },
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
-      appBadge: "v2.0 • 立体3D縦溝 • 3+2 皿穴 • 完全水密STL",
+      appBadge: "v2.1 • 滑らか立体3D縦溝 • 3+2 皿穴 • 完全水密STL",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: "印刷用 .STL をダウンロード",
       calcStl: "高精度STLを生成中...",
@@ -1101,10 +1101,10 @@
     const L = p.L, H = p.H, B = p.B, hw = B * 0.5;
     const sx = L / 300.0, sy = H / 205.0;
 
-    // Exact 1:1 SolidCraft Extruded-Spline Web & 3 Organic Cutout Windows
+    // Exact 1:1 SolidCraft Extruded-Spline Web & 3 Organic Cutout Windows (v2.1 reinforced lower arch)
     const archCtrl = [
-      [256, 203.2], [234, 194], [204, 182], [174, 169], [142, 154],
-      [112, 136], [86, 116], [65, 95], [48, 74], [34, 53], [19, 34], [1.8, 22]
+      [256, 203.2], [234, 194], [204, 181], [174, 167], [142, 151],
+      [112, 132], [86, 111], [65, 89], [48, 67], [34, 46], [20, 28], [1.8, 18]
     ];
     const polyOuter = polyBBox([[1.8 * sx, 203.2 * sy]].concat(sampleCatmullRomPolygon(archCtrl, false, 4, sx, sy)));
     const polyW1 = polyBBox(sampleCatmullRomPolygon([
@@ -1116,8 +1116,8 @@
       [77, 162], [56, 145], [32, 131], [13, 127.5], [5.5, 139]
     ], true, 4, sx, sy));
     const polyW3 = polyBBox(sampleCatmullRomPolygon([
-      [2, 69], [5.5, 85], [19, 99], [43, 115], [65, 127.5], [75, 125.5],
-      [71, 115], [53, 94], [34, 71], [16, 51], [5.5, 54]
+      [2, 72], [5.5, 88], [19, 102], [41, 116], [63, 128],
+      [72, 125], [67, 114], [49, 94], [30, 72], [14, 56], [5, 59]
     ], true, 4, sx, sy));
 
     const minX = -2.2, maxX = L + 2.2;
@@ -1130,8 +1130,10 @@
     const n2D = nx * ny;
     const strideZ = n2D;
 
-    // 1) Fast 2D Planar Web + 3 Windows Signed Distance Field (independent of Z)
+    // 1) Fast 2D Planar Web + 3 Windows Signed Distance Field + 2-pass Gaussian blur
     const web2D = new Float32Array(n2D);
+    const distInSmooth = new Float32Array(n2D);
+    const invSx = 1.0 / Math.max(0.35, sx);
     for (let iy = 0; iy < ny; iy++) {
       const y = minY + iy * step3D;
       const row = iy * nx;
@@ -1146,20 +1148,48 @@
           d = Math.max(dOut, -d1, -d2, -d3);
         }
         web2D[row + ix] = d;
+        distInSmooth[row + ix] = d < 0.0 ? (-d * invSx) : 0.0;
       }
     }
 
-    // 2) Evaluate Sculpted 3D Fluted & Z-Flared Slices (3 Wall + 2 Shelf Countersunk Holes)
-    const wallY = [154.0 * sy, 70.0 * sy, 15.5 * sy];
+    const distInTmp = new Float32Array(n2D);
+    const blurR = Math.max(2, Math.round(2.6 * sx / step3D));
+    const blurInv = 1.0 / (2 * blurR + 1);
+    for (let pass = 0; pass < 2; pass++) {
+      for (let iy = 0; iy < ny; iy++) {
+        const row = iy * nx;
+        for (let ix = 0; ix < nx; ix++) {
+          let sum = 0.0;
+          for (let k = -blurR; k <= blurR; k++) {
+            const jx = ix + k < 0 ? 0 : (ix + k >= nx ? nx - 1 : ix + k);
+            sum += distInSmooth[row + jx];
+          }
+          distInTmp[row + ix] = sum * blurInv;
+        }
+      }
+      for (let ix = 0; ix < nx; ix++) {
+        for (let iy = 0; iy < ny; iy++) {
+          let sum = 0.0;
+          for (let k = -blurR; k <= blurR; k++) {
+            const jy = iy + k < 0 ? 0 : (iy + k >= ny ? ny - 1 : iy + k);
+            sum += distInTmp[jy * nx + ix];
+          }
+          distInSmooth[iy * nx + ix] = sum * blurInv;
+        }
+      }
+    }
+
+    // 2) Evaluate Sculpted 3D Fluted & Z-Flared Slices (v2.1 smooth contours + 3+2 holes)
+    const wallY = [154.0 * sy, 72.5 * sy, 14.5 * sy];
     const shelfX = [48.0 * sx, 274.0 * sx];
     const rWallShaft = (p.wallScrewD + 0.5) * 0.5, rWallHead = (p.wallScrewD * 2.0 + 0.6) * 0.5;
     const rShelfShaft = (p.shelfScrewD + 1.0) * 0.5, rShelfHead = (p.shelfScrewD * 2.1 + 1.4) * 0.5;
 
-    const rEdge = 2.0 * sx;
+    const rEdge = 2.2 * sx;
     const rTongueW = Math.min(hw * 0.45, Math.max(3.0, 5.2 * sx));
     const rTongueS = Math.min(hw * 0.50, Math.max(3.5, 6.2 * sx));
-    const kCornerXY = 6.0 * sx;
-    const kRoot = 14.0 * sx;
+    const kCornerXY = 7.0 * sx;
+    const kRoot = 16.5 * sx;
     const hScale = Math.pow(sx, 0.55) * Math.pow(p.loadScale, 0.35);
 
     const grid = new Float32Array(nx * ny * nz);
@@ -1193,20 +1223,20 @@
           const dFlanges = Math.hypot(Math.max(qf1, 0), Math.max(qf2, 0)) + Math.min(Math.max(qf1, qf2), 0) - rEdge;
 
           const d2 = web2D[i2];
-          const distIn = Math.max(0.0, -d2) / Math.max(0.35, sx);
+          const dSmooth = distInSmooth[i2];
 
-          const dr = (distIn - 3.3) / 2.5;
-          const ridge = 2.35 * Math.exp(-dr * dr);
+          const dr = (dSmooth - 3.8) / 3.4;
+          const ridge = 1.45 * Math.exp(-dr * dr);
 
-          const tFlute = Math.max(0.0, Math.min(1.0, (distIn - 3.8) / 6.0));
-          const flute = 2.4 * (tFlute * tFlute * (3.0 - 2.0 * tFlute));
+          const tFlute = Math.max(0.0, Math.min(1.0, (dSmooth - 3.5) / 8.0));
+          const flute = 1.35 * (tFlute * tFlute * (3.0 - 2.0 * tFlute));
 
           const uWall = Math.exp(-Math.pow(Math.max(0.0, x - p.TPlate) / (28.0 * sx), 2.0));
           const flare = Math.max(uWall * wallHWeight, uShelf);
 
-          const hBase = (6.3 + ridge - flute * (1.0 - 0.50 * flare)) * hScale;
-          const hLocal = Math.min(hw - 0.9 * sx, hBase + (hw * 0.93 - hBase) * flare);
-          const rRim = Math.min(hLocal * 0.86, 6.4 * hScale);
+          const hBase = (6.8 + ridge - flute * (1.0 - 0.55 * flare)) * hScale;
+          const hLocal = Math.min(hw - 0.9 * sx, hBase + (hw * 0.94 - hBase) * flare);
+          const rRim = Math.min(hLocal * 0.90, 6.8 * hScale);
 
           const qx = d2 + rRim;
           const qz = absZ - (hLocal - rRim);
@@ -1789,7 +1819,7 @@
       if (geoSig !== lastGeoSignature || bracketVertCount === 0) {
         const t0 = performance.now();
         const step3 = Math.max(1.35, Math.min(2.1, p.L / 155));
-        const mesh = generateTrue3DMesh(p, step3, 4);
+        const mesh = generateTrue3DMesh(p, step3, 7);
         lastVolumeCm3 = mesh.volCm3;
         lastAreaCm2 = mesh.areaCm2;
         lastGeoSignature = geoSig;

@@ -247,7 +247,7 @@ namespace BionicShelfGenerator
 
             Vec3f[] tmpV = new Vec3f[nv];
             float[] wts = { 0.45f, -0.47f };
-            for (int it = 0; it < 6; it++)
+            for (int it = 0; it < 10; it++)
             {
                 for (int pass = 0; pass < 2; pass++)
                 {
@@ -310,7 +310,7 @@ namespace BionicShelfGenerator
             }
 
             Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
-                "[v2.0] L={0}xH={1}xB={2}mm (BBox [{3:F2}..{4:F2}] x [{5:F2}..{6:F2}] x [{7:F2}..{8:F2}]) | Tris={9} | Watertight={10} (bnd={11},nm={12}) | Vol={13:F1}cm3",
+                "[v2.1] L={0}xH={1}xB={2}mm (BBox [{3:F2}..{4:F2}] x [{5:F2}..{6:F2}] x [{7:F2}..{8:F2}]) | Tris={9} | Watertight={10} (bnd={11},nm={12}) | Vol={13:F1}cm3",
                 p.L, p.H, p.B, bMinX, bMaxX, bMinY, bMaxY, bMinZ, bMaxZ, tris.Count / 3, (bnd == 0 && nonMan == 0), bnd, nonMan, vol / 1000.0));
 
             if (!string.IsNullOrWhiteSpace(heroPng) || !string.IsNullOrWhiteSpace(fourViewPng))
@@ -330,7 +330,7 @@ namespace BionicShelfGenerator
             {
                 byte[] hdr = new byte[80];
                 byte[] txt = Encoding.ASCII.GetBytes(string.Format(CultureInfo.InvariantCulture,
-                    "Bionischer Regalhalter v2.0 {0:F0}x{1:F0}x{2:F0}mm (Fluted 3D SDF)", p.L, p.H, p.B));
+                    "Bionischer Regalhalter v2.1 {0:F0}x{1:F0}x{2:F0}mm (Smooth Fluted 3D SDF)", p.L, p.H, p.B));
                 Array.Copy(txt, hdr, Math.Min(txt.Length, 80));
                 bw.Write(hdr);
                 bw.Write((uint)(tris.Count / 3));
@@ -377,7 +377,7 @@ namespace BionicShelfGenerator
                 {
                     sw.Write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
                              "<model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n" +
-                             "  <metadata name=\"Title\">Bionischer Regalhalter v2.0</metadata>\n" +
+                             "  <metadata name=\"Title\">Bionischer Regalhalter v2.1</metadata>\n" +
                              "  <resources>\n" +
                              "    <object id=\"1\" type=\"model\">\n" +
                              "      <mesh>\n" +

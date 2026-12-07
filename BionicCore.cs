@@ -144,9 +144,9 @@ namespace BionicShelfGenerator
             double sy = p.H / 205.0;
 
             double[,] archCtrl = {
-                {256.0, 203.2}, {234.0, 194.0}, {204.0, 182.0}, {174.0, 169.0}, {142.0, 154.0},
-                {112.0, 136.0}, {86.0, 116.0}, {65.0, 95.0}, {48.0, 74.0}, {34.0, 53.0},
-                {19.0, 34.0}, {1.8, 22.0}
+                {256.0, 203.2}, {234.0, 194.0}, {204.0, 181.0}, {174.0, 167.0}, {142.0, 151.0},
+                {112.0, 132.0}, {86.0, 111.0}, {65.0, 89.0}, {48.0, 67.0}, {34.0, 46.0},
+                {20.0, 28.0}, {1.8, 18.0}
             };
             double[] ax, ay;
             SampleCatmullRomPolygon(archCtrl, false, 6, sx, sy, out ax, out ay);
@@ -169,8 +169,8 @@ namespace BionicShelfGenerator
             SampleCatmullRomPolygon(w2Ctrl, true, 6, sx, sy, out win2X, out win2Y);
 
             double[,] w3Ctrl = {
-                {2.0, 69.0}, {5.5, 85.0}, {19.0, 99.0}, {43.0, 115.0}, {65.0, 127.5},
-                {75.0, 125.5}, {71.0, 115.0}, {53.0, 94.0}, {34.0, 71.0}, {16.0, 51.0}, {5.5, 54.0}
+                {2.0, 72.0}, {5.5, 88.0}, {19.0, 102.0}, {41.0, 116.0}, {63.0, 128.0},
+                {72.0, 125.0}, {67.0, 114.0}, {49.0, 94.0}, {30.0, 72.0}, {14.0, 56.0}, {5.0, 59.0}
             };
             SampleCatmullRomPolygon(w3Ctrl, true, 6, sx, sy, out win3X, out win3Y);
         }
@@ -234,6 +234,8 @@ namespace BionicShelfGenerator
 
             // 1. Precompute 2D signed distance field of planar web + 3 windows
             float[] web2D = new float[n2D];
+            float[] distInRaw = new float[n2D];
+            double invSx = 1.0 / Math.Max(0.35, sx);
             Parallel.For(0, nyL, iy =>
             {
                 double y = minYL + iy * step;
@@ -251,22 +253,62 @@ namespace BionicShelfGenerator
                         d = Math.Max(dOut, Math.Max(-d1, Math.Max(-d2, -d3)));
                     }
                     web2D[row + ix] = (float)d;
+                    distInRaw[row + ix] = d < 0.0 ? (float)(-d * invSx) : 0.0f;
                 }
             });
 
-            // 2. Sculpted 3D fluted & flared field parameters
-            double[] wallY = { 154.0 * sy, 70.0 * sy, 15.5 * sy };
+            // 1b. Two-pass separable 2D box blur (Gaussian approximation) eliminates medial Voronoi creases
+            float[] distInTmp = new float[n2D];
+            float[] distInSmooth = new float[n2D];
+            Array.Copy(distInRaw, distInSmooth, n2D);
+            int blurR = Math.Max(2, (int)Math.Round(2.6 * sx / step));
+            float blurInv = 1.0f / (2 * blurR + 1);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Parallel.For(0, nyL, iy =>
+                {
+                    int row = iy * nxL;
+                    for (int ix = 0; ix < nxL; ix++)
+                    {
+                        float sum = 0.0f;
+                        for (int k = -blurR; k <= blurR; k++)
+                        {
+                            int jx = ix + k;
+                            if (jx < 0) jx = 0; else if (jx >= nxL) jx = nxL - 1;
+                            sum += distInSmooth[row + jx];
+                        }
+                        distInTmp[row + ix] = sum * blurInv;
+                    }
+                });
+                Parallel.For(0, nxL, ix =>
+                {
+                    for (int iy = 0; iy < nyL; iy++)
+                    {
+                        float sum = 0.0f;
+                        for (int k = -blurR; k <= blurR; k++)
+                        {
+                            int jy = iy + k;
+                            if (jy < 0) jy = 0; else if (jy >= nyL) jy = nyL - 1;
+                            sum += distInTmp[jy * nxL + ix];
+                        }
+                        distInSmooth[iy * nxL + ix] = sum * blurInv;
+                    }
+                });
+            }
+
+            // 2. Sculpted 3D fluted & flared field parameters (v2.1 softer organic contours)
+            double[] wallY = { 154.0 * sy, 72.5 * sy, 14.5 * sy };
             double[] shelfX = { 48.0 * sx, 274.0 * sx };
             double rWallShaft = (p.WallScrewD + 0.5) * 0.5;
             double rWallHead  = (p.WallScrewD * 2.0 + 0.6) * 0.5;
             double rShelfShaft = (p.ShelfScrewD + 1.0) * 0.5;
             double rShelfHead  = (p.ShelfScrewD * 2.1 + 1.4) * 0.5;
 
-            double rEdge = 2.0 * sx;
+            double rEdge = 2.2 * sx;
             double rTongueW = Math.Min(hw * 0.45, Math.Max(3.0, 5.2 * sx));
             double rTongueS = Math.Min(hw * 0.50, Math.Max(3.5, 6.2 * sx));
-            double kCornerXY = 6.0 * sx;
-            double kRoot   = 14.0 * sx;
+            double kCornerXY = 7.0 * sx;
+            double kRoot   = 16.5 * sx;
             double hScale  = Math.Pow(sx, 0.55) * Math.Pow(p.LoadScale, 0.35);
 
             float[] grid = new float[nx * ny * nz];
@@ -307,22 +349,22 @@ namespace BionicShelfGenerator
                         double dFlanges = Math.Sqrt(Math.Max(qf1, 0.0) * Math.Max(qf1, 0.0) + Math.Max(qf2, 0.0) * Math.Max(qf2, 0.0))
                                         + Math.Min(Math.Max(qf1, qf2), 0.0) - rEdge;
 
-                        // B. Bionic Web: raised tendon rim + concave longitudinal flute + 3D Z-flare to flanges
+                        // B. Bionic Web: silky Gaussian-blurred longitudinal flutes + raised tendon rims + Z-flare
                         double d2 = web2D[i2];
-                        double distIn = Math.Max(0.0, -d2) / Math.Max(0.35, sx);
+                        double dSmooth = distInSmooth[i2];
 
-                        double dr = (distIn - 3.3) / 2.5;
-                        double ridge = 2.35 * Math.Exp(-dr * dr);
+                        double dr = (dSmooth - 3.8) / 3.4;
+                        double ridge = 1.45 * Math.Exp(-dr * dr);
 
-                        double tFlute = Math.Max(0.0, Math.Min(1.0, (distIn - 3.8) / 6.0));
-                        double flute = 2.4 * (tFlute * tFlute * (3.0 - 2.0 * tFlute));
+                        double tFlute = Math.Max(0.0, Math.Min(1.0, (dSmooth - 3.5) / 8.0));
+                        double flute = 1.35 * (tFlute * tFlute * (3.0 - 2.0 * tFlute));
 
                         double uWall = Math.Exp(-Math.Pow(Math.Max(0.0, x - p.TPlate) / (28.0 * sx), 2.0));
                         double flare = Math.Max(uWall * wallHWeight, uShelf);
 
-                        double hBase = (6.3 + ridge - flute * (1.0 - 0.50 * flare)) * hScale;
-                        double hLocal = Math.Min(hw - 0.9 * sx, hBase + (hw * 0.93 - hBase) * flare);
-                        double rRim = Math.Min(hLocal * 0.86, 6.4 * hScale);
+                        double hBase = (6.8 + ridge - flute * (1.0 - 0.55 * flare)) * hScale;
+                        double hLocal = Math.Min(hw - 0.9 * sx, hBase + (hw * 0.94 - hBase) * flare);
+                        double rRim = Math.Min(hLocal * 0.90, 6.8 * hScale);
 
                         double qx = d2 + rRim;
                         double qz = absZ - (hLocal - rRim);
