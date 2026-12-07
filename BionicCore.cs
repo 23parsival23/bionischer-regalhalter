@@ -20,7 +20,7 @@ namespace BionicShelfGenerator
         public Vec3f Normalized()
         {
             float l = Length;
-            return l > 1e-8f ? new Vec3f(X / l, Y / l, Z / l) : new Vec3f(0, 0, 1);
+            return l > 1e-8f ? new Vec3f(X / l, Y / l, Z / l) : new Vec3f(0f, 0f, 1f);
         }
     }
 
@@ -32,101 +32,170 @@ namespace BionicShelfGenerator
         public double WallScrewD = 6.0;
         public double ShelfScrewD = 4.5;
 
-        // Derived dimensions matching the reference 300 x 205 x 30 mm bionic aesthetic
-        public double L;      // Shelf arm length (mm)
-        public double H;      // Wall leg height (mm)
-        public double B;      // Strap width (mm)
-        public double TPlate; // Flat mounting strap thickness (mm)
+        public double L;      // Shelf arm length (mm, X-axis)
+        public double H;      // Wall leg height (mm, Y-axis)
+        public double B;      // Strap width (mm, Z-axis)
+        public double TPlate; // Mounting flange base thickness (mm)
         public double LoadScale;
         public double SizeScale;
 
         public void ComputeAdaptive()
         {
-            // Match exact 300 x 205 x 30 proportions at 300mm depth, scaling smoothly for other depths
             L = Math.Round(Math.Max(120.0, ShelfDepthMm));
             H = Math.Round(L * (205.0 / 300.0));
             SizeScale = L / 300.0;
 
             double momentNm = ((TargetLoadKg + 3.0) * 9.81 / Math.Max(2, BracketCount)) * 1.12 * (ShelfDepthMm * 0.00055);
-            LoadScale = Math.Max(0.85, Math.Min(1.45, Math.Pow(Math.Max(6.0, momentNm) / 38.0, 0.22)));
+            LoadScale = Math.Max(0.85, Math.Min(1.45, Math.Pow(Math.Max(6.0, momentNm) / 48.0, 0.22)));
 
-            B = Math.Round(Math.Max(22.0, Math.Min(42.0, 30.0 * Math.Pow(SizeScale, 0.55) * Math.Pow(LoadScale, 0.5))));
-            TPlate = Math.Round(Math.Max(6.5, Math.Min(11.5, 7.6 * Math.Pow(SizeScale, 0.45) * LoadScale)), 1);
+            B = Math.Round(Math.Max(22.0, Math.Min(42.0, 30.0 * Math.Pow(SizeScale, 0.55) * Math.Pow(LoadScale, 0.45))));
+            TPlate = Math.Round(Math.Max(6.0, Math.Min(11.0, 7.2 * Math.Pow(SizeScale, 0.50) * Math.Pow(LoadScale, 0.35))), 1);
         }
     }
 
     public class True3DBionicField
     {
         private readonly BracketParams p;
-        private double[] archX, archY, archRxy, archRz;
-        private double[] midX, midY, midRxy, midRz;
-        private double[] forkX, forkY, forkRxy, forkRz;
+        private double[] outerX, outerY;
+        private double[] win1X, win1Y;
+        private double[] win2X, win2Y;
+        private double[] win3X, win3Y;
 
         public True3DBionicField(BracketParams pars)
         {
             p = pars;
             p.ComputeAdaptive();
-            InitCurves();
+            InitPolygons();
         }
 
-        private static void Bez(double t, double x0, double y0, double x1, double y1, double x2, double y2, out double x, out double y)
+        private static void EvalCentripetalCR(
+            double p0x, double p0y, double p1x, double p1y,
+            double p2x, double p2y, double p3x, double p3y,
+            double t, out double ox, out double oy)
         {
-            double u = 1.0 - t;
-            x = u * u * x0 + 2.0 * u * t * x1 + t * t * x2;
-            y = u * u * y0 + 2.0 * u * t * y1 + t * t * y2;
+            double d01 = Math.Max(1e-4, Math.Sqrt(Math.Sqrt((p1x - p0x) * (p1x - p0x) + (p1y - p0y) * (p1y - p0y))));
+            double d12 = Math.Max(1e-4, Math.Sqrt(Math.Sqrt((p2x - p1x) * (p2x - p1x) + (p2y - p1y) * (p2y - p1y))));
+            double d23 = Math.Max(1e-4, Math.Sqrt(Math.Sqrt((p3x - p2x) * (p3x - p2x) + (p3y - p2y) * (p3y - p2y))));
+            double t0 = 0.0, t1 = t0 + d01, t2 = t1 + d12, t3 = t2 + d23;
+            double u = t1 + t * d12;
+
+            double f01 = (u - t0) / (t1 - t0), f12 = (u - t1) / (t2 - t1), f23 = (u - t2) / (t3 - t2);
+            double a1x = p0x + (p1x - p0x) * f01, a1y = p0y + (p1y - p0y) * f01;
+            double a2x = p1x + (p2x - p1x) * f12, a2y = p1y + (p2y - p1y) * f12;
+            double a3x = p2x + (p3x - p2x) * f23, a3y = p2y + (p3y - p2y) * f23;
+
+            double g02 = (u - t0) / (t2 - t0), g13 = (u - t1) / (t3 - t1);
+            double b1x = a1x + (a2x - a1x) * g02, b1y = a1y + (a2y - a1y) * g02;
+            double b2x = a2x + (a3x - a2x) * g13, b2y = a2y + (a3y - a2y) * g13;
+
+            ox = b1x + (b2x - b1x) * f12;
+            oy = b1y + (b2y - b1y) * f12;
         }
 
-        private static void SampleCurve(int n, double x0, double y0, double x1, double y1, double x2, double y2,
-            double rxy0, double rxy1, double rz0, double rzMid, double rz1,
-            out double[] sx, out double[] sy, out double[] srxy, out double[] srz)
+        private static void SampleCatmullRomPolygon(double[,] pts, bool closed, int samplesPerSeg, double sx, double sy,
+            out double[] outX, out double[] outY)
         {
-            sx = new double[n + 1]; sy = new double[n + 1];
-            srxy = new double[n + 1]; srz = new double[n + 1];
-            for (int i = 0; i <= n; i++)
+            int n = pts.GetLength(0);
+            double[] sX = new double[n];
+            double[] sY = new double[n];
+            for (int i = 0; i < n; i++) { sX[i] = pts[i, 0] * sx; sY[i] = pts[i, 1] * sy; }
+
+            List<double> lx = new List<double>(n * samplesPerSeg + 2);
+            List<double> ly = new List<double>(n * samplesPerSeg + 2);
+
+            if (closed)
             {
-                double t = (double)i / n;
-                Bez(t, x0, y0, x1, y1, x2, y2, out sx[i], out sy[i]);
-                srxy[i] = rxy0 + (rxy1 - rxy0) * t;
-                double u = 2.0 * t - 1.0;
-                double endBlend = u * u * u * u;
-                double rzEnd = (t < 0.5) ? rz0 : rz1;
-                srz[i] = rzMid + (rzEnd - rzMid) * endBlend;
+                for (int i = 0; i < n; i++)
+                {
+                    int i0 = (i - 1 + n) % n, i1 = i, i2 = (i + 1) % n, i3 = (i + 2) % n;
+                    for (int k = 0; k < samplesPerSeg; k++)
+                    {
+                        double ox, oy;
+                        EvalCentripetalCR(sX[i0], sY[i0], sX[i1], sY[i1], sX[i2], sY[i2], sX[i3], sY[i3], (double)k / samplesPerSeg, out ox, out oy);
+                        lx.Add(ox); ly.Add(oy);
+                    }
+                }
             }
+            else
+            {
+                for (int i = 0; i < n - 1; i++)
+                {
+                    double p0x = (i == 0) ? (2.0 * sX[0] - sX[1]) : sX[i - 1];
+                    double p0y = (i == 0) ? (2.0 * sY[0] - sY[1]) : sY[i - 1];
+                    double p3x = (i + 2 < n) ? sX[i + 2] : (2.0 * sX[n - 1] - sX[n - 2]);
+                    double p3y = (i + 2 < n) ? sY[i + 2] : (2.0 * sY[n - 1] - sY[n - 2]);
+                    for (int k = 0; k < samplesPerSeg; k++)
+                    {
+                        double ox, oy;
+                        EvalCentripetalCR(p0x, p0y, sX[i], sY[i], sX[i + 1], sY[i + 1], p3x, p3y, (double)k / samplesPerSeg, out ox, out oy);
+                        lx.Add(ox); ly.Add(oy);
+                    }
+                }
+                lx.Add(sX[n - 1]); ly.Add(sY[n - 1]);
+            }
+
+            outX = lx.ToArray();
+            outY = ly.ToArray();
         }
 
-        private void InitCurves()
+        private void InitPolygons()
         {
-            double L = p.L, H = p.H, hw = p.B * 0.5;
-            double sc = Math.Pow(p.SizeScale, 0.75) * p.LoadScale;
+            double sx = p.L / 300.0;
+            double sy = p.H / 205.0;
 
-            // 1. Muscular Main Outer Compression Arch (graceful inward curve tangent to shelf strap)
-            double a0x = p.TPlate * 0.80, a0y = 0.145 * H;
-            double a1x = 0.268 * L,       a1y = 0.680 * H;
-            double a2x = 0.822 * L,       a2y = H - p.TPlate * 0.78;
-            SampleCurve(34, a0x, a0y, a1x, a1y, a2x, a2y,
-                8.6 * sc, 6.2 * sc,
-                hw * 0.68, hw * 0.50, hw * 0.82,
-                out archX, out archY, out archRxy, out archRz);
+            double[,] archCtrl = {
+                {256.0, 203.2}, {234.0, 194.0}, {204.0, 182.0}, {174.0, 169.0}, {142.0, 154.0},
+                {112.0, 136.0}, {86.0, 116.0}, {65.0, 95.0}, {48.0, 74.0}, {34.0, 53.0},
+                {19.0, 34.0}, {1.8, 22.0}
+            };
+            double[] ax, ay;
+            SampleCatmullRomPolygon(archCtrl, false, 6, sx, sy, out ax, out ay);
+            outerX = new double[ax.Length + 1];
+            outerY = new double[ay.Length + 1];
+            outerX[0] = 1.8 * sx; outerY[0] = 203.2 * sy;
+            Array.Copy(ax, 0, outerX, 1, ax.Length);
+            Array.Copy(ay, 0, outerY, 1, ay.Length);
 
-            // 2. Primary Inner Bionic Strut (leaves wall above middle screw, lands as unified stem on shelf)
-            double m0x = p.TPlate * 0.80, m0y = 0.468 * H;
-            double m1x = 0.215 * L,       m1y = 0.725 * H;
-            double m2x = 0.385 * L,       m2y = H - p.TPlate * 0.78;
-            SampleCurve(24, m0x, m0y, m1x, m1y, m2x, m2y,
-                5.9 * sc, 5.4 * sc,
-                hw * 0.48, hw * 0.40, hw * 0.54,
-                out midX, out midY, out midRxy, out midRz);
+            double[,] w1Ctrl = {
+                {87.0, 153.0}, {93.0, 168.0}, {107.0, 183.5}, {135.0, 188.5}, {162.0, 188.0},
+                {174.0, 182.0}, {157.0, 172.0}, {129.0, 159.0}, {102.0, 149.0}
+            };
+            SampleCatmullRomPolygon(w1Ctrl, true, 6, sx, sy, out win1X, out win1Y);
 
-            // 3. Y-Fork Bridge: joins Arch(t=0.34) into Mid(t=0.64) below shelf -> sleek teardrop Windows 2 & 3!
-            double fx0, fy0, fx2, fy2;
-            Bez(0.34, a0x, a0y, a1x, a1y, a2x, a2y, out fx0, out fy0);
-            Bez(0.64, m0x, m0y, m1x, m1y, m2x, m2y, out fx2, out fy2);
-            double fx1 = 0.5 * (fx0 + fx2) + 0.008 * L;
-            double fy1 = 0.5 * (fy0 + fy2);
-            SampleCurve(14, fx0, fy0, fx1, fy1, fx2, fy2,
-                5.3 * sc, 4.9 * sc,
-                hw * 0.42, hw * 0.37, hw * 0.40,
-                out forkX, out forkY, out forkRxy, out forkRz);
+            double[,] w2Ctrl = {
+                {2.0, 153.0}, {6.5, 167.0}, {22.0, 178.0}, {48.0, 184.5}, {76.0, 186.0},
+                {87.0, 178.5}, {77.0, 162.0}, {56.0, 145.0}, {32.0, 131.0}, {13.0, 127.5}, {5.5, 139.0}
+            };
+            SampleCatmullRomPolygon(w2Ctrl, true, 6, sx, sy, out win2X, out win2Y);
+
+            double[,] w3Ctrl = {
+                {2.0, 69.0}, {5.5, 85.0}, {19.0, 99.0}, {43.0, 115.0}, {65.0, 127.5},
+                {75.0, 125.5}, {71.0, 115.0}, {53.0, 94.0}, {34.0, 71.0}, {16.0, 51.0}, {5.5, 54.0}
+            };
+            SampleCatmullRomPolygon(w3Ctrl, true, 6, sx, sy, out win3X, out win3Y);
+        }
+
+        private static double SignedDistPolygon2D(double px, double py, double[] vx, double[] vy)
+        {
+            int n = vx.Length;
+            double d2 = 1e18;
+            double s = 1.0;
+            for (int i = 0, j = n - 1; i < n; j = i++)
+            {
+                double ax = vx[j], ay = vy[j];
+                double bx = vx[i], by = vy[i];
+                double ex = bx - ax, ey = by - ay;
+                double wx = px - ax, wy = py - ay;
+                double ee = ex * ex + ey * ey;
+                double t = ee > 1e-12 ? (wx * ex + wy * ey) / ee : 0.0;
+                if (t < 0.0) t = 0.0; else if (t > 1.0) t = 1.0;
+                double dx = wx - ex * t, dy = wy - ey * t;
+                double sq = dx * dx + dy * dy;
+                if (sq < d2) d2 = sq;
+                bool c1 = ay <= py, c2 = by > py, c3 = ex * wy > ey * wx;
+                if ((c1 && c2 && c3) || (!c1 && !c2 && !c3)) s = -s;
+            }
+            return s * Math.Sqrt(d2);
         }
 
         public static double SMinCubic(double a, double b, double k)
@@ -134,40 +203,6 @@ namespace BionicShelfGenerator
             if (k <= 1e-6) return Math.Min(a, b);
             double h = Math.Max(k - Math.Abs(a - b), 0.0) / k;
             return Math.Min(a, b) - h * h * h * k * (1.0 / 6.0);
-        }
-
-        private static void ClosestOnCurve2D(double x, double y, double[] cx, double[] cy, double[] rxy, double[] rz,
-            out double dxySqOut, out double radXYOut, out double radZOut)
-        {
-            double bestMetric = 1e18;
-            dxySqOut = 1e18; radXYOut = 5.0; radZOut = 5.0;
-            int n = cx.Length - 1;
-            for (int i = 0; i < n; i++)
-            {
-                double ax = cx[i], ay = cy[i];
-                double bx = cx[i + 1] - ax, by = cy[i + 1] - ay;
-                double lsq = bx * bx + by * by;
-                double h = lsq > 1e-9 ? Math.Max(0.0, Math.Min(1.0, ((x - ax) * bx + (y - ay) * by) / lsq)) : 0.0;
-                double dx = x - (ax + bx * h), dy = y - (ay + by * h);
-                double dsq = dx * dx + dy * dy;
-                double r = rxy[i] + (rxy[i + 1] - rxy[i]) * h;
-                double m = Math.Sqrt(dsq) - r;
-                if (m < bestMetric)
-                {
-                    bestMetric = m;
-                    dxySqOut = dsq;
-                    radXYOut = r;
-                    radZOut = rz[i] + (rz[i + 1] - rz[i]) * h;
-                }
-            }
-        }
-
-        private static double TubeDistFrom2D(double dxySq, double absZ, double radXY, double radZ)
-        {
-            double scaleZ = radXY / Math.Max(1.0, radZ);
-            double dzScaled = absZ * scaleZ;
-            double dist = Math.Sqrt(dxySq + dzScaled * dzScaled) - radXY;
-            return (scaleZ < 1.0) ? dist / (scaleZ * 0.5 + 0.5) : dist;
         }
 
         private static double SdRoundedBox2D(double u, double v, double hu, double hv, double r)
@@ -179,15 +214,15 @@ namespace BionicShelfGenerator
             return outD + inD - r;
         }
 
-        // Fast Z-symmetric 3D grid evaluation (evaluates z >= 0 once using 2D curve cache, mirrors to z < 0!)
-        // Shifts output Z into [0 .. B] so exported STL sits cleanly on Z >= 0!
         public float[] BuildSymmetric3DGrid(double step, out int nx, out int ny, out int nz,
             out double minX, out double minY, out double minZ)
         {
             double L = p.L, H = p.H, B = p.B, hw = B * 0.5;
+            double sx = L / 300.0, sy = H / 205.0;
+
             minX = -2.2; double maxX = L + 2.2;
             minY = -2.2; double maxY = H + 2.2;
-            minZ = -2.0; double maxZ = B + 2.0; // Centered at zMid = B/2!
+            minZ = -2.2; double maxZ = B + 2.2;
 
             nx = (int)Math.Ceiling((maxX - minX) / step) + 1;
             ny = (int)Math.Ceiling((maxY - minY) / step) + 1;
@@ -197,11 +232,8 @@ namespace BionicShelfGenerator
             double minXL = minX, minYL = minY, minZL = minZ;
             int n2D = nx * ny;
 
-            // Precompute 2D curve projection once per (ix, iy)!
-            float[] cArchDsq = new float[n2D], cArchRxy = new float[n2D], cArchRz = new float[n2D];
-            float[] cMidDsq  = new float[n2D], cMidRxy  = new float[n2D], cMidRz  = new float[n2D];
-            float[] cForkDsq = new float[n2D], cForkRxy = new float[n2D], cForkRz = new float[n2D];
-
+            // 1. Precompute 2D signed distance field of planar web + 3 windows
+            float[] web2D = new float[n2D];
             Parallel.For(0, nyL, iy =>
             {
                 double y = minYL + iy * step;
@@ -209,31 +241,33 @@ namespace BionicShelfGenerator
                 for (int ix = 0; ix < nxL; ix++)
                 {
                     double x = minXL + ix * step;
-                    int idx = row + ix;
-                    double dsq, rxy, rz;
-                    ClosestOnCurve2D(x, y, archX, archY, archRxy, archRz, out dsq, out rxy, out rz);
-                    cArchDsq[idx] = (float)dsq; cArchRxy[idx] = (float)rxy; cArchRz[idx] = (float)rz;
-                    ClosestOnCurve2D(x, y, midX, midY, midRxy, midRz, out dsq, out rxy, out rz);
-                    cMidDsq[idx] = (float)dsq; cMidRxy[idx] = (float)rxy; cMidRz[idx] = (float)rz;
-                    ClosestOnCurve2D(x, y, forkX, forkY, forkRxy, forkRz, out dsq, out rxy, out rz);
-                    cForkDsq[idx] = (float)dsq; cForkRxy[idx] = (float)rxy; cForkRz[idx] = (float)rz;
+                    double dOut = SignedDistPolygon2D(x, y, outerX, outerY);
+                    double d = dOut;
+                    if (dOut < 18.0 * sx)
+                    {
+                        double d1 = SignedDistPolygon2D(x, y, win1X, win1Y);
+                        double d2 = SignedDistPolygon2D(x, y, win2X, win2Y);
+                        double d3 = SignedDistPolygon2D(x, y, win3X, win3Y);
+                        d = Math.Max(dOut, Math.Max(-d1, Math.Max(-d2, -d3)));
+                    }
+                    web2D[row + ix] = (float)d;
                 }
             });
 
-            // 3 Wall Screws + 2 Shelf Screws (exact count & positions matching reference photo!)
-            double[] wallY = { 0.835 * H, 0.330 * H, 0.078 * H };
-            double[] shelfX = { 0.195 * L, L - Math.Max(20.0, 0.075 * L) };
-            double rWallShaft = (p.WallScrewD + 0.3) * 0.5;
-            double rWallHead  = p.WallScrewD + 0.2;
-            double rShelfShaft = (p.ShelfScrewD + 0.3) * 0.5;
-            double rShelfHead  = p.ShelfScrewD + 0.2;
+            // 2. Sculpted 3D fluted & flared field parameters
+            double[] wallY = { 154.0 * sy, 70.0 * sy, 15.5 * sy };
+            double[] shelfX = { 48.0 * sx, 274.0 * sx };
+            double rWallShaft = (p.WallScrewD + 0.5) * 0.5;
+            double rWallHead  = (p.WallScrewD * 2.0 + 0.6) * 0.5;
+            double rShelfShaft = (p.ShelfScrewD + 1.0) * 0.5;
+            double rShelfHead  = (p.ShelfScrewD * 2.1 + 1.4) * 0.5;
 
-            double rEdge = 1.2;
-            double rTongueW = Math.Min(5.5, hw * 0.36);
-            double rTongueS = Math.Min(6.0, hw * 0.40);
-            double kFork = 8.5 * p.SizeScale;
-            double kArch = 9.5 * p.SizeScale;
-            double kRoot = 12.0 * p.SizeScale;
+            double rEdge = 2.0 * sx;
+            double rTongueW = Math.Min(hw * 0.45, Math.Max(3.0, 5.2 * sx));
+            double rTongueS = Math.Min(hw * 0.50, Math.Max(3.5, 6.2 * sx));
+            double kCornerXY = 6.0 * sx;
+            double kRoot   = 14.0 * sx;
+            double hScale  = Math.Pow(sx, 0.55) * Math.Pow(p.LoadScale, 0.35);
 
             float[] grid = new float[nx * ny * nz];
             int strideZ = nx * ny;
@@ -247,7 +281,9 @@ namespace BionicShelfGenerator
                 {
                     double y = minYL + iy * step;
                     double dWallYZ = SdRoundedBox2D(y - H * 0.5 - 4.0, absZ, H * 0.5 + 4.0, hw, rTongueW);
-                    double wz = dWallYZ + rEdge;
+
+                    double uShelf = Math.Exp(-Math.Pow(Math.Max(0.0, (H - p.TPlate) - y) / (28.0 * sy), 2.0));
+                    double wallHWeight = 0.50 + 0.50 * Math.Max(0.0, Math.Min(1.0, y / H));
 
                     int row2 = iy * nxL;
                     int row3 = iz * strideZ + row2;
@@ -257,37 +293,52 @@ namespace BionicShelfGenerator
                         double x = minXL + ix * step;
                         int i2 = row2 + ix;
 
-                        // 1. Sleek Wall Strap
-                        double wx = x - (p.TPlate - rEdge);
-                        double dWall3D = Math.Sqrt(Math.Max(wx, 0.0) * Math.Max(wx, 0.0) + Math.Max(wz, 0.0) * Math.Max(wz, 0.0))
-                                       + Math.Min(Math.Max(wx, wz), 0.0) - rEdge;
+                        // A. L-Flanges (exact XY L-union blended softly + Z rounded tongues, zero Z bulge!)
+                        double dWallLine = Math.Max(x - p.TPlate, -y);
+                        double dShelfLine = Math.Max((H - p.TPlate) - y, x - L);
+                        double dFlangeXY = SMinCubic(dWallLine, dShelfLine, kCornerXY);
 
-                        // 2. Sleek Shelf Strap
-                        double uX = Math.Max(0.0, Math.Min(1.0, x / L));
-                        double tShelf = p.TPlate * (1.06 - 0.20 * uX);
                         double dShelfXZ = SdRoundedBox2D(x - L * 0.5 + 4.0, absZ, L * 0.5 + 4.0, hw, rTongueS);
-                        double sy = (H - tShelf + rEdge) - y;
-                        double sz = dShelfXZ + rEdge;
-                        double dShelf3D = Math.Sqrt(Math.Max(sy, 0.0) * Math.Max(sy, 0.0) + Math.Max(sz, 0.0) * Math.Max(sz, 0.0))
-                                        + Math.Min(Math.Max(sy, sz), 0.0) - rEdge;
+                        double dZProfile = (y < rTongueW * 1.5 && x < p.TPlate + 12.0) ? dWallYZ
+                                         : ((x > L - rTongueS * 1.5 && y > H - p.TPlate - 12.0) ? dShelfXZ : (absZ - hw));
 
-                        double dFlanges = SMinCubic(dWall3D, dShelf3D, 7.5 * p.SizeScale);
+                        double qf1 = dFlangeXY + rEdge;
+                        double qf2 = dZProfile + rEdge;
+                        double dFlanges = Math.Sqrt(Math.Max(qf1, 0.0) * Math.Max(qf1, 0.0) + Math.Max(qf2, 0.0) * Math.Max(qf2, 0.0))
+                                        + Math.Min(Math.Max(qf1, qf2), 0.0) - rEdge;
 
-                        // 3. 3D Tubular Bionic Ribs
-                        double dArch = TubeDistFrom2D(cArchDsq[i2], absZ, cArchRxy[i2], cArchRz[i2]);
-                        double dMid  = TubeDistFrom2D(cMidDsq[i2],  absZ, cMidRxy[i2],  cMidRz[i2]);
-                        double dFork = TubeDistFrom2D(cForkDsq[i2], absZ, cForkRxy[i2], cForkRz[i2]);
+                        // B. Bionic Web: raised tendon rim + concave longitudinal flute + 3D Z-flare to flanges
+                        double d2 = web2D[i2];
+                        double distIn = Math.Max(0.0, -d2) / Math.Max(0.35, sx);
 
-                        double dBranches = SMinCubic(dArch, SMinCubic(dMid, dFork, kFork), kArch);
-                        double dSolid = SMinCubic(dFlanges, dBranches, kRoot);
+                        double dr = (distIn - 3.3) / 2.5;
+                        double ridge = 2.35 * Math.Exp(-dr * dr);
 
-                        // Exact planar wall & shelf contact faces
-                        dSolid = Math.Max(dSolid, Math.Max(-x, y - H));
+                        double tFlute = Math.Max(0.0, Math.Min(1.0, (distIn - 3.8) / 6.0));
+                        double flute = 2.4 * (tFlute * tFlute * (3.0 - 2.0 * tFlute));
 
-                        // 4. Subtract 3 Wall Countersunk Screw Holes
-                        if (x < p.TPlate + 14.0 && absZ < rWallHead + 1.5)
+                        double uWall = Math.Exp(-Math.Pow(Math.Max(0.0, x - p.TPlate) / (28.0 * sx), 2.0));
+                        double flare = Math.Max(uWall * wallHWeight, uShelf);
+
+                        double hBase = (6.3 + ridge - flute * (1.0 - 0.50 * flare)) * hScale;
+                        double hLocal = Math.Min(hw - 0.9 * sx, hBase + (hw * 0.93 - hBase) * flare);
+                        double rRim = Math.Min(hLocal * 0.86, 6.4 * hScale);
+
+                        double qx = d2 + rRim;
+                        double qz = absZ - (hLocal - rRim);
+                        double dWeb3D = Math.Sqrt(Math.Max(qx, 0.0) * Math.Max(qx, 0.0) + Math.Max(qz, 0.0) * Math.Max(qz, 0.0))
+                                      + Math.Min(Math.Max(qx, qz), 0.0) - rRim;
+
+                        // C. Seamless G2-smooth root transition between flanges & sculpted web
+                        double dSolid = SMinCubic(dFlanges, dWeb3D, kRoot);
+
+                        // D. Guarantee 100% planar wall (X = 0), shelf (Y = H) contact faces & strict Z in [0, B]
+                        dSolid = Math.Max(dSolid, Math.Max(-x, Math.Max(y - H, absZ - hw)));
+
+                        // E. Subtract 3 unobstructed Wall Countersunk Holes
+                        if (x < p.TPlate + 22.0 && absZ < rWallHead + 1.5)
                         {
-                            double coneStart = Math.Max(3.2, p.TPlate - (rWallHead - rWallShaft));
+                            double coneStart = Math.Max(2.0, p.TPlate - (rWallHead - rWallShaft));
                             for (int s = 0; s < 3; s++)
                             {
                                 double dy = y - wallY[s];
@@ -295,13 +346,13 @@ namespace BionicShelfGenerator
                                 double r = Math.Sqrt(dy * dy + absZ * absZ);
                                 double rProf = (x < coneStart) ? rWallShaft
                                     : ((x < p.TPlate + 0.1) ? (rWallShaft + (x - coneStart)) : (rWallHead + 0.4));
-                                double dHole = Math.Max(r - rProf, x - (p.TPlate + 12.0));
+                                double dHole = Math.Max(r - rProf, x - (p.TPlate + 20.0));
                                 dSolid = Math.Max(dSolid, -dHole);
                             }
                         }
 
-                        // 5. Subtract 2 Shelf Countersunk Screw Holes
-                        if (y > H - p.TPlate * 1.2 - 12.0 && absZ < rShelfHead + 1.5)
+                        // F. Subtract 2 unobstructed Shelf Countersunk Holes (X=52 in Window 2 + X=274 at front tip)
+                        if (y > H - p.TPlate - 20.0 && absZ < rShelfHead + 1.5)
                         {
                             double depth = H - y;
                             for (int s = 0; s < 2; s++)
@@ -309,12 +360,10 @@ namespace BionicShelfGenerator
                                 double dx = x - shelfX[s];
                                 if (Math.Abs(dx) > rShelfHead + 1.5) continue;
                                 double r = Math.Sqrt(dx * dx + absZ * absZ);
-                                double uXs = Math.Max(0.0, Math.Min(1.0, shelfX[s] / L));
-                                double tShHere = p.TPlate * (1.06 - 0.20 * uXs);
-                                double coneStart = Math.Max(3.0, tShHere - (rShelfHead - rShelfShaft));
+                                double coneStart = Math.Max(2.0, p.TPlate - (rShelfHead - rShelfShaft));
                                 double rProf = (depth < coneStart) ? rShelfShaft
-                                    : ((depth < tShHere + 0.1) ? (rShelfShaft + (depth - coneStart)) : (rShelfHead + 0.4));
-                                double dHole = Math.Max(r - rProf, depth - (tShHere + 10.0));
+                                    : ((depth < p.TPlate + 0.1) ? (rShelfShaft + (depth - coneStart)) : (rShelfHead + 0.4));
+                                double dHole = Math.Max(r - rProf, depth - (p.TPlate + 18.0));
                                 dSolid = Math.Max(dSolid, -dHole);
                             }
                         }

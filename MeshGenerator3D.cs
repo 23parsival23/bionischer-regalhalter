@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -144,6 +145,11 @@ namespace BionicShelfGenerator
 
         public static void GenerateStl(BracketParams p, double step3D, string stlPath, string previewPng)
         {
+            GenerateAll(p, step3D, stlPath, null, previewPng, null);
+        }
+
+        public static void GenerateAll(BracketParams p, double step3D, string stlPath, string threemfPath, string heroPng, string fourViewPng)
+        {
             True3DBionicField field = new True3DBionicField(p);
             int nx, ny, nz;
             double minX, minY, minZ;
@@ -160,9 +166,9 @@ namespace BionicShelfGenerator
                 eMask[c] = m;
             }
 
-            List<Vec3f> verts = new List<Vec3f>(150000);
-            List<int> tris = new List<int>(750000);
-            Dictionary<long, int> edgeMap = new Dictionary<long, int>(300000);
+            List<Vec3f> verts = new List<Vec3f>(220000);
+            List<int> tris = new List<int>(1000000);
+            Dictionary<long, int> edgeMap = new Dictionary<long, int>(400000);
             int[] vList = new int[12];
             float[] val = new float[8];
 
@@ -228,19 +234,20 @@ namespace BionicShelfGenerator
 
             byte[] pin = new byte[nv];
             float fH = (float)p.H, fB = (float)p.B;
+            float snapTol = (float)Math.Max(0.16, step3D * 0.42);
             for (int i = 0; i < nv; i++)
             {
                 Vec3f v = verts[i]; byte m = 0;
-                if (Math.Abs(v.X) < 0.25f) { m |= 1; v.X = 0f; }
-                if (Math.Abs(v.Y - fH) < 0.25f) { m |= 2; v.Y = fH; }
-                if (Math.Abs(v.Z) < 0.25f) { m |= 4; v.Z = 0f; }
-                if (Math.Abs(v.Z - fB) < 0.25f) { m |= 8; v.Z = fB; }
+                if (Math.Abs(v.X) < snapTol) { m |= 1; v.X = 0f; }
+                if (Math.Abs(v.Y - fH) < snapTol) { m |= 2; v.Y = fH; }
+                if (Math.Abs(v.Z) < snapTol * 0.7f) { m |= 4; v.Z = 0f; }
+                if (Math.Abs(v.Z - fB) < snapTol * 0.7f) { m |= 8; v.Z = fB; }
                 verts[i] = v; pin[i] = m;
             }
 
             Vec3f[] tmpV = new Vec3f[nv];
             float[] wts = { 0.45f, -0.47f };
-            for (int it = 0; it < 7; it++)
+            for (int it = 0; it < 6; it++)
             {
                 for (int pass = 0; pass < 2; pass++)
                 {
@@ -267,12 +274,63 @@ namespace BionicShelfGenerator
                 }
             }
 
+            if (!string.IsNullOrWhiteSpace(stlPath))
+                WriteBinaryStl(stlPath, verts, tris, p);
+
+            if (!string.IsNullOrWhiteSpace(threemfPath))
+                Write3mf(threemfPath, verts, tris);
+
+            Dictionary<long, int> dEdges = new Dictionary<long, int>(tris.Count);
+            double vol = 0.0;
+            float bMinX = float.MaxValue, bMaxX = float.MinValue;
+            float bMinY = float.MaxValue, bMaxY = float.MinValue;
+            float bMinZ = float.MaxValue, bMaxZ = float.MinValue;
+            for (int i = 0; i < nv; i++)
+            {
+                Vec3f v = verts[i];
+                if (v.X < bMinX) bMinX = v.X; if (v.X > bMaxX) bMaxX = v.X;
+                if (v.Y < bMinY) bMinY = v.Y; if (v.Y > bMaxY) bMaxY = v.Y;
+                if (v.Z < bMinZ) bMinZ = v.Z; if (v.Z > bMaxZ) bMaxZ = v.Z;
+            }
+            for (int t = 0; t < tris.Count; t += 3)
+            {
+                int i0 = tris[t], i1 = tris[t + 1], i2 = tris[t + 2];
+                long e0 = (long)i0 * nv + i1, e1 = (long)i1 * nv + i2, e2 = (long)i2 * nv + i0;
+                dEdges[e0] = dEdges.ContainsKey(e0) ? dEdges[e0] + 1 : 1;
+                dEdges[e1] = dEdges.ContainsKey(e1) ? dEdges[e1] + 1 : 1;
+                dEdges[e2] = dEdges.ContainsKey(e2) ? dEdges[e2] + 1 : 1;
+                vol += Vec3f.Dot(verts[i0], Vec3f.Cross(verts[i1], verts[i2])) / 6.0;
+            }
+            int bnd = 0, nonMan = 0;
+            foreach (var kv in dEdges)
+            {
+                if (kv.Value != 1) nonMan++;
+                long tw = (kv.Key % nv) * nv + (kv.Key / nv);
+                if (!dEdges.ContainsKey(tw)) bnd++;
+            }
+
+            Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                "[v2.0] L={0}xH={1}xB={2}mm (BBox [{3:F2}..{4:F2}] x [{5:F2}..{6:F2}] x [{7:F2}..{8:F2}]) | Tris={9} | Watertight={10} (bnd={11},nm={12}) | Vol={13:F1}cm3",
+                p.L, p.H, p.B, bMinX, bMaxX, bMinY, bMaxY, bMinZ, bMaxZ, tris.Count / 3, (bnd == 0 && nonMan == 0), bnd, nonMan, vol / 1000.0));
+
+            if (!string.IsNullOrWhiteSpace(heroPng) || !string.IsNullOrWhiteSpace(fourViewPng))
+            {
+                Vec3f[] vn = ComputeSmoothNormals(verts, tris);
+                if (!string.IsNullOrWhiteSpace(heroPng))
+                    RenderHero(heroPng, verts, tris, vn, p);
+                if (!string.IsNullOrWhiteSpace(fourViewPng))
+                    RenderFourView(fourViewPng, verts, tris, vn, p);
+            }
+        }
+
+        private static void WriteBinaryStl(string stlPath, List<Vec3f> verts, List<int> tris, BracketParams p)
+        {
             using (var fs = new FileStream(stlPath, FileMode.Create, FileAccess.Write, FileShare.None, 65536))
             using (var bw = new BinaryWriter(fs))
             {
                 byte[] hdr = new byte[80];
                 byte[] txt = Encoding.ASCII.GetBytes(string.Format(CultureInfo.InvariantCulture,
-                    "Bionischer Regalhalter {0:F0}mm {1:F0}kg (Support-Free FDM STL)", p.ShelfDepthMm, p.TargetLoadKg));
+                    "Bionischer Regalhalter v2.0 {0:F0}x{1:F0}x{2:F0}mm (Fluted 3D SDF)", p.L, p.H, p.B));
                 Array.Copy(txt, hdr, Math.Min(txt.Length, 80));
                 bw.Write(hdr);
                 bw.Write((uint)(tris.Count / 3));
@@ -287,58 +345,86 @@ namespace BionicShelfGenerator
                     bw.Write((ushort)0);
                 }
             }
+        }
 
-            Dictionary<long, int> dEdges = new Dictionary<long, int>(tris.Count);
-            double vol = 0.0, totArea = 0.0, steepArea = 0.0;
+        private static void Write3mf(string threemfPath, List<Vec3f> verts, List<int> tris)
+        {
+            if (File.Exists(threemfPath)) File.Delete(threemfPath);
+            using (var fs = new FileStream(threemfPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
+            {
+                ZipArchiveEntry ct = zip.CreateEntry("[Content_Types].xml", CompressionLevel.Optimal);
+                using (var sw = new StreamWriter(ct.Open(), new UTF8Encoding(false)))
+                {
+                    sw.Write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                             "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n" +
+                             "  <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n" +
+                             "  <Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>\n" +
+                             "</Types>\n");
+                }
+
+                ZipArchiveEntry rels = zip.CreateEntry("_rels/.rels", CompressionLevel.Optimal);
+                using (var sw = new StreamWriter(rels.Open(), new UTF8Encoding(false)))
+                {
+                    sw.Write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                             "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n" +
+                             "  <Relationship Target=\"/3D/3dmodel.model\" Id=\"rel0\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/>\n" +
+                             "</Relationships>\n");
+                }
+
+                ZipArchiveEntry mdl = zip.CreateEntry("3D/3dmodel.model", CompressionLevel.Optimal);
+                using (var sw = new StreamWriter(mdl.Open(), new UTF8Encoding(false), 65536))
+                {
+                    sw.Write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                             "<model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n" +
+                             "  <metadata name=\"Title\">Bionischer Regalhalter v2.0</metadata>\n" +
+                             "  <resources>\n" +
+                             "    <object id=\"1\" type=\"model\">\n" +
+                             "      <mesh>\n" +
+                             "        <vertices>\n");
+                    for (int i = 0; i < verts.Count; i++)
+                    {
+                        Vec3f v = verts[i];
+                        sw.Write(string.Format(CultureInfo.InvariantCulture,
+                            "          <vertex x=\"{0:F4}\" y=\"{1:F4}\" z=\"{2:F4}\"/>\n", v.X, v.Y, v.Z));
+                    }
+                    sw.Write("        </vertices>\n        <triangles>\n");
+                    for (int t = 0; t < tris.Count; t += 3)
+                    {
+                        sw.Write(string.Format(CultureInfo.InvariantCulture,
+                            "          <triangle v1=\"{0}\" v2=\"{1}\" v3=\"{2}\"/>\n", tris[t], tris[t + 1], tris[t + 2]));
+                    }
+                    sw.Write("        </triangles>\n      </mesh>\n    </object>\n  </resources>\n" +
+                             "  <build>\n    <item objectid=\"1\"/>\n  </build>\n</model>\n");
+                }
+            }
+        }
+
+        private static Vec3f[] ComputeSmoothNormals(List<Vec3f> verts, List<int> tris)
+        {
+            Vec3f[] vn = new Vec3f[verts.Count];
             for (int t = 0; t < tris.Count; t += 3)
             {
                 int i0 = tris[t], i1 = tris[t + 1], i2 = tris[t + 2];
-                long e0 = (long)i0 * nv + i1, e1 = (long)i1 * nv + i2, e2 = (long)i2 * nv + i0;
-                dEdges[e0] = dEdges.ContainsKey(e0) ? dEdges[e0] + 1 : 1;
-                dEdges[e1] = dEdges.ContainsKey(e1) ? dEdges[e1] + 1 : 1;
-                dEdges[e2] = dEdges.ContainsKey(e2) ? dEdges[e2] + 1 : 1;
-
-                Vec3f a = verts[i0], b = verts[i1], c = verts[i2];
-                vol += Vec3f.Dot(a, Vec3f.Cross(b, c)) / 6.0;
-                Vec3f cr = Vec3f.Cross(b - a, c - a);
-                double ar = 0.5 * cr.Length;
-                totArea += ar;
-                if (ar > 1e-8)
-                {
-                    Vec3f n = cr.Normalized();
-                    float cz = (a.Z + b.Z + c.Z) / 3f;
-                    if (cz > 0.35f && n.Z < -0.766f) steepArea += ar;
-                }
+                Vec3f fn = Vec3f.Cross(verts[i1] - verts[i0], verts[i2] - verts[i0]);
+                vn[i0] = vn[i0] + fn; vn[i1] = vn[i1] + fn; vn[i2] = vn[i2] + fn;
             }
-            int bnd = 0, nonMan = 0;
-            foreach (var kv in dEdges)
-            {
-                if (kv.Value != 1) nonMan++;
-                long tw = (kv.Key % nv) * nv + (kv.Key / nv);
-                if (!dEdges.ContainsKey(tw)) bnd++;
-            }
-
-            Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
-                "[{0}] L={1}xH={2}xB={3}mm | Tris={4} | Watertight={5} (bnd={6},nm={7}) | Vol={8:F1}cm3 | SteepOverhang={9:F2}%",
-                Path.GetFileName(stlPath), p.L, p.H, p.B, tris.Count / 3, (bnd == 0 && nonMan == 0), bnd, nonMan,
-                vol / 1000.0, 100.0 * steepArea / totArea));
-
-            if (!string.IsNullOrWhiteSpace(previewPng))
-                RenderPreview(previewPng, verts, tris, p);
+            for (int i = 0; i < vn.Length; i++) vn[i] = vn[i].Normalized();
+            return vn;
         }
 
         private static void DrawSingleView(Bitmap bmp, float[] zbuf, int W, List<Vec3f> verts, List<int> tris, Vec3f[] vn,
-            BracketParams p, int vx, int vy, int vw, int vh, float yawDeg, float pitchDeg, bool ortho)
+            BracketParams p, int vx, int vy, int vw, int vh, float yawDeg, float pitchDeg, bool ortho, Vec3f ctr, float zoom)
         {
             float yaw = yawDeg * 0.01745329f, pitch = pitchDeg * 0.01745329f;
             float cy = (float)Math.Cos(yaw), sy = (float)Math.Sin(yaw);
             float cp = (float)Math.Cos(pitch), sp = (float)Math.Sin(pitch);
-            Vec3f ctr = new Vec3f((float)(p.L * 0.46), (float)(p.H * 0.54), (float)(p.B * 0.5));
-            Vec3f l1 = new Vec3f(-0.4f, 0.6f, 0.69f).Normalized();
-            Vec3f l2 = new Vec3f(0.6f, -0.35f, 0.72f).Normalized();
+            Vec3f l1 = new Vec3f(-0.38f, 0.72f, 0.58f).Normalized();
+            Vec3f l2 = new Vec3f(0.62f, -0.30f, 0.72f).Normalized();
+            Vec3f l3 = new Vec3f(0.05f, -0.60f, 0.80f).Normalized();
 
-            float fit = (float)Math.Min(vw / (p.L * 1.18), vh / (p.H * 1.18));
-            float camD = 600f;
+            float fit = (float)Math.Min(vw / (p.L * 1.18), vh / (p.H * 1.18)) * zoom;
+            float camD = 560f;
 
             for (int t = 0; t < tris.Count; t += 3)
             {
@@ -388,12 +474,17 @@ namespace BionicShelfGenerator
                         {
                             zbuf[idx] = z;
                             Vec3f n = (n0 * w0 + n1 * w1 + n2 * w2).Normalized();
-                            float df1 = Math.Max(0f, Vec3f.Dot(n, l1)), df2 = Math.Max(0f, Vec3f.Dot(n, l2));
-                            float spec = (float)Math.Pow(Math.Max(0f, Vec3f.Dot(n, (l1 + new Vec3f(0, 0, 1)).Normalized())), 32.0);
-                            float sh = 0.18f + 0.56f * df1 + 0.24f * df2;
-                            int cR = (int)Math.Min(255, 48 * sh + 115 * spec);
-                            int cG = (int)Math.Min(255, 52 * sh + 118 * spec);
-                            int cB = (int)Math.Min(255, 58 * sh + 125 * spec);
+                            float df1 = Math.Max(0f, Vec3f.Dot(n, l1));
+                            float df2 = Math.Max(0f, Vec3f.Dot(n, l2));
+                            float df3 = Math.Max(0f, Vec3f.Dot(n, l3));
+                            float spec1 = (float)Math.Pow(Math.Max(0f, Vec3f.Dot(n, (l1 + new Vec3f(0, 0, 1)).Normalized())), 24.0);
+                            float spec2 = (float)Math.Pow(Math.Max(0f, Vec3f.Dot(n, (l2 + new Vec3f(0, 0, 1)).Normalized())), 18.0);
+                            float rim = (float)Math.Pow(1.0 - Math.Max(0f, Math.Abs(n.Z)), 2.5) * 0.22f;
+                            float sh = 0.20f + 0.56f * df1 + 0.26f * df2 + 0.16f * df3;
+                            float spc = 98f * spec1 + 38f * spec2 + 75f * rim;
+                            int cR = (int)Math.Min(255, 42 * sh + spc);
+                            int cG = (int)Math.Min(255, 45 * sh + spc);
+                            int cB = (int)Math.Min(255, 50 * sh + spc * 1.04f);
                             bmp.SetPixel(px, py, Color.FromArgb(cR, cG, cB));
                         }
                     }
@@ -401,26 +492,57 @@ namespace BionicShelfGenerator
             }
         }
 
-        private static void RenderPreview(string pngPath, List<Vec3f> verts, List<int> tris, BracketParams p)
+        private static void RenderHero(string pngPath, List<Vec3f> verts, List<int> tris, Vec3f[] vn, BracketParams p)
         {
-            int W = 1360, H = 640;
+            int W = 1024, H = 1024;
+            Bitmap bmp = new Bitmap(W, H, PixelFormat.Format24bppRgb);
+            float[] zbuf = new float[W * H];
+            for (int i = 0; i < zbuf.Length; i++) zbuf[i] = float.MaxValue;
+            using (Graphics g = Graphics.FromImage(bmp)) g.Clear(Color.FromArgb(236, 238, 242));
+            Vec3f ctr = new Vec3f((float)(p.L * 0.46), (float)(p.H * 0.53), (float)(p.B * 0.5));
+            DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 24, 24, W - 48, H - 48, -24f, -7f, false, ctr, 1.02f);
+            bmp.Save(pngPath, ImageFormat.Png);
+            bmp.Dispose();
+        }
+
+        private static void RenderFourView(string pngPath, List<Vec3f> verts, List<int> tris, Vec3f[] vn, BracketParams p)
+        {
+            int W = 1600, H = 1400;
             Bitmap bmp = new Bitmap(W, H, PixelFormat.Format24bppRgb);
             float[] zbuf = new float[W * H];
             for (int i = 0; i < zbuf.Length; i++) zbuf[i] = float.MaxValue;
 
-            Vec3f[] vn = new Vec3f[verts.Count];
-            for (int t = 0; t < tris.Count; t += 3)
+            using (Graphics g = Graphics.FromImage(bmp))
             {
-                int i0 = tris[t], i1 = tris[t + 1], i2 = tris[t + 2];
-                Vec3f fn = Vec3f.Cross(verts[i1] - verts[i0], verts[i2] - verts[i0]);
-                vn[i0] = vn[i0] + fn; vn[i1] = vn[i1] + fn; vn[i2] = vn[i2] + fn;
+                g.Clear(Color.FromArgb(236, 238, 242));
+                using (Pen borderPen = new Pen(Color.FromArgb(203, 213, 225), 2))
+                {
+                    g.DrawRectangle(borderPen, 16, 16, 772, 672);
+                    g.DrawRectangle(borderPen, 812, 16, 772, 672);
+                    g.DrawRectangle(borderPen, 16, 712, 772, 672);
+                    g.DrawRectangle(borderPen, 812, 712, 772, 672);
+                }
             }
-            for (int i = 0; i < vn.Length; i++) vn[i] = vn[i].Normalized();
 
-            using (Graphics g = Graphics.FromImage(bmp)) g.Clear(Color.FromArgb(244, 245, 247));
+            Vec3f ctrMain = new Vec3f((float)(p.L * 0.48), (float)(p.H * 0.52), (float)(p.B * 0.5));
+            Vec3f ctrFront = new Vec3f((float)(p.L * 0.5), (float)(p.H * 0.5), (float)(p.B * 0.5));
+            Vec3f ctrDetail = new Vec3f((float)(p.L * 0.28), (float)(p.H * 0.58), (float)(p.B * 0.5));
 
-            DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 20, 20, 640, 600, 0f, 0f, true);
-            DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 690, 20, 650, 600, -36f, 22f, false);
+            DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 24, 48, 756, 632, 0f, 0f, true, ctrMain, 0.96f);
+            DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 820, 48, 756, 632, -90f, 0f, true, ctrFront, 0.96f);
+            DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 24, 744, 756, 632, -26f, -8f, false, ctrDetail, 1.95f);
+            DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 820, 744, 756, 632, -34f, 14f, false, ctrMain, 1.04f);
+
+            using (Graphics g = Graphics.FromImage(bmp))
+            using (Font fnt = new Font("Segoe UI", 14f, FontStyle.Bold))
+            using (Brush br = new SolidBrush(Color.FromArgb(30, 41, 59)))
+            {
+                g.DrawString("1. Ortho Seite (300 x 205 mm) - 3 Fenster", fnt, br, 28, 22);
+                g.DrawString("2. Ortho Front (30 mm) - Z-Aufweitung & 3 Wandloecher", fnt, br, 824, 22);
+                g.DrawString("3. Detail Schraege - Laengsrinnen (Hohlkehlen) & Knoten", fnt, br, 28, 718);
+                g.DrawString("4. Studio-Isometrie - Gesamtansicht & 3+2 Senkbohrungen", fnt, br, 824, 718);
+            }
+
             bmp.Save(pngPath, ImageFormat.Png);
             bmp.Dispose();
         }

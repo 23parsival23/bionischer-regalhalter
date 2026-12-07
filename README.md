@@ -1,23 +1,28 @@
-# Bionik-Regalhalter Studio & SolidCraft B-Rep Generator
+# Bionik-Regalhalter Studio & 3D-Skulptur-Generator (v2.0)
 
-![Bionischer Regalhalter 1:1 SolidCraft](preview.png)
+![Bionischer Regalhalter v2.0 Preview](preview.png)
 
-Parametrisches CAD-Projekt und interaktives Berechnungs-/Konstruktionsstudio für den **bionischen Schwerlast-Regalhalter** im 1:1-Referenzdesign (`300 × 205 × 30 mm`, 3 Senkbohrungen an der Wandplatte, 1 vordere Senkbohrung im Auflageschenkel, zentrale B-Rep-Spline-Stegstruktur mit 3 organischen Aussparungen).
+Parametrisches 3D-CAD-Projekt und interaktives Berechnungs-/Konstruktionsstudio für den **bionischen Schwerlast-Regalhalter** in **Version 2.0**: vollständig überarbeitet von einer flachen 2,5D-Extrusion hin zu einer **volumetrisch skulpturierten 3D-Bionik** mit konkaven Längsrinnen (Hohlkehlen), kontinuierlicher 3D-Z-Aufweitung und nahtlosen G2-Wurzelübergängen.
+
+![4-Ansichten Kontrollrender v2.0](control_4view.png)
+
+## Neuerungen in Version 2.0
+
+* **Echte 3D-Seitenprofilierung (Hohlkehlen / Längsrinnen):** Entlang der geschwungenen Mittellinie jeder Strebe formen sanft eingetiefte Längsrinnen zwischen erhabenen Randwülsten einen guss- und knochenähnlichen Doppel-T-Querschnitt, der sich an jedem Knoten nahtlos verzweigt.
+* **Kontinuierliche 3D-Breitenvariation (Z-Achse) & G2 Root Blending:** Im Fachwerk schmaler (`~13–17 mm`) schwellen alle Streben zu Wand- und Regalflansch hin organisch auf bis zu `~28–30 mm` an und verschmelzen kantenfrei per kubischem `Smooth-Min`.
+* **100 % plane Montageflächen & freier Zugang:** Wandseite (`X = 0`) und Regalauflage (`Y = 205 mm`) sind exakt plan; **3 Wand-Senkbohrungen** + **2 Regal-Senkbohrungen** (`X = 48 mm` im oberen Eckfenster sowie `X = 274 mm` vorn) sind frei von Überhängen.
+* **Natives `.3mf` & hochauflösendes `.stl`:** Direkt über das Marching-Cubes-Verfahren (`0,48 mm` Voxelgröße, Taubin-Glättung, 100 % wasserdicht) generiert.
 
 ## Enthaltene Dateien
 
-- **`bionischer_regalhalter.sc`** – Natives parametrisches **SolidCraft**-CAD-Modell (`300 × 205 × 30 mm`, geschlossener Wasserdicht-Einzelkörper `Bracket`, `188,0 cm³`).
-- **`bionischer_regalhalter.step`** – Exaktes B-Rep **STEP**-CAD-Modell für weitere CAD-Bearbeitung.
-- **`bionischer_regalhalter.stl`** & **`bionischer_regalhalter.3mf`** – Fein aufgelöste, 100 % wasserdichte 3D-Druck-Dateien für Bambu Studio, PrusaSlicer und OrcaSlicer.
-- **`bionischer_regalhalter_script.json`** – Vollständiges 26-Schritte SolidCraft-Skript des Modells.
-- **`Erzeuge-STL.ps1`** – Parametrischer **SolidCraft-CLI-Generator** für exakte B-Rep `.stl`, `.3mf` oder `.step`-Varianten bei beliebiger Regaltiefe, Traglast und Halteranzahl:
+- **`BionicCore.cs` & `MeshGenerator3D.cs`** – Hochauflösender paralleler C#-3D-SDF-Kern mit Marching-Cubes-Extraktion, Taubin-Glättung, nativem `.stl`- & `.3mf`-Export sowie 4-Ansichten-Studio-Renderer.
+- **`Erzeuge-STL.ps1`** – Parametrischer PowerShell-Generator für beliebige Regaltiefen, Traglasten und Halteranzahlen:
   ```powershell
-  .\Erzeuge-STL.ps1 -RegaltiefeMm 250 -TraglastKg 35 -AnzahlHalter 2
+  .\Erzeuge-STL.ps1 -RegaltiefeMm 300 -TraglastKg 50 -AnzahlHalter 2
   ```
-- **Vorexportierte SolidCraft-Varianten**:
-  - **`bionischer_regalhalter_300mm_50kg.stl`** (`300 × 205 × 30 mm`, Referenzdesign)
-  - **`bionischer_regalhalter_250mm_35kg.stl`** (`250 × 170,8 × 26,3 mm`)
-- **`index.html`** – Interaktives **7-sprachiges Bionik-Regalhalter Studio** (`DE, EN, ES, FR, PT, ZH, JA`), direkt im Browser per Doppelklick startbar:
-  - Eingabe von **Regalbodentiefe, Regallänge, Plattendicke, Plattenmaterial (`Custom Material` editierbar), Ziel-Traglast (kg)** und **Halteranzahl**
-  - **Echtzeit-3D-Vorschau** (synchronisiert auf die exakte 1:1 SolidCraft-Spline-Geometrie) & 1-Klick-STL-Export
-  - Dynamische **FDM-Druckereinstellungen** und **tabellarischer Traglast-Vergleich** (`PLA`, `PLA+`, `PETG`, `ASA/ABS`, `PETG-CF`, `PC`, `PA6-CF`) mit Dauerlast-Kriechfaktor & Sicherheitsfaktor `SF = 2,5`
+- **Fertige 3D-Druck-Modelle (`100 %` wasserdicht):**
+  - **`bionischer_regalhalter.stl`** & **`bionischer_regalhalter.3mf`** (`300 × 205 × 30 mm`, `640.804` Dreiecke, `270,1 cm³`, `bnd = 0, nm = 0`)
+  - **`bionischer_regalhalter_300mm_50kg.stl`** (`300 × 205 × 30 mm`, Referenzgröße)
+  - **`bionischer_regalhalter_250mm_35kg.stl`** (`250 × 171 × 26 mm`, `390.708` Dreiecke, `162,9 cm³`)
+- **`bionischer_regalhalter.sc` / `.step` / `_script.json`** – SolidCraft-CAD-Varianten & Referenzdokumentation (`Meshy Bionischer Wandhalter.md`).
+- **`index.html`** – Interaktives **7-sprachiges Bionik-Regalhalter Studio** (`DE, EN, ES, FR, PT, ZH, JA`), direkt im Browser per Doppelklick startbar, synchronisiert auf den **v2.0-3D-Hohlkehlen-Kern** inkl. Plattenmaterial-Datenbank (`Custom Material`), dynamischer FDM-Einstellungen und Traglastvergleich.

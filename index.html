@@ -17,7 +17,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            3D-Bionik • 3 Wandbohrungen • Wasserdichtes STL
+            v2.0 • 3D-Hohlkehlen • 3+2 Senkbohrungen • Wasserdichtes STL
           </span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -202,7 +202,7 @@
                 </select>
               </div>
               <div class="space-y-1">
-                <label for="inpShelfScrew" id="t_lblShelfScrew" class="block text-[var(--muted-foreground)]">1× Holzschrauben-Ø</label>
+                <label for="inpShelfScrew" id="t_lblShelfScrew" class="block text-[var(--muted-foreground)]">2× Holzschrauben-Ø</label>
                 <select id="inpShelfScrew" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)]">
                   <option value="4.0">Ø 4.0 mm</option>
                   <option value="4.5" selected>Ø 4.5 mm (Standard)</option>
@@ -236,7 +236,7 @@
           <canvas id="glCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
           <div class="absolute top-2.5 left-2.5 pointer-events-none bg-[var(--card)]/90 border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs space-y-0.5">
             <div id="specDims" class="font-mono font-semibold">300 × 205 × 30 mm</div>
-            <div id="specScrews" class="text-[var(--muted-foreground)]">3× Wandbohrung • 1× Regalbohrung</div>
+            <div id="specScrews" class="text-[var(--muted-foreground)]">3× Wandbohrung • 2× Regalbohrung</div>
           </div>
           <button id="btnResetCam" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md text-xs bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
             Kamera zentrieren
@@ -259,7 +259,7 @@
           </div>
           <div class="rounded-lg p-2 bg-[var(--background)] border border-[var(--card-border)]">
             <div id="t_kpi4" class="text-[var(--muted-foreground)]">Befestigungs-Bohrungen</div>
-            <div id="kpiHoles" class="font-mono font-semibold text-[var(--success)] mt-0.5">3× Wand / 1× Brett</div>
+            <div id="kpiHoles" class="font-mono font-semibold text-[var(--success)] mt-0.5">3× Wand / 2× Brett</div>
           </div>
         </div>
       </div>
@@ -355,7 +355,7 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "Original 3D-Bionik • 3 Wandbohrungen • Wasserdichtes STL",
+      appBadge: "v2.0 • 3D-Hohlkehlen • 3+2 Bohrungen • STL",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: "Druckfertige .STL herunterladen",
       calcStl: "Berechne Fein-STL...",
@@ -382,18 +382,18 @@
       advTitle: "Feinabstimmung (Strebenstärke & Schraubendurchmesser)",
       lblBeef: "Bionik-Strebenstärke",
       lblWallScrew: "3× Wandschrauben-Ø",
-      lblShelfScrew: "1× Holzschrauben-Ø",
+      lblShelfScrew: "2× Holzschrauben-Ø",
       tabSingle: "3D-Einzelhalter",
       tabAssembly: "Regal-Montage",
       tabBed: "FDM-Drucklage",
       resetCam: "Kamera zentrieren",
-      screwOverlay: "3× Wand (Ø {w}) • 1× Regal (Ø {s})",
+      screwOverlay: "3× Wand (Ø {w}) • 2× Regal (Ø {s})",
       orbitHint: "Dreiecke • Ziehen: 3D-Ansicht drehen",
       kpi1: "Halter-Maße (L×H×B)",
       kpi2: "Biegemoment / Halter",
       kpi3: "Zugkraft oberer Dübel",
       kpi4: "Befestigungs-Bohrungen",
-      holesVal: "3× Wand / 1× Brett",
+      holesVal: "3× Wand / 2× Brett",
       sec2Title: "2. Empfohlene FDM-Druckereinstellungen",
       sec2Sub: "Abgestimmt auf die echte 3D-T-Flansch- & Rundstreben-Bionik – klicken Sie in der Tabelle auf ein Material",
       sl1: "Drucklage", slOrient: "Seitenlage (X/Y-Bahnen)", sl1Sub: "Max. Faser-Zugfestigkeit",
@@ -429,7 +429,7 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "True 3D Bionics • 3 Wall Holes • Watertight STL",
+      appBadge: "v2.0 • 3D Fluted Web • 3+2 Holes • Watertight STL",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download Printable .STL",
       calcStl: "Generating High-Res STL...",
@@ -456,18 +456,18 @@
       advTitle: "Fine-Tuning (Strut Thickness & Screw Sizes)",
       lblBeef: "Bionic Strut Scale",
       lblWallScrew: "3× Wall Screw Ø",
-      lblShelfScrew: "1× Wood Screw Ø",
+      lblShelfScrew: "2× Wood Screw Ø",
       tabSingle: "3D Single Bracket",
       tabAssembly: "Shelf Assembly",
       tabBed: "FDM Print Bed",
       resetCam: "Center Camera",
-      screwOverlay: "3× Wall (Ø {w}) • 1× Shelf (Ø {s})",
+      screwOverlay: "3× Wall (Ø {w}) • 2× Shelf (Ø {s})",
       orbitHint: "tris • Drag to orbit 3D view",
       kpi1: "Bracket Size (L×H×W)",
       kpi2: "Moment / Bracket",
       kpi3: "Top Wall Plug Pull",
       kpi4: "Mounting Holes",
-      holesVal: "3× Wall / 1× Shelf",
+      holesVal: "3× Wall / 2× Shelf",
       sec2Title: "2. Recommended FDM Printer Settings",
       sec2Sub: "Tuned for true 3D T-flange + round bionic struts – click any filament row below to switch profile",
       sl1: "Orientation", slOrient: "Side-Lying (X/Y Loops)", sl1Sub: "Max tensile strand strength",
@@ -503,7 +503,7 @@
     },
     es: {
       appTitle: "Estudio de Soporte Biónico",
-      appBadge: "Biónica 3D Real • 3 Agujeros de Pared • STL Estanco",
+      appBadge: "v2.0 • Canaladuras 3D • 3+2 Taladros • STL Estanco",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar archivo .STL imprimible",
       calcStl: "Generando STL fino...",
@@ -530,18 +530,18 @@
       advTitle: "Ajuste fino (grosor biónico y tornillos)",
       lblBeef: "Escala de nervios biónicos",
       lblWallScrew: "3× Tornillo pared Ø",
-      lblShelfScrew: "1× Tornillo madera Ø",
+      lblShelfScrew: "2× Tornillo madera Ø",
       tabSingle: "Soporte 3D",
       tabAssembly: "Montaje completo",
       tabBed: "Cama de impresión FDM",
       resetCam: "Centrar cámara",
-      screwOverlay: "3× Pared (Ø {w}) • 1× Estante (Ø {s})",
+      screwOverlay: "3× Pared (Ø {w}) • 2× Estante (Ø {s})",
       orbitHint: "triángulos • Arrastrar para rotar",
       kpi1: "Dimensiones (L×A×An)",
       kpi2: "Momento / Soporte",
       kpi3: "Tracción taco sup.",
       kpi4: "Taladros fijación",
-      holesVal: "3× Pared / 1× Tablero",
+      holesVal: "3× Pared / 2× Tablero",
       sec2Title: "2. Ajustes Recomendados de Impresión FDM",
       sec2Sub: "Optimizado para perfil en T de 30 mm y nervios redondos 3D – pulse una fila para cambiar material",
       sl1: "Orientación", slOrient: "De lado (perímetros X/Y)", sl1Sub: "Máx. resistencia a tracción",
@@ -577,7 +577,7 @@
     },
     fr: {
       appTitle: "Studio d'Équerre Bionique",
-      appBadge: "Bionique 3D • 3 Trous Muraux • STL Étanche",
+      appBadge: "v2.0 • Cannelures 3D • 3+2 Trous • STL Étanche",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger le .STL imprimable",
       calcStl: "Calcul du maillage STL...",
@@ -604,18 +604,18 @@
       advTitle: "Réglages fins (épaisseur bionique & vis)",
       lblBeef: "Épaisseur branches bioniques",
       lblWallScrew: "3× Vis murale Ø",
-      lblShelfScrew: "1× Vis bois Ø",
+      lblShelfScrew: "2× Vis bois Ø",
       tabSingle: "Équerre 3D",
       tabAssembly: "Montage étagère",
       tabBed: "Plateau FDM",
       resetCam: "Centrer la caméra",
-      screwOverlay: "3× Mur (Ø {w}) • 1× Planche (Ø {s})",
+      screwOverlay: "3× Mur (Ø {w}) • 2× Planche (Ø {s})",
       orbitHint: "triangles • Glisser pour pivoter",
       kpi1: "Dimensions (L×H×l)",
       kpi2: "Moment / Équerre",
       kpi3: "Traction cheville sup.",
       kpi4: "Perçages fixation",
-      holesVal: "3× Mur / 1× Planche",
+      holesVal: "3× Mur / 2× Planche",
       sec2Title: "2. Paramètres d'Impression FDM Recommandés",
       sec2Sub: "Adapté au profil en T de 30 mm à branches rondes 3D – cliquez sur un matériau ci-dessous",
       sl1: "Orientation", slOrient: "Sur le côté (lignes X/Y)", sl1Sub: "Traction continue max.",
@@ -651,7 +651,7 @@
     },
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
-      appBadge: "Biônica 3D Real • 3 Furos na Parede • STL Estanque",
+      appBadge: "v2.0 • Canais 3D • 3+2 Furos • STL Estanque",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar arquivo .STL pronto",
       calcStl: "Gerando malha STL...",
@@ -678,18 +678,18 @@
       advTitle: "Ajuste fino (espessura biônica e parafusos)",
       lblBeef: "Escala das hastes biônicas",
       lblWallScrew: "3× Parafuso parede Ø",
-      lblShelfScrew: "1× Parafuso madeira Ø",
+      lblShelfScrew: "2× Parafuso madeira Ø",
       tabSingle: "Suporte 3D",
       tabAssembly: "Montagem completa",
       tabBed: "Mesa de impressão FDM",
       resetCam: "Centralizar câmera",
-      screwOverlay: "3× Parede (Ø {w}) • 1× Tábua (Ø {s})",
+      screwOverlay: "3× Parede (Ø {w}) • 2× Tábua (Ø {s})",
       orbitHint: "triângulos • Arraste para girar",
       kpi1: "Dimensões (C×A×L)",
       kpi2: "Momento / Suporte",
       kpi3: "Tração bucha sup.",
       kpi4: "Furos de fixação",
-      holesVal: "3× Parede / 1× Tábua",
+      holesVal: "3× Parede / 2× Tábua",
       sec2Title: "2. Configurações Recomendadas de Impressão FDM",
       sec2Sub: "Otimizado para perfil T de 30 mm com hastes tubulares 3D – clique na tabela para alternar material",
       sl1: "Orientação", slOrient: "Deitado de lado (X/Y)", sl1Sub: "Máx. tração contínua",
@@ -725,7 +725,7 @@
     },
     zh: {
       appTitle: "仿生层板托架设计工作室",
-      appBadge: "真实3D仿生结构 • 3个墙面安装孔 • 水密STL",
+      appBadge: "v2.0 • 3D纵槽筋 • 3+2 沉头孔 • 水密STL",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载可打印 .STL 文件",
       calcStl: "正在生成高精度 STL...",
@@ -752,18 +752,18 @@
       advTitle: "高级微调（仿生筋粗细与螺丝孔径）",
       lblBeef: "仿生圆筋粗细比例",
       lblWallScrew: "3× 墙面沉头螺丝 Ø",
-      lblShelfScrew: "1× 木螺丝孔径 Ø",
+      lblShelfScrew: "2× 木螺丝孔径 Ø",
       tabSingle: "3D 单件视图",
       tabAssembly: "层板装配预览",
       tabBed: "FDM 打印摆放",
       resetCam: "重置视角",
-      screwOverlay: "3× 墙孔 (Ø {w}) • 1× 板孔 (Ø {s})",
+      screwOverlay: "3× 墙孔 (Ø {w}) • 2× 板孔 (Ø {s})",
       orbitHint: "三角面 • 拖动旋转 3D 视图",
       kpi1: "托架尺寸 (长×高×宽)",
       kpi2: "单只弯矩",
       kpi3: "上部膨胀塞拉力",
       kpi4: "安装沉头孔数",
-      holesVal: "3× 墙面 / 1× 层板",
+      holesVal: "3× 墙面 / 2× 层板",
       sec2Title: "2. 推荐 FDM 3D 打印机切片参数",
       sec2Sub: "针对30mm宽T型安装板+中央立体圆管仿生筋优化——点击下方材料行可切换配置",
       sl1: "摆放方向", slOrient: "侧放打印 (X/Y连续走线)", sl1Sub: "最大化抗拉层间强度",
@@ -799,7 +799,7 @@
     },
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
-      appBadge: "立体3Dバイオニック • 壁取付穴3箇所 • 完全水密STL",
+      appBadge: "v2.0 • 立体3D縦溝 • 3+2 皿穴 • 完全水密STL",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: "印刷用 .STL をダウンロード",
       calcStl: "高精度STLを生成中...",
@@ -826,18 +826,18 @@
       advTitle: "詳細調整（リブ太さ・ネジ穴径）",
       lblBeef: "バイオニックリブ太さ倍率",
       lblWallScrew: "3× 壁ネジ径 Ø",
-      lblShelfScrew: "1× 木ネジ径 Ø",
+      lblShelfScrew: "2× 木ネジ径 Ø",
       tabSingle: "3D 単体ビュー",
       tabAssembly: "棚板組立イメージ",
       tabBed: "FDM 造形配置",
       resetCam: "カメラをリセット",
-      screwOverlay: "3× 壁穴 (Ø {w}) • 1× 棚穴 (Ø {s})",
+      screwOverlay: "3× 壁穴 (Ø {w}) • 2× 棚穴 (Ø {s})",
       orbitHint: "ポリゴン • ドラッグで3D回転",
       kpi1: "寸法 (奥行×高×幅)",
       kpi2: "曲げモーメント/個",
       kpi3: "上部アンカー引抜力",
       kpi4: "皿ネジ取付穴数",
-      holesVal: "3× 壁 / 1× 棚板",
+      holesVal: "3× 壁 / 2× 棚板",
       sec2Title: "2. 推奨 FDM 3Dプリンター設定",
       sec2Sub: "30mm幅フラットプレート＋中央丸断面バイオニックリブ専用設定（下の表クリックで材質切替）",
       sl1: "造形向き", slOrient: "横置き配置 (X/Y連続経路)", sl1Sub: "引張強度を最大化",
@@ -1026,10 +1026,10 @@
     return s * Math.sqrt(d2);
   }
 
-  function sminCirc(a, b, r) {
-    if (r <= 1e-6) return Math.min(a, b);
-    const u = Math.max(r - a, 0), v = Math.max(r - b, 0);
-    return Math.max(r, Math.min(a, b)) - Math.hypot(u, v);
+  function sminCubic(a, b, k) {
+    if (k <= 1e-6) return Math.min(a, b);
+    const h = Math.max(k - Math.abs(a - b), 0) / k;
+    return Math.min(a, b) - h * h * h * k * (1 / 6);
   }
 
   function sdRoundedBox2D(u, v, hu, hv, r) {
@@ -1066,9 +1066,9 @@
     const forcePerBracketN = (totalMassKg * 9.81 / bracketCount) * distFactor;
     const momentNm = forcePerBracketN * ((shelfDepth * 0.54) / 1000.0);
 
-    const loadScale = Math.max(0.85, Math.min(1.45, Math.pow(Math.max(6, momentNm) / 40.0, 0.22))) * beefPct;
+    const loadScale = Math.max(0.85, Math.min(1.45, Math.pow(Math.max(6, momentNm) / 48.0, 0.22))) * beefPct;
     const B = Math.round(Math.max(22, Math.min(44, 30.0 * Math.pow(sizeScale, 0.55) * Math.pow(loadScale, 0.45))));
-    const TPlate = Math.round(Math.max(5.5, Math.min(11.0, 7.0 * Math.pow(sizeScale, 0.55) * Math.pow(loadScale, 0.35))) * 10) / 10;
+    const TPlate = Math.round(Math.max(6.0, Math.min(11.0, 7.2 * Math.pow(sizeScale, 0.50) * Math.pow(loadScale, 0.35))) * 10) / 10;
 
     // Board span mechanics between brackets (uniformly distributed load q on span s)
     const overhangEnd = Math.min(120, shelfLength * 0.10);
@@ -1120,9 +1120,9 @@
       [71, 115], [53, 94], [34, 71], [16, 51], [5.5, 54]
     ], true, 4, sx, sy));
 
-    const minX = -1.6, maxX = L + 1.6;
-    const minY = -1.6, maxY = H + 1.6;
-    const minZ = -1.6, maxZ = B + 1.6;
+    const minX = -2.2, maxX = L + 2.2;
+    const minY = -2.2, maxY = H + 2.2;
+    const minZ = -2.2, maxZ = B + 2.2;
 
     const nx = Math.ceil((maxX - minX) / step3D) + 1;
     const ny = Math.ceil((maxY - minY) / step3D) + 1;
@@ -1139,7 +1139,7 @@
         const x = minX + ix * step3D;
         const dOut = signedDistPolygon2D(x, y, polyOuter);
         let d = dOut;
-        if (dOut < 12.0) {
+        if (dOut < 18.0 * sx) {
           const d1 = signedDistPolygon2D(x, y, polyW1);
           const d2 = signedDistPolygon2D(x, y, polyW2);
           const d3 = signedDistPolygon2D(x, y, polyW3);
@@ -1149,19 +1149,18 @@
       }
     }
 
-    // 2) Evaluate 3D Z-slices (3 Wall Countersunk Holes + 1 Front Shelf Countersunk Hole)
-    const wallY = [153.5 * sy, 69.5 * sy, 15.0 * sy];
-    const shelfX = 274.0 * sx;
-    const rWallShaft = (p.wallScrewD + 0.5) * 0.5, rWallHead = (p.wallScrewD * 2.0 + 0.4) * 0.5;
-    const rShelfShaft = (p.shelfScrewD + 1.0) * 0.5, rShelfHead = (p.shelfScrewD * 2.1 + 1.1) * 0.5;
+    // 2) Evaluate Sculpted 3D Fluted & Z-Flared Slices (3 Wall + 2 Shelf Countersunk Holes)
+    const wallY = [154.0 * sy, 70.0 * sy, 15.5 * sy];
+    const shelfX = [48.0 * sx, 274.0 * sx];
+    const rWallShaft = (p.wallScrewD + 0.5) * 0.5, rWallHead = (p.wallScrewD * 2.0 + 0.6) * 0.5;
+    const rShelfShaft = (p.shelfScrewD + 1.0) * 0.5, rShelfHead = (p.shelfScrewD * 2.1 + 1.4) * 0.5;
 
-    const rEdge = 0.75 * Math.min(1.2, sx);
-    const rTongueW = Math.min(5.5, Math.max(2.5, 3.8 * sx));
-    const rTongueS = Math.min(6.5, Math.max(3.5, 5.8 * sx));
-    const rInner = Math.max(2.5, 4.5 * sx);
-    const rRoot = Math.max(1.8, 3.0 * sx);
-    const halfWeb = Math.min(hw - 2.5, 5.4 * Math.pow(sx, 0.55) * Math.pow(p.loadScale, 0.35));
-    const rRim = Math.min(halfWeb * 0.72, 3.6 * sx);
+    const rEdge = 2.0 * sx;
+    const rTongueW = Math.min(hw * 0.45, Math.max(3.0, 5.2 * sx));
+    const rTongueS = Math.min(hw * 0.50, Math.max(3.5, 6.2 * sx));
+    const kCornerXY = 6.0 * sx;
+    const kRoot = 14.0 * sx;
+    const hScale = Math.pow(sx, 0.55) * Math.pow(p.loadScale, 0.35);
 
     const grid = new Float32Array(nx * ny * nz);
 
@@ -1172,7 +1171,8 @@
       for (let iy = 0; iy < ny; iy++) {
         const y = minY + iy * step3D;
         const dWallYZ = sdRoundedBox2D(y - H * 0.5 - 4.0, absZ, H * 0.5 + 4.0, hw, rTongueW);
-        const wz = dWallYZ + rEdge;
+        const uShelf = Math.exp(-Math.pow(Math.max(0.0, (H - p.TPlate) - y) / (28.0 * sy), 2.0));
+        const wallHWeight = 0.50 + 0.50 * Math.max(0.0, Math.min(1.0, y / H));
         const row2 = iy * nx;
         const row3 = iz * strideZ + row2;
 
@@ -1180,47 +1180,65 @@
           const x = minX + ix * step3D;
           const i2 = row2 + ix;
 
-          const wx = x - (p.TPlate - rEdge);
-          const dWall3D = Math.hypot(Math.max(wx, 0), Math.max(wz, 0)) + Math.min(Math.max(wx, wz), 0) - rEdge;
+          const dWallLine = Math.max(x - p.TPlate, -y);
+          const dShelfLine = Math.max((H - p.TPlate) - y, x - L);
+          const dFlangeXY = sminCubic(dWallLine, dShelfLine, kCornerXY);
 
           const dShelfXZ = sdRoundedBox2D(x - L * 0.5 + 4.0, absZ, L * 0.5 + 4.0, hw, rTongueS);
-          const syBox = (H - p.TPlate + rEdge) - y;
-          const szBox = dShelfXZ + rEdge;
-          const dShelf3D = Math.hypot(Math.max(syBox, 0), Math.max(szBox, 0)) + Math.min(Math.max(syBox, szBox), 0) - rEdge;
+          const dZProfile = (y < rTongueW * 1.5 && x < p.TPlate + 12.0) ? dWallYZ
+                          : ((x > L - rTongueS * 1.5 && y > H - p.TPlate - 12.0) ? dShelfXZ : (absZ - hw));
 
-          const dFlanges = sminCirc(dWall3D, dShelf3D, rInner);
+          const qf1 = dFlangeXY + rEdge;
+          const qf2 = dZProfile + rEdge;
+          const dFlanges = Math.hypot(Math.max(qf1, 0), Math.max(qf2, 0)) + Math.min(Math.max(qf1, qf2), 0) - rEdge;
 
-          const qx = web2D[i2] + rRim;
-          const qz = absZ - (halfWeb - rRim);
+          const d2 = web2D[i2];
+          const distIn = Math.max(0.0, -d2) / Math.max(0.35, sx);
+
+          const dr = (distIn - 3.3) / 2.5;
+          const ridge = 2.35 * Math.exp(-dr * dr);
+
+          const tFlute = Math.max(0.0, Math.min(1.0, (distIn - 3.8) / 6.0));
+          const flute = 2.4 * (tFlute * tFlute * (3.0 - 2.0 * tFlute));
+
+          const uWall = Math.exp(-Math.pow(Math.max(0.0, x - p.TPlate) / (28.0 * sx), 2.0));
+          const flare = Math.max(uWall * wallHWeight, uShelf);
+
+          const hBase = (6.3 + ridge - flute * (1.0 - 0.50 * flare)) * hScale;
+          const hLocal = Math.min(hw - 0.9 * sx, hBase + (hw * 0.93 - hBase) * flare);
+          const rRim = Math.min(hLocal * 0.86, 6.4 * hScale);
+
+          const qx = d2 + rRim;
+          const qz = absZ - (hLocal - rRim);
           const dWeb3D = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - rRim;
 
-          let dSolid = sminCirc(dFlanges, dWeb3D, rRoot);
+          let dSolid = sminCubic(dFlanges, dWeb3D, kRoot);
 
-          if (-x > dSolid) dSolid = -x;
-          if (y - H > dSolid) dSolid = y - H;
+          dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZ - hw)));
 
-          // 3 Wall Screw Countersunk Holes (centered on wall plate at Z = 153.5, 69.5, 15.0)
-          if (x < p.TPlate + 14 && absZ < rWallHead + 1.5) {
+          // 3 Wall Screw Countersunk Holes (Y = 154, 70, 15.5)
+          if (x < p.TPlate + 22 && absZ < rWallHead + 1.5) {
             const coneStart = Math.max(2.0, p.TPlate - (rWallHead - rWallShaft));
             for (let s = 0; s < 3; s++) {
               const dy = y - wallY[s];
               if (Math.abs(dy) > rWallHead + 1.5) continue;
               const r = Math.hypot(dy, absZ);
               const rProf = x < coneStart ? rWallShaft : (x < p.TPlate + 0.1 ? rWallShaft + (x - coneStart) : rWallHead + 0.4);
-              const dHole = Math.max(r - rProf, x - (p.TPlate + 12));
+              const dHole = Math.max(r - rProf, x - (p.TPlate + 20));
               if (-dHole > dSolid) dSolid = -dHole;
             }
           }
 
-          // 1 Front Shelf Screw Countersunk Hole (X = 274 * sx, entry from bottom of shelf plate)
-          if (y > H - p.TPlate - 12 && absZ < rShelfHead + 1.5) {
-            const dx = x - shelfX;
-            if (Math.abs(dx) <= rShelfHead + 1.5) {
-              const depth = H - y;
+          // 2 Shelf Screw Countersunk Holes (X = 48 in Window 2 & X = 274 front tip)
+          if (y > H - p.TPlate - 20 && absZ < rShelfHead + 1.5) {
+            const depth = H - y;
+            for (let s = 0; s < 2; s++) {
+              const dx = x - shelfX[s];
+              if (Math.abs(dx) > rShelfHead + 1.5) continue;
               const r = Math.hypot(dx, absZ);
               const coneStart = Math.max(2.0, p.TPlate - (rShelfHead - rShelfShaft));
               const rProf = depth < coneStart ? rShelfShaft : (depth < p.TPlate + 0.1 ? rShelfShaft + (depth - coneStart) : rShelfHead + 0.4);
-              const dHole = Math.max(r - rProf, depth - (p.TPlate + 10));
+              const dHole = Math.max(r - rProf, depth - (p.TPlate + 18));
               if (-dHole > dSolid) dSolid = -dHole;
             }
           }
