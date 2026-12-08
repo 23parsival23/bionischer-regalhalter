@@ -39,13 +39,25 @@ namespace BionicShelfGenerator
         public double LoadScale;
         public double SizeScale;
 
+        private static double Clamp(double v, double lo, double hi, double fb)
+        {
+            if (double.IsNaN(v) || double.IsInfinity(v)) return fb;
+            return v < lo ? lo : (v > hi ? hi : v);
+        }
+
         public void ComputeAdaptive()
         {
-            L = Math.Round(Math.Max(120.0, ShelfDepthMm));
+            ShelfDepthMm = Clamp(ShelfDepthMm, 120.0, 600.0, 300.0);
+            TargetLoadKg = Clamp(TargetLoadKg, 1.0, 500.0, 50.0);
+            BracketCount = (int)Clamp(BracketCount, 2.0, 12.0, 2.0);
+            WallScrewD = Clamp(WallScrewD, 4.0, 10.0, 6.0);
+            ShelfScrewD = Clamp(ShelfScrewD, 3.0, 8.0, 4.5);
+
+            L = Math.Round(ShelfDepthMm);
             H = Math.Round(L * (205.0 / 300.0));
             SizeScale = L / 300.0;
 
-            double momentNm = ((TargetLoadKg + 3.0) * 9.81 / Math.Max(2, BracketCount)) * 1.12 * (ShelfDepthMm * 0.00055);
+            double momentNm = ((TargetLoadKg + 3.0) * 9.81 / BracketCount) * 1.12 * (ShelfDepthMm * 0.00055);
             LoadScale = Math.Max(0.85, Math.Min(1.45, Math.Pow(Math.Max(6.0, momentNm) / 48.0, 0.22)));
 
             B = Math.Round(Math.Max(22.0, Math.Min(42.0, 30.0 * Math.Pow(SizeScale, 0.55) * Math.Pow(LoadScale, 0.45))));
@@ -214,9 +226,14 @@ namespace BionicShelfGenerator
             return outD + inD - r;
         }
 
+        public const long MaxVoxels = 65000000L;
+
         public float[] BuildSymmetric3DGrid(double step, out int nx, out int ny, out int nz,
             out double minX, out double minY, out double minZ)
         {
+            if (double.IsNaN(step) || double.IsInfinity(step) || step < 0.20 || step > 5.0)
+                throw new ArgumentOutOfRangeException("step", "Voxel step size must be between 0.20 and 5.0 mm.");
+
             double L = p.L, H = p.H, B = p.B, hw = B * 0.5;
             double sx = L / 300.0, sy = H / 205.0;
 
@@ -227,6 +244,11 @@ namespace BionicShelfGenerator
             nx = (int)Math.Ceiling((maxX - minX) / step) + 1;
             ny = (int)Math.Ceiling((maxY - minY) / step) + 1;
             nz = (int)Math.Ceiling((maxZ - minZ) / step) + 1;
+
+            long totalVoxels = (long)nx * ny * nz;
+            if (totalVoxels <= 0L || totalVoxels > MaxVoxels)
+                throw new ArgumentOutOfRangeException("step",
+                    string.Format("Voxel grid ({0}) exceeds safe memory budget of {1} voxels.", totalVoxels, MaxVoxels));
 
             int nxL = nx, nyL = ny, nzL = nz;
             double minXL = minX, minYL = minY, minZL = minZ;

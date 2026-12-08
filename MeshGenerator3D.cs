@@ -310,27 +310,43 @@ namespace BionicShelfGenerator
             }
 
             Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
-                "[v2.1] L={0}xH={1}xB={2}mm (BBox [{3:F2}..{4:F2}] x [{5:F2}..{6:F2}] x [{7:F2}..{8:F2}]) | Tris={9} | Watertight={10} (bnd={11},nm={12}) | Vol={13:F1}cm3",
+                "[v2.2] L={0}xH={1}xB={2}mm (BBox [{3:F2}..{4:F2}] x [{5:F2}..{6:F2}] x [{7:F2}..{8:F2}]) | Tris={9} | Watertight={10} (bnd={11},nm={12}) | Vol={13:F1}cm3",
                 p.L, p.H, p.B, bMinX, bMaxX, bMinY, bMaxY, bMinZ, bMaxZ, tris.Count / 3, (bnd == 0 && nonMan == 0), bnd, nonMan, vol / 1000.0));
 
             if (!string.IsNullOrWhiteSpace(heroPng) || !string.IsNullOrWhiteSpace(fourViewPng))
             {
                 Vec3f[] vn = ComputeSmoothNormals(verts, tris);
                 if (!string.IsNullOrWhiteSpace(heroPng))
-                    RenderHero(heroPng, verts, tris, vn, p);
+                    RenderHero(ValidateOutputPath(heroPng, ".png"), verts, tris, vn, p);
                 if (!string.IsNullOrWhiteSpace(fourViewPng))
-                    RenderFourView(fourViewPng, verts, tris, vn, p);
+                    RenderFourView(ValidateOutputPath(fourViewPng, ".png"), verts, tris, vn, p);
             }
+        }
+
+        private static string ValidateOutputPath(string path, string expectedExt)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                throw new ArgumentException("Output path must not be empty.", "path");
+            if (path.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
+                throw new ArgumentException("Output path contains invalid characters.", "path");
+            string full = Path.GetFullPath(path);
+            if (!string.Equals(Path.GetExtension(full), expectedExt, StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException(string.Format("Output file must use '{0}' extension.", expectedExt), "path");
+            string dir = Path.GetDirectoryName(full);
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
+                throw new DirectoryNotFoundException(string.Format("Target directory does not exist: {0}", dir));
+            return full;
         }
 
         private static void WriteBinaryStl(string stlPath, List<Vec3f> verts, List<int> tris, BracketParams p)
         {
-            using (var fs = new FileStream(stlPath, FileMode.Create, FileAccess.Write, FileShare.None, 65536))
+            string safePath = ValidateOutputPath(stlPath, ".stl");
+            using (var fs = new FileStream(safePath, FileMode.Create, FileAccess.Write, FileShare.None, 65536))
             using (var bw = new BinaryWriter(fs))
             {
                 byte[] hdr = new byte[80];
                 byte[] txt = Encoding.ASCII.GetBytes(string.Format(CultureInfo.InvariantCulture,
-                    "Bionischer Regalhalter v2.1 {0:F0}x{1:F0}x{2:F0}mm (Smooth Fluted 3D SDF)", p.L, p.H, p.B));
+                    "Bionischer Regalhalter v2.2 {0:F0}x{1:F0}x{2:F0}mm (Smooth Fluted 3D SDF)", p.L, p.H, p.B));
                 Array.Copy(txt, hdr, Math.Min(txt.Length, 80));
                 bw.Write(hdr);
                 bw.Write((uint)(tris.Count / 3));
@@ -349,8 +365,9 @@ namespace BionicShelfGenerator
 
         private static void Write3mf(string threemfPath, List<Vec3f> verts, List<int> tris)
         {
-            if (File.Exists(threemfPath)) File.Delete(threemfPath);
-            using (var fs = new FileStream(threemfPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            string safePath = ValidateOutputPath(threemfPath, ".3mf");
+            if (File.Exists(safePath)) File.Delete(safePath);
+            using (var fs = new FileStream(safePath, FileMode.Create, FileAccess.Write, FileShare.None))
             using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
             {
                 ZipArchiveEntry ct = zip.CreateEntry("[Content_Types].xml", CompressionLevel.Optimal);
@@ -377,7 +394,7 @@ namespace BionicShelfGenerator
                 {
                     sw.Write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
                              "<model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n" +
-                             "  <metadata name=\"Title\">Bionischer Regalhalter v2.1</metadata>\n" +
+                             "  <metadata name=\"Title\">Bionischer Regalhalter v2.2</metadata>\n" +
                              "  <resources>\n" +
                              "    <object id=\"1\" type=\"model\">\n" +
                              "      <mesh>\n" +
