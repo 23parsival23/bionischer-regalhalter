@@ -1,0 +1,426 @@
+use std::collections::HashMap;
+use std::fs::File;
+use std::io::{BufWriter, Write};
+use std::path::Path;
+use zip::write::SimpleFileOptions;
+use zip::{CompressionMethod, ZipWriter};
+
+use crate::bionic_core::{BracketParams, True3DBionicField, Vec3f};
+
+const MC_HEX: &str = "|083|019|183981|12a|08312a|92a029|2832a8a98|3b2|0b28b0|19023b|1b219b98b|3a1ba3|0a108a8ba|3903b9ba9|98aa8b|478|430734|019847|419471731|12a847|34730412a|92a902847|2a9297273794|8473b2|b47b24204|90184723b|47b94b9b2921|3a13ba784|1ba14b1047b4|47890b9bab03|47b4b99ba|954|954083|054150|854835315|12a954|30812a495|52a542402|2a5325354348|95423b|0b208b495|05401523b|21525828b485|a3ba13954|4950818a18ba|54050b5bab03|54858aa8b|978579|930953573|078017157|153357|978957a12|a12950530573|802825857a52|2a5253357|7957893b2|95797292027b|23b018178157|b21b17715|958857a13a3b|5705097b010aba0|ba0b03a50807570|ba57b5|a65|0835a6|9015a6|1831985a6|165261|165126308|965906026|598582526328|23ba65|b08b20a65|01923b5a6|5a61929b298b|63b653513|08b0b50515b6|3b6036065059|65969bb98|5a6478|43047365a|1905a6847|a65197173794|612651478|125526304347|847905065026|739794329596269|3b2784a65|5a647242027b|01947823b5a6|9219b294b7b45a6|8473b53515b6|51b5b610b7b404b|059065036b63847|65969b4797b9|a4964a|4a649a083|a01a60640|83181686461a|149124264|308129249264|024426|832824426|a49a64b23|08228b49a4a6|3b201606461a|64161a48121b8b1|964936913b63|8b1810b61914641|3b6360064|648b68|7a678a89a|0730a709a67a|a671a7178180|a67a71173|126168189867|269291679093739|780706602|732672|23ba68a89867|20727b09767a9a7|1801781a767a23b|b21b17a61671|896867916b63136|091b67|7807063b0b60|7b6|76b|308b76|019b76|819831b76|a126b7|12a3086b7|2902a96b7|6b72a3a83a98|723627|708760620|276237019|162186198876|a76a17137|a7617a187108|03707a0a96a7|76a7a88a9|684b86|36b306046|86b846901|946963931b36|6846b82a1|12a30b06b046|4b846b0292a9|a93a32943b36463|823842462|042462|190234246438|194142246|8138618466a1|a10a06604|4634386a3039a93|a946a4|49576b|083495b76|50154076b|b76834354315|954a1276b|6b712a083495|76b54a42a402|348354325a52b76|723762549|954086062687|362376150540|628687218485158|954a16176137|16a176107870954|40a4a503a6a737a|76a7a854a48a|6956b9b89|36b063056095|0b805b01556b|6b3635531|12a95b9b8b56|0b306b09656912a|b85b56805a52025|6b36352a3a53|589528562382|956960062|158180568382628|156216|13616a386569896|a10a06950560|03856a|a56|b5a75b|b5ab75830|5b75ab190|a75ab7981831|b12b71751|08312717572b|9759279022b7|75272b592328982|25a235375|820852875a25|9015a35373a2|982921872a25752|135375|087071175|903935537|987597|5845a8ab8|5045b05abb30|01984a8aba45|ab4a45b34941314|2512852b8458|04b0b345b2b151b|0250592b5458b85|9452b3|25a352345384|5a2524420|3a235a385458019|5a2524192942|845853351|045105|845853905035|945|4b749b9ab|0834979b79ab|1ab1b414074b|3143481a474bab4|4b79b492b912|9749b791b2b1083|b74b42240|b74b42834324|29a279237749|9a7974a27870207|37a3a274a1a040a|1a2874|491417713|491417081871|403743|487|9a8ab8|30939bb9a|01a0a88ab|31ab3a|12b1b99b8|30939b1292b9|02b80b|32b|23828aa89|9a2092|23828a0181a8|1a2|138918|091|038|";
+
+const C_OFF: [[usize; 3]; 8] = [
+    [0, 0, 0],
+    [1, 0, 0],
+    [1, 1, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+    [1, 0, 1],
+    [1, 1, 1],
+    [0, 1, 1],
+];
+
+const E_PAIR: [[usize; 2]; 12] = [
+    [0, 1],
+    [1, 2],
+    [2, 3],
+    [3, 0],
+    [4, 5],
+    [5, 6],
+    [6, 7],
+    [7, 4],
+    [0, 4],
+    [1, 5],
+    [2, 6],
+    [3, 7],
+];
+
+fn build_mc_tables() -> ([[i8; 16]; 256], [u16; 256]) {
+    let mut tri_table = [[-1_i8; 16]; 256];
+    let mut edge_mask = [0_u16; 256];
+
+    for (c, seg) in MC_HEX.split('|').take(256).enumerate() {
+        let mut mask = 0_u16;
+        for (i, ch) in seg.chars().enumerate().take(16) {
+            if let Some(d) = ch.to_digit(16) {
+                let edge_idx = d as usize;
+                tri_table[c][i] = edge_idx as i8;
+                mask |= 1_u16 << edge_idx;
+            }
+        }
+        edge_mask[c] = mask;
+    }
+
+    (tri_table, edge_mask)
+}
+
+pub struct Mesh3D {
+    pub verts: Vec<Vec3f>,
+    pub tris: Vec<[u32; 3]>,
+    pub vol_cm3: f64,
+    pub watertight: bool,
+    pub boundary_edges: usize,
+    pub non_manifold_edges: usize,
+}
+
+pub fn generate_mesh(params: BracketParams, step_3d: f64, smooth_iters: usize) -> Result<Mesh3D, String> {
+    let smooth_iters = smooth_iters.min(14);
+    let field = True3DBionicField::new(params);
+    let grid = field.build_symmetric_3d_grid(step_3d)?;
+    let (tri_table, edge_mask) = build_mc_tables();
+
+    let nx = grid.nx;
+    let ny = grid.ny;
+    let nz = grid.nz;
+    let stride_z = nx * ny;
+
+    let mut verts: Vec<Vec3f> = Vec::with_capacity(220_000);
+    let mut tris: Vec<[u32; 3]> = Vec::with_capacity(440_000);
+    let mut edge_map: HashMap<u64, u32> = HashMap::with_capacity(350_000);
+    let mut v_list = [0_u32; 12];
+    let mut val = [0.0_f32; 8];
+
+    for iz in 0..nz.saturating_sub(1) {
+        for iy in 0..ny.saturating_sub(1) {
+            for ix in 0..nx.saturating_sub(1) {
+                let mut c_idx = 0_usize;
+                for c in 0..8 {
+                    let v = grid.data
+                        [(iz + C_OFF[c][2]) * stride_z + (iy + C_OFF[c][1]) * nx + (ix + C_OFF[c][0])];
+                    val[c] = v;
+                    if v < 0.0 {
+                        c_idx |= 1 << c;
+                    }
+                }
+                let em = edge_mask[c_idx];
+                if em == 0 {
+                    continue;
+                }
+
+                for e in 0..12 {
+                    if (em & (1 << e)) == 0 {
+                        continue;
+                    }
+                    let c0 = E_PAIR[e][0];
+                    let c1 = E_PAIR[e][1];
+                    let x0 = ix + C_OFF[c0][0];
+                    let y0 = iy + C_OFF[c0][1];
+                    let z0 = iz + C_OFF[c0][2];
+                    let x1 = ix + C_OFF[c1][0];
+                    let y1 = iy + C_OFF[c1][1];
+                    let z1 = iz + C_OFF[c1][2];
+                    let axis: u64 = if x0 != x1 {
+                        0
+                    } else if y0 != y1 {
+                        1
+                    } else {
+                        2
+                    };
+                    let key = (((z0.min(z1) as u64) * (ny as u64) + (y0.min(y1) as u64))
+                        * (nx as u64)
+                        + (x0.min(x1) as u64))
+                        * 3
+                        + axis;
+
+                    let vi = match edge_map.get(&key) {
+                        Some(&existing) => existing,
+                        None => {
+                            let denom = val[c0] - val[c1];
+                            let mu = if denom.abs() > 1e-7 {
+                                (val[c0] / denom).clamp(0.0, 1.0)
+                            } else {
+                                0.5
+                            };
+                            let idx = verts.len() as u32;
+                            verts.push(Vec3f::new(
+                                (grid.min_x + ((x0 as f64) + (mu as f64) * ((x1 as f64) - (x0 as f64))) * step_3d) as f32,
+                                (grid.min_y + ((y0 as f64) + (mu as f64) * ((y1 as f64) - (y0 as f64))) * step_3d) as f32,
+                                (grid.min_z + ((z0 as f64) + (mu as f64) * ((z1 as f64) - (z0 as f64))) * step_3d) as f32,
+                            ));
+                            edge_map.insert(key, idx);
+                            idx
+                        }
+                    };
+                    v_list[e] = vi;
+                }
+
+                let row = &tri_table[c_idx];
+                let mut t = 0;
+                while t + 2 < 16 && row[t] != -1 {
+                    let i0 = v_list[row[t] as usize];
+                    let i1 = v_list[row[t + 2] as usize];
+                    let i2 = v_list[row[t + 1] as usize];
+                    if i0 != i1 && i1 != i2 && i2 != i0 {
+                        tris.push([i0, i1, i2]);
+                    }
+                    t += 3;
+                }
+            }
+        }
+    }
+
+    // Feature-preserving Taubin smoothing (pins planar faces X=0 and Y=H)
+    let nv = verts.len();
+    if smooth_iters > 0 && nv > 0 {
+        let mut adj: Vec<Vec<u32>> = vec![Vec::with_capacity(6); nv];
+        for &[a, b, c] in &tris {
+            let push_unique = |list: &mut Vec<u32>, v: u32| {
+                if !list.contains(&v) {
+                    list.push(v);
+                }
+            };
+            push_unique(&mut adj[a as usize], b);
+            push_unique(&mut adj[b as usize], a);
+            push_unique(&mut adj[b as usize], c);
+            push_unique(&mut adj[c as usize], b);
+            push_unique(&mut adj[c as usize], a);
+            push_unique(&mut adj[a as usize], c);
+        }
+
+        let snap_tol = (step_3d * 0.35) as f32;
+        let h_top = field.params.h as f32;
+        let mut pin = vec![0_u8; nv];
+        for (i, v) in verts.iter_mut().enumerate() {
+            let mut m = 0_u8;
+            if v.x.abs() < snap_tol {
+                m |= 1;
+                v.x = 0.0;
+            }
+            if (v.y - h_top).abs() < snap_tol {
+                m |= 2;
+                v.y = h_top;
+            }
+            pin[i] = m;
+        }
+
+        let mut tmp = vec![Vec3f::new(0.0, 0.0, 0.0); nv];
+        let weights = [0.45_f32, -0.47_f32];
+        for _it in 0..smooth_iters {
+            for &w in &weights {
+                for i in 0..nv {
+                    let pm = pin[i];
+                    let nbs = &adj[i];
+                    let mut sum = Vec3f::new(0.0, 0.0, 0.0);
+                    let mut cnt = 0_u32;
+                    for &j in nbs {
+                        let ju = j as usize;
+                        if pm != 0 && (pin[ju] & pm) != pm {
+                            continue;
+                        }
+                        sum = sum.add(verts[ju]);
+                        cnt += 1;
+                    }
+                    if cnt < 2 {
+                        tmp[i] = verts[i];
+                        continue;
+                    }
+                    let avg = sum.scale(1.0 / (cnt as f32));
+                    let v_cur = verts[i];
+                    let mut p_new = v_cur.add(avg.sub(v_cur).scale(w));
+                    if (pm & 1) != 0 {
+                        p_new.x = 0.0;
+                    }
+                    if (pm & 2) != 0 {
+                        p_new.y = h_top;
+                    }
+                    tmp[i] = p_new;
+                }
+                verts.copy_from_slice(&tmp);
+            }
+        }
+    }
+
+    // Watertightness & volume check
+    let mut edge_cnt: HashMap<u64, u32> = HashMap::with_capacity(tris.len() * 2);
+    let mut vol_mm3 = 0.0_f64;
+
+    for &[i0, i1, i2] in &tris {
+        let a = verts[i0 as usize];
+        let b = verts[i1 as usize];
+        let c = verts[i2 as usize];
+        vol_mm3 += (a.x as f64) * ((b.y as f64) * (c.z as f64) - (b.z as f64) * (c.y as f64))
+            + (a.y as f64) * ((b.z as f64) * (c.x as f64) - (b.x as f64) * (c.z as f64))
+            + (a.z as f64) * ((b.x as f64) * (c.y as f64) - (b.y as f64) * (c.x as f64));
+
+        for (u, v) in [(i0, i1), (i1, i2), (i2, i0)] {
+            let lo = u.min(v) as u64;
+            let hi = u.max(v) as u64;
+            let k = (lo << 32) | hi;
+            *edge_cnt.entry(k).or_insert(0) += 1;
+        }
+    }
+
+    let mut boundary_edges = 0_usize;
+    let mut non_manifold_edges = 0_usize;
+    for &cnt in edge_cnt.values() {
+        if cnt == 1 {
+            boundary_edges += 1;
+        } else if cnt != 2 {
+            non_manifold_edges += 1;
+        }
+    }
+
+    Ok(Mesh3D {
+        verts,
+        tris,
+        vol_cm3: (vol_mm3 / 6.0).abs() / 1000.0,
+        watertight: boundary_edges == 0 && non_manifold_edges == 0,
+        boundary_edges,
+        non_manifold_edges,
+    })
+}
+
+pub fn write_binary_stl(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
+    let file = File::create(path).map_err(|e| format!("Failed to create STL file: {e}"))?;
+    let mut bw = BufWriter::with_capacity(65_536, file);
+
+    let mut hdr = [0_u8; 80];
+    let title = format!(
+        "Bionischer Regalhalter v2.2 {:.0}x{:.0}x{:.0}mm (Desktop Rust 3D)",
+        p.l, p.h, p.b
+    );
+    let title_bytes = title.as_bytes();
+    let copy_len = title_bytes.len().min(80);
+    hdr[..copy_len].copy_from_slice(&title_bytes[..copy_len]);
+    bw.write_all(&hdr).map_err(|e| e.to_string())?;
+
+    let tri_count = mesh.tris.len() as u32;
+    bw.write_all(&tri_count.to_le_bytes())
+        .map_err(|e| e.to_string())?;
+
+    for &[i0, i1, i2] in &mesh.tris {
+        let a = mesh.verts[i0 as usize];
+        let b = mesh.verts[i1 as usize];
+        let c = mesh.verts[i2 as usize];
+        let n = Vec3f::cross(b.sub(a), c.sub(a)).normalized();
+
+        for val in [n.x, n.y, n.z, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z] {
+            bw.write_all(&val.to_le_bytes()).map_err(|e| e.to_string())?;
+        }
+        bw.write_all(&0_u16.to_le_bytes())
+            .map_err(|e| e.to_string())?;
+    }
+
+    bw.flush().map_err(|e| e.to_string())?;
+    Ok(84 + (mesh.tris.len() as u64) * 50)
+}
+
+pub fn write_3mf(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
+    let file = File::create(path).map_err(|e| format!("Failed to create 3MF file: {e}"))?;
+    let mut zip = ZipWriter::new(file);
+    let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+
+    zip.start_file("[Content_Types].xml", opts)
+        .map_err(|e| e.to_string())?;
+    zip.write_all(
+        b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+          <Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n\
+          \x20 <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n\
+          \x20 <Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>\n\
+          </Types>\n",
+    )
+    .map_err(|e| e.to_string())?;
+
+    zip.start_file("_rels/.rels", opts)
+        .map_err(|e| e.to_string())?;
+    zip.write_all(
+        b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+          <Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n\
+          \x20 <Relationship Target=\"/3D/3dmodel.model\" Id=\"rel0\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/>\n\
+          </Relationships>\n",
+    )
+    .map_err(|e| e.to_string())?;
+
+    zip.start_file("3D/3dmodel.model", opts)
+        .map_err(|e| e.to_string())?;
+    {
+        let mut bw = BufWriter::with_capacity(65_536, &mut zip);
+        writeln!(
+            bw,
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+             <model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n\
+             \x20 <metadata name=\"Title\">Bionischer Regalhalter v2.2 ({:.0}x{:.0}x{:.0}mm)</metadata>\n\
+             \x20 <resources>\n\
+             \x20   <object id=\"1\" type=\"model\">\n\
+             \x20     <mesh>\n\
+             \x20       <vertices>",
+            p.l, p.h, p.b
+        )
+        .map_err(|e| e.to_string())?;
+
+        for v in &mesh.verts {
+            writeln!(
+                bw,
+                "          <vertex x=\"{:.4}\" y=\"{:.4}\" z=\"{:.4}\"/>",
+                v.x, v.y, v.z
+            )
+            .map_err(|e| e.to_string())?;
+        }
+
+        writeln!(bw, "        </vertices>\n        <triangles>").map_err(|e| e.to_string())?;
+        for &[i0, i1, i2] in &mesh.tris {
+            writeln!(
+                bw,
+                "          <triangle v1=\"{}\" v2=\"{}\" v3=\"{}\"/>",
+                i0, i1, i2
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        writeln!(
+            bw,
+            "        </triangles>\n      </mesh>\n    </object>\n  </resources>\n  <build>\n    <item objectid=\"1\"/>\n  </build>\n</model>"
+        )
+        .map_err(|e| e.to_string())?;
+        bw.flush().map_err(|e| e.to_string())?;
+    }
+
+    let finished = zip.finish().map_err(|e| e.to_string())?;
+    let meta = finished.metadata().map_err(|e| e.to_string())?;
+    Ok(meta.len())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read;
+
+    #[test]
+    fn test_mesh_watertight_and_exports() {
+        let mut p = BracketParams::default();
+        p.shelf_depth_mm = 250.0;
+        p.target_load_kg = 35.0;
+        p.compute_adaptive();
+
+        let mesh = generate_mesh(p.clone(), 2.0, 6).expect("mesh generation should succeed");
+        assert!(mesh.watertight, "mesh must be watertight (bnd={}, nm={})", mesh.boundary_edges, mesh.non_manifold_edges);
+        assert!(mesh.tris.len() > 5000, "unexpectedly small triangle count: {}", mesh.tris.len());
+        assert!(mesh.vol_cm3 > 100.0 && mesh.vol_cm3 < 300.0);
+
+        let dir = std::env::temp_dir();
+        let stl_path = dir.join("bionic_rust_test.stl");
+        let mf_path = dir.join("bionic_rust_test.3mf");
+
+        let stl_bytes = write_binary_stl(&stl_path, &mesh, &p).expect("stl write");
+        assert_eq!(stl_bytes, 84 + (mesh.tris.len() as u64) * 50);
+
+        let mf_bytes = write_3mf(&mf_path, &mesh, &p).expect("3mf write");
+        assert!(mf_bytes > 1000);
+
+        let mut hdr = [0_u8; 4];
+        File::open(&mf_path)
+            .unwrap()
+            .read_exact(&mut hdr)
+            .unwrap();
+        assert_eq!(&hdr, b"PK\x03\x04");
+
+        let _ = std::fs::remove_file(stl_path);
+        let _ = std::fs::remove_file(mf_path);
+    }
+
+    #[test]
+    fn test_voxel_budget_guard() {
+        let p = BracketParams::default();
+        let res = generate_mesh(p, 0.05, 1);
+        assert!(res.is_err(), "step 0.05 must be rejected by guard");
+    }
+}

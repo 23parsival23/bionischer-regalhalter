@@ -1,48 +1,51 @@
-# Bionik-Regalhalter Studio & 3D-Skulptur-Generator (v2.2)
+# Bionik-Regalhalter Studio & 3D-Skulptur-Generator (v2.3)
 
 ![Bionischer Regalhalter v2.1 Preview](preview.png)
 
-Parametrisches 3D-CAD-Projekt und **100 % offline-fähige Web-App / PWA** für den **bionischen Schwerlast-Regalhalter**: weich geglättete, organische Längsrinnen (Hohlkehlen) ohne Voronoi-Knicke, verstärkte untere Druckstrebe, kontinuierliche 3D-Z-Aufweitung, G2-Wurzelübergänge sowie direkter **`.STL`- und `.3MF`-Export** im Browser (Windows, Linux, macOS & mobil).
+Parametrisches 3D-CAD-Projekt als **100 % offline-fähige Web-App / PWA** sowie **native Desktop-App (Windows, Linux, macOS)** mit **multi-threaded Rust-3D-SDF-Kern** (`src-tauri/`): weich geglättete, organische Längsrinnen (Hohlkehlen) ohne Voronoi-Knicke, verstärkte untere Druckstrebe, kontinuierliche 3D-Z-Aufweitung, G2-Wurzelübergänge sowie direkter **`.STL`- und `.3MF`-Export**.
 
 ![4-Ansichten Kontrollrender](control_4view.png)
 
 ---
 
-## Neu in Version 2.2 (Sicherheits-Härtung & Offline-PWA)
+## Neu in Version 2.3 (Native Desktop-App für Win / Linux / macOS)
 
-* **100 % Offline & DSGVO-konform:** Externes CDN-Skript vollständig entfernt; alle Styles (`styles.css`), Skripte (`mesh-core.js`, `app.js`) und Icons (`icon.svg`) liegen lokal im Projekt (`0` externe Requests).
-* **Strikte Content Security Policy (CSP) & DOM-Härtung:** Keine Inline-Skripte, keine Inline-Styles, kein `innerHTML` / `eval` – reiner Aufbau aller Tabellen und Status-Anzeigen über sichere DOM-APIs (`textContent`, `replaceChildren`, `<progress>`).
-* **Nicht-blockierender Web Worker & Browser-`.3MF`-Export:** Hochauflösende **`.STL`**- und **`.3MF`**-Dateien werden im Hintergrund in einem Web Worker erzeugt, sodass die 3D-Vorschau flüssig bleibt.
-* **Speicher- & Eingabeschutz (DoS-Schutz):** Strikte Ober-/Untergrenzen (`clampNum`, `[ValidateRange]`, C#-Clamps) sowie hartes Voxel-Budget (`45 Mio.` im Browser, `65 Mio.` im C#-Generator) und Ausgabepfad-Prüfung (`ValidateOutputPath`).
-* **Installierbare PWA (Win / Linux / macOS):** Über `manifest.webmanifest` + Service Worker (`sw.js`) auf GitHub Pages oder lokalem HTTPS/Localhost als eigenständige App installierbar; per Doppelklick auf `index.html` weiterhin direkt im Browser nutzbar.
-* **Rechtliche Absicherung:** MIT-Lizenz (`LICENSE`), Sicherheitsrichtlinie (`SECURITY.md`) und 7-sprachiger Statik-/Haftungshinweis direkt in der Oberfläche.
+* **Tauri v2 + Rust-3D-Backend (`src-tauri/`):**
+  * 1:1-Portierung der bionischen 3D-SDF- & Marching-Cubes-Engine (`bionic_core.rs`, `mesh_gen.rs`) in speichersicheres, mit **`rayon` parallelisiertes Rust**.
+  * Nutzt alle CPU-Kerne für den hochauflösenden `.STL`- & `.3MF`-Export (`0,48 mm` + 10× Taubin-Glättung) inklusive Wasserdichtigkeits-Check (`Watertight`, `0` offene Kanten) und nativem OS-Speichern-Dialog (`tauri-plugin-dialog`).
+* **Cross-Platform CI/CD via GitHub Actions:**
+  * Automatische Builds über [`.github/workflows/build-desktop.yml`](.github/workflows/build-desktop.yml) für:
+    * **Windows** (x64 `.msi` & `.exe` Setup)
+    * **Linux** (x64 `.AppImage` & `.deb`)
+    * **macOS** (Apple Silicon ARM64 `.dmg` & Intel x64 `.dmg`)
+* **Einheitliches gehärtetes Frontend (Web + Desktop):**
+  * Automatische Erkennung (`window.__TAURI__`), strikte CSP ohne externe CDNs, 0 `innerHTML`, 7 Sprachen (`DE, EN, ES, FR, PT, ZH, JA`).
 
 ---
 
-## Web-App starten (Windows, Linux & macOS)
+## Nutzung & Installation
 
-1. **Sofort lokal (ohne Installation):** Doppelklick auf [`index.html`](index.html) – läuft im Browser direkt von Festplatte (`file://`).
-2. **Als PWA / Desktop-Web-App:** Ordner über einen lokalen Webserver (z. B. `npx serve .` oder `python -m http.server`) bzw. über **GitHub Pages** öffnen und im Browser auf *„App installieren“* klicken.
+### A) Web-App / PWA (sofort auf jedem OS, ohne Installation)
+1. **Lokal per Doppelklick:** [`index.html`](index.html) direkt im Browser öffnen (`file://`).
+2. **Als PWA installieren:** Ordner über HTTPS (z. B. GitHub Pages) oder `localhost` öffnen und im Browser *„App installieren“* wählen.
+
+### B) Native Desktop-App (Windows, Linux, macOS)
+- **Über GitHub Actions (empfohlen):** Unter *Actions → Build Desktop Installers (Windows, Linux, macOS)* den Workflow manuell starten (*Run workflow*) oder ein Git-Tag (z. B. `v2.3.0`) pushen. Die fertigen Installer stehen danach direkt als Workflow-Artefakte bzw. Release-Draft zum Download bereit.
+- **Lokal selbst bauen** *(erfordert [Rust](https://rustup.rs/), Tauri CLI `cargo install tauri-cli@^2` und auf Windows WebView2/MSVC bzw. auf Linux `libwebkit2gtk-4.1-dev`)*:
+  ```bash
+  cargo test --manifest-path src-tauri/Cargo.toml
+  cargo tauri build
+  ```
 
 ---
 
 ## Enthaltene Dateien
 
-* **`index.html`, `styles.css`, `mesh-core.js`, `app.js`** – Gehärtetes **7-sprachiges Bionik-Regalhalter Studio** (`DE, EN, ES, FR, PT, ZH, JA`) mit Echtzeit-WebGL-Vorschau, Plattenmaterial-Datenbank (`Custom Material`), dynamischen Slicer-Empfehlungen, Traglastvergleich und Web-Worker-Export für `.STL` & `.3MF`.
-* **`manifest.webmanifest`, `sw.js`, `icon.svg`** – Offline-fähige Progressive Web App (PWA).
-* **`BionicCore.cs` & `MeshGenerator3D.cs`** – Paralleler C#-3D-SDF-Kern mit 2-Pass-Gaussian-Smoothing auf dem Medialfeld, Marching Cubes, 10× Taubin-Glättung, Voxel-Budget-Prüfung, Pfadvalidierung, nativem `.stl`- & `.3mf`-Export sowie 4-Ansichten-Studio-Renderer.
-* **`Erzeuge-STL.ps1`** – Parametrischer PowerShell-Generator mit `[ValidateRange]`-Prüfung:
-  ```powershell
-  .\Erzeuge-STL.ps1 -RegaltiefeMm 300 -TraglastKg 50 -AnzahlHalter 2
-  ```
-* **`LICENSE` & `SECURITY.md`** – MIT-Lizenz inkl. Statik-Haftungsausschluss und Sicherheitsdokumentation.
+* **`index.html`, `styles.css`, `mesh-core.js`, `app.js`, `manifest.webmanifest`, `sw.js`, `icon.svg`** – Gehärtete **7-sprachige Offline-Web-App / PWA** mit Echtzeit-WebGL-Vorschau, Plattenmaterial-Datenbank, Slicer-Empfehlungen und Web-Worker-/Tauri-Export für `.STL` & `.3MF`.
+* **`src-tauri/`** – Native **Tauri-v2-Desktop-App** (`Cargo.toml`, `tauri.conf.json`, `capabilities/default.json`, `icons/`, `dist/`, `src/bionic_core.rs`, `src/mesh_gen.rs`, `src/lib.rs`, `src/main.rs`).
+* **`.github/workflows/build-desktop.yml`** – GitHub-Actions-Matrix-Build inkl. Rust-Unit-Tests für Windows, Linux & macOS.
+* **`BionicCore.cs`, `MeshGenerator3D.cs`, `Erzeuge-STL.ps1`** – Windows-PowerShell-/C#-Batch-Generator.
+* **`LICENSE` & `SECURITY.md`** – MIT-Lizenz inkl. Statik-Haftungsausschluss und Sicherheitsrichtlinie.
 * **Fertige 3D-Druck-Modelle (`100 %` wasserdicht):**
-  * `bionischer_regalhalter.stl` & `bionischer_regalhalter.3mf` (`300 × 205 × 30 mm`, `645.740` Dreiecke, `294,8 cm³`, `Watertight=True (bnd=0, nm=0)`)
-  * `bionischer_regalhalter_300mm_50kg.stl` (`300 × 205 × 30 mm`)
-  * `bionischer_regalhalter_250mm_35kg.stl` (`250 × 171 × 26 mm`)
-
----
-
-## Roadmap Desktop-App (Phase 2)
-
-Für native Desktop-Pakete ohne Browser-Sandbox ist als nächster Ausbauschritt eine **Tauri-v2-App** (vorhandene HTML/CSS/JS-UI + nativer, speichersicherer **Rust-SDF-Kern** mit GitHub-Actions-Builds für `.msi`/`.exe`, `.dmg` und `.AppImage`/`.deb`) vorgesehen.
+  * `bionischer_regalhalter.stl` & `bionischer_regalhalter.3mf` (`300 × 205 × 30 mm`, `645.740` Dreiecke, `294,8 cm³`)
+  * `bionischer_regalhalter_300mm_50kg.stl` & `bionischer_regalhalter_250mm_35kg.stl`

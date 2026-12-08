@@ -1,0 +1,1528 @@
+/* Bionik-Regalhalter Studio v2.2 - Hardened UI, WebGL Preview & Web Worker Export */
+(() => {
+  'use strict';
+  if (typeof document === 'undefined' || !window.BionicMeshCore) return;
+
+  const meshCore = window.BionicMeshCore;
+  const isTauriDesktop = Boolean(
+    window.__TAURI__ &&
+    window.__TAURI__.core &&
+    typeof window.__TAURI__.core.invoke === 'function'
+  );
+
+  // =========================================================================
+  // 1. MULTI-LANGUAGE DICTIONARY (DE primary + EN + ES, FR, PT, ZH, JA)
+  // =========================================================================
+  const I18N = {
+    de: {
+      appTitle: "Bionik-Regalhalter Studio",
+      appBadge: "v2.2 • Offline PWA • 3D-Hohlkehlen • STL & 3MF",
+      appBadgeDesktop: "v2.2 Desktop • Native Rust 3D • STL & 3MF",
+      appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
+      dlStl: ".STL herunterladen",
+      calcStl: "Berechne Fein-STL...",
+      doneStl: "STL gespeichert",
+      dl3mf: ".3MF herunterladen",
+      calc3mf: "Berechne Fein-3MF...",
+      done3mf: "3MF gespeichert",
+      nativeExporting: "Rust 3D-Export läuft...",
+      workerErr: "Export fehlgeschlagen",
+      presetsLabel: "Vorlagen:",
+      pre1: "Bücherbord (200 mm • 20 kg)",
+      pre2: "Wohnregal (250 mm • 35 kg)",
+      pre3: "Referenz-Design (300 mm • 50 kg)",
+      pre4: "Schwerlast (350 mm • 80 kg • 3×)",
+      sec1Title: "1. Regalboden, Plattenmaterial & Gewicht",
+      boardBadge: "Platte",
+      lblDepth: "Regalbodentiefe",
+      lblLength: "Regalbodenlänge (Breite)",
+      lblLoad: "Gewünschte Nutzlast",
+      lblCount: "Anzahl Halter",
+      lblBoardThick: "Plattendicke",
+      lblBoardMat: "Platten- / Holzmaterial",
+      matPropsHeader: "Hinterlegte Platten-Kennwerte (editierbar → Custom Material)",
+      lblRho: "Dichte (kg/m³)",
+      lblEMod: "E-Modul (MPa)",
+      lblSigma: "Biegefest. (MPa)",
+      boardSagOk: "Brett-Durchbiegung",
+      boardSagWarn: "Brett biegt durch – mehr Halter oder dickere Platte empfohlen!",
+      advTitle: "Feinabstimmung (Strebenstärke & Schraubendurchmesser)",
+      lblBeef: "Bionik-Strebenstärke",
+      lblWallScrew: "3× Wandschrauben-Ø",
+      lblShelfScrew: "2× Holzschrauben-Ø",
+      tabSingle: "3D-Einzelhalter",
+      tabAssembly: "Regal-Montage",
+      tabBed: "FDM-Drucklage",
+      resetCam: "Kamera zentrieren",
+      screwOverlay: "3× Wand (Ø {w}) • 2× Regal (Ø {s})",
+      orbitHint: "Dreiecke • Ziehen: 3D-Ansicht drehen",
+      kpi1: "Halter-Maße (L×H×B)",
+      kpi2: "Biegemoment / Halter",
+      kpi3: "Zugkraft oberer Dübel",
+      kpi4: "Befestigungs-Bohrungen",
+      holesVal: "3× Wand / 2× Brett",
+      sec2Title: "2. Empfohlene FDM-Druckereinstellungen",
+      sec2Sub: "Abgestimmt auf die echte 3D-T-Flansch- & Rundstreben-Bionik – klicken Sie in der Tabelle auf ein Material",
+      sl1: "Drucklage", slOrient: "Seitenlage (X/Y-Bahnen)", sl1Sub: "Max. Faser-Zugfestigkeit",
+      sl2: "Wandlinien (Walls)", slWallsUnit: "Linien", sl2Sub: "Trägt Hauptbiegelast",
+      sl3: "Infill & Muster", sl3Sub: "Isotroper 3D-Kern",
+      sl4: "Schichthöhe / Deckel", sl4Sub: "Saubere 3D-Rundungen",
+      sl5: "Düse / Heizbett", slFanLbl: "Lüfter",
+      sl6: "Stützstruktur", slSupport: "Baum-Support (Tree)", sl6Sub: "Nur auf Druckbett (~8 g)",
+      slicerTip: "Druck-Empfehlung ({mat}): Da die runden bionischen Streben wie im Vorbild mittig auf dem 30-mm-T-Flansch sitzen, ergibt Seitenlage mit aktiviertem Baum-Support (Tree Support nur vom Druckbett) endlose X/Y-Perimeter entlang Zuggurt & Druckbogen. Alternativ komplett stützfrei: Wandplatte flach aufs Druckbett legen (reduziert maximale Zuglast um ca. 30 %).",
+      sec3Title: "3. Tabellarische Traglast-Abschätzung nach Druckmaterial (Gesamtregal)",
+      sec3Sub: "Sichere Dauer-Traglast des Regals inkl. Kriechfaktor (Creep), Knickprüfung der runden Hauptstrebe & Sicherheitsfaktor SF = 2,5",
+      matSummaryOk: "{n} von {tot} Materialien halten {w} kg Dauerlast sicher",
+      matSummaryLow: "Für {w} kg bitte Halteranzahl erhöhen oder Carbon-/PC-Filament wählen",
+      th1: "FDM-Material", th2: "Max. Dauerlast (SF 2,5)", th3: "Kurzzeit-Last", th4: "Eignung für Zielgewicht",
+      th5: "Durchbiegung", th6: "Filament (alle Halter)", th7: "Eigenschaften & Dauerlast-Hinweis",
+      stOpt: "Optimal geeignet", stOk: "Geeignet", stWarn: "Grenzwertig (+1 Halter)", stNo: "Nicht ausreichend",
+      disclaimerTitle: "Hinweis zur Statik & Eigenverantwortung:",
+      disclaimerText: "Alle Berechnungen sind vereinfachte Ingenieur-Richtwerte und ersetzen keine geprüfte Statik bzw. FEM-Analyse. Die tatsächliche Tragfähigkeit hängt maßgeblich von Druckqualität, Layer-Haftung, Materialfeuchte, Schrauben, Dübeln und der Wandbeschaffenheit ab. Verwendung auf eigene Verantwortung; 100 % Offline-Ausführung ohne Telemetrie.",
+      boards: {
+        oak: "Eiche Massivholz", beech: "Buche Massivholz", spruce: "Fichte / Kiefer Leimholz",
+        walnut: "Nussbaum Massivholz", ash: "Esche Massivholz", bamboo: "Bambus Massivplatte",
+        birch_ply: "Birke Multiplex (Sperrholz)", mdf: "MDF-Platte", chipboard: "Spanplatte / Dekorplatte",
+        osb: "OSB-Platte", acrylic: "Acrylglas (PMMA)", glass: "ESG-Sicherheitsglas",
+        custom: "★ Custom Material (Eigene Werte)"
+      },
+      matNotes: {
+        pla: "Hohe Steifigkeit, kriecht jedoch unter Dauerlast (Creep) und erweicht ab 50 °C.",
+        plaplus: "Zäher als Standard-PLA; gut für leichte bis mittlere Bücher- & Dekoregale.",
+        petg: "Zäh-elastisch ohne Sprödbruch, wenig Kriechen – Preis-Leistungs-Empfehlung!",
+        asa: "Wärmefest bis 95 °C, UV-stabil und dauerstandfest (geschlossener Bauraum).",
+        petgcf: "Extrem steif, minimale Durchbiegung & edle matte Optik wie gepulverter Stahl.",
+        pc: "Sehr hohe Zug- und Dauerfestigkeit für schwere Lastregale (Heißend ≥ 270 °C).",
+        pacf: "Maximale Tragfähigkeit & Steifigkeit im FDM-Druck (gehärtete Düse nötig)."
+      }
+    },
+    en: {
+      appTitle: "Bionic Shelf Bracket Studio",
+      appBadge: "v2.2 • Offline PWA • 3D Flutes • STL & 3MF",
+      appBadgeDesktop: "v2.2 Desktop • Native Rust 3D • STL & 3MF",
+      appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
+      dlStl: "Download .STL",
+      calcStl: "Generating Fine STL...",
+      doneStl: "STL Downloaded",
+      dl3mf: "Download .3MF",
+      calc3mf: "Generating Fine 3MF...",
+      done3mf: "3MF Downloaded",
+      nativeExporting: "Rust 3D Export...",
+      workerErr: "Export failed",
+      presetsLabel: "Presets:",
+      pre1: "Book Ledge (200 mm • 20 kg)",
+      pre2: "Living Shelf (250 mm • 35 kg)",
+      pre3: "Reference Design (300 mm • 50 kg)",
+      pre4: "Heavy Duty (350 mm • 80 kg • 3×)",
+      sec1Title: "1. Shelf Board, Material & Target Load",
+      boardBadge: "Board",
+      lblDepth: "Shelf Board Depth",
+      lblLength: "Shelf Board Length (Width)",
+      lblLoad: "Desired Payload Weight",
+      lblCount: "Bracket Count",
+      lblBoardThick: "Board Thickness",
+      lblBoardMat: "Board / Wood Material",
+      matPropsHeader: "Stored Board Properties (edit any field → Custom Material)",
+      lblRho: "Density (kg/m³)",
+      lblEMod: "Young's Mod. (MPa)",
+      lblSigma: "Bending Str. (MPa)",
+      boardSagOk: "Mid-span sag",
+      boardSagWarn: "Board span sag high – add a bracket or increase thickness!",
+      advTitle: "Fine-Tuning (Strut Thickness & Screw Sizes)",
+      lblBeef: "Bionic Strut Scale",
+      lblWallScrew: "3× Wall Screw Ø",
+      lblShelfScrew: "2× Wood Screw Ø",
+      tabSingle: "3D Single Bracket",
+      tabAssembly: "Shelf Assembly",
+      tabBed: "FDM Print Bed",
+      resetCam: "Center Camera",
+      screwOverlay: "3× Wall (Ø {w}) • 2× Shelf (Ø {s})",
+      orbitHint: "tris • Drag to orbit 3D view",
+      kpi1: "Bracket Size (L×H×W)",
+      kpi2: "Moment / Bracket",
+      kpi3: "Top Wall Plug Pull",
+      kpi4: "Mounting Holes",
+      holesVal: "3× Wall / 2× Shelf",
+      sec2Title: "2. Recommended FDM Printer Settings",
+      sec2Sub: "Tuned for true 3D T-flange + round bionic struts – click any filament row below to switch profile",
+      sl1: "Orientation", slOrient: "Side-Lying (X/Y Loops)", sl1Sub: "Max tensile strand strength",
+      sl2: "Wall Loops (Perimeters)", slWallsUnit: "walls", sl2Sub: "Carries primary load",
+      sl3: "Infill & Pattern", sl3Sub: "Isotropic shear core",
+      sl4: "Layer Height / Shells", sl4Sub: "Smooth 3D round tubes",
+      sl5: "Nozzle / Bed Temp", slFanLbl: "Fan",
+      sl6: "Supports", slSupport: "Tree Support (Auto)", sl6Sub: "Build plate only (~8 g)",
+      slicerTip: "Print Tip ({mat}): Because the cylindrical bionic struts sit centered on the 30 mm T-straps like the reference design, printing on its side with Tree Supports (build plate only) aligns continuous X/Y filament loops along tension & compression paths.",
+      sec3Title: "3. Shelf Load Capacity Estimation by Filament (Total Shelf)",
+      sec3Sub: "Safe sustained payload including long-term creep derating, arch buckling check & Safety Factor SF = 2.5",
+      matSummaryOk: "{n} of {tot} materials safely hold {w} kg sustained load",
+      matSummaryLow: "For {w} kg, increase bracket count or choose Carbon/PC filament",
+      th1: "FDM Filament", th2: "Safe Sustained Load", th3: "Short-Term Load", th4: "Target Weight Status",
+      th5: "Tip Deflection", th6: "Filament (Total)", th7: "Engineering & Creep Behavior",
+      stOpt: "Optimal", stOk: "Suitable", stWarn: "Marginal (+1 Bracket)", stNo: "Insufficient",
+      disclaimerTitle: "Engineering & Liability Notice:",
+      disclaimerText: "Load figures are simplified analytical estimates and do not replace structural engineering or FEA certification. Real-world capacity depends heavily on print quality, layer adhesion, filament dryness, screws, wall anchors, and wall substrate. Use at your own risk; 100% offline execution with zero telemetry.",
+      boards: {
+        oak: "Solid Oak", beech: "Solid Beech", spruce: "Spruce / Pine Softwood",
+        walnut: "Solid Walnut", ash: "Solid Ash", bamboo: "Solid Bamboo Panel",
+        birch_ply: "Birch Plywood (Multiplex)", mdf: "MDF Board", chipboard: "Particleboard / Melamine",
+        osb: "OSB Board", acrylic: "Acrylic (PMMA)", glass: "Tempered Safety Glass",
+        custom: "★ Custom Material (User Defined)"
+      },
+      matNotes: {
+        pla: "High initial stiffness, but creeps under sustained heavy load & softens > 50 °C.",
+        plaplus: "Tougher than standard PLA; suitable for light to medium indoor bookshelves.",
+        petg: "Ductile failure behavior, low creep – best all-round value for wall shelves!",
+        asa: "Heat resistant up to 95 °C, UV stable & creep resistant (enclosure required).",
+        petgcf: "Ultra-stiff, minimal deflection & matte finish matching powder-coated steel.",
+        pc: "Very high tensile & long-term strength for heavy utility shelves.",
+        pacf: "Highest FDM load capacity & stiffness (hardened steel nozzle required)."
+      }
+    },
+    es: {
+      appTitle: "Estudio de Soporte Biónico",
+      appBadge: "v2.2 • PWA Offline • Canales 3D • STL y 3MF",
+      appBadgeDesktop: "v2.2 Escritorio • Rust 3D Nativo • STL y 3MF",
+      appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
+      dlStl: "Descargar .STL",
+      calcStl: "Generando STL fino...",
+      doneStl: "STL descargado",
+      dl3mf: "Descargar .3MF",
+      calc3mf: "Generando 3MF fino...",
+      done3mf: "3MF descargado",
+      nativeExporting: "Exportando en Rust 3D...",
+      workerErr: "Error de exportación",
+      presetsLabel: "Ajustes rápidos:",
+      pre1: "Estante ligero (200 mm • 20 kg)",
+      pre2: "Estante salón (250 mm • 35 kg)",
+      pre3: "Diseño Referencia (300 mm • 50 kg)",
+      pre4: "Carga pesada (350 mm • 80 kg • 3×)",
+      sec1Title: "1. Tablero de Estante, Material y Peso",
+      boardBadge: "Tablero",
+      lblDepth: "Profundidad del estante",
+      lblLength: "Longitud del estante (ancho)",
+      lblLoad: "Carga útil deseada",
+      lblCount: "N.º de soportes",
+      lblBoardThick: "Espesor tablero",
+      lblBoardMat: "Material del tablero / madera",
+      matPropsHeader: "Valores del material (editar cambia a Custom Material)",
+      lblRho: "Densidad (kg/m³)",
+      lblEMod: "Módulo E (MPa)",
+      lblSigma: "Flexión máx. (MPa)",
+      boardSagOk: "Flecha del tablero",
+      boardSagWarn: "¡Exceso de flecha – añada un soporte o mayor espesor!",
+      advTitle: "Ajuste fino (grosor biónico y tornillos)",
+      lblBeef: "Escala de nervios biónicos",
+      lblWallScrew: "3× Tornillo pared Ø",
+      lblShelfScrew: "2× Tornillo madera Ø",
+      tabSingle: "Soporte 3D",
+      tabAssembly: "Montaje completo",
+      tabBed: "Cama de impresión FDM",
+      resetCam: "Centrar cámara",
+      screwOverlay: "3× Pared (Ø {w}) • 2× Estante (Ø {s})",
+      orbitHint: "triángulos • Arrastrar para rotar",
+      kpi1: "Dimensiones (L×A×An)",
+      kpi2: "Momento / Soporte",
+      kpi3: "Tracción taco sup.",
+      kpi4: "Taladros fijación",
+      holesVal: "3× Pared / 2× Tablero",
+      sec2Title: "2. Ajustes Recomendados de Impresión FDM",
+      sec2Sub: "Optimizado para perfil en T de 30 mm y nervios redondos 3D – pulse una fila para cambiar material",
+      sl1: "Orientación", slOrient: "De lado (perímetros X/Y)", sl1Sub: "Máx. resistencia a tracción",
+      sl2: "Perímetros (Paredes)", slWallsUnit: "líneas", sl2Sub: "Soporta carga principal",
+      sl3: "Relleno y patrón", sl3Sub: "Núcleo Gyroid 3D",
+      sl4: "Altura de capa", sl4Sub: "Tubos orgánicos suaves",
+      sl5: "Temp. Boquilla / Cama", slFanLbl: "Ventilador",
+      sl6: "Soportes", slSupport: "Soporte Árbol (Tree)", sl6Sub: "Solo desde cama (~8 g)",
+      slicerTip: "Consejo ({mat}): Imprima el soporte tumbado de lado con soporte tipo Árbol (solo en placa) para alinear filamentos continuos X/Y con los esfuerzos de tracción y compresión.",
+      sec3Title: "3. Capacidad de Carga Estimada por Material (Estante Total)",
+      sec3Sub: "Carga permanente segura incluyendo fluencia lenta (creep), pandeo y Factor de Seguridad SF = 2,5",
+      matSummaryOk: "{n} de {tot} materiales soportan {w} kg de forma segura",
+      matSummaryLow: "Para {w} kg aumente soportes o use filamento Carbono/PC",
+      th1: "Filamento FDM", th2: "Carga Continua Máx.", th3: "Carga Corta", th4: "Estado para meta",
+      th5: "Deflexión punta", th6: "Filamento (total)", th7: "Notas de ingeniería y fluencia",
+      stOpt: "Óptimo", stOk: "Adecuado", stWarn: "Justo (+1 soporte)", stNo: "Insuficiente",
+      disclaimerTitle: "Aviso técnico y de responsabilidad:",
+      disclaimerText: "Los cálculos son estimaciones orientativas simplificadas y no sustituyen un cálculo estructural ni análisis FEA. La resistencia real depende de la calidad de impresión, adhesión entre capas, humedad, tornillería y tipo de pared. Uso bajo su propia responsabilidad; 100 % offline y sin telemetría.",
+      boards: {
+        oak: "Roble macizo", beech: "Haya maciza", spruce: "Abeto / Pino alistonado",
+        walnut: "Nogal macizo", ash: "Fresno macizo", bamboo: "Panel de bambú macizo",
+        birch_ply: "Contrachapado de abedul", mdf: "Tablero MDF", chipboard: "Aglomerado / Melamina",
+        osb: "Tablero OSB", acrylic: "Acrílico (PMMA)", glass: "Vidrio templado ESG",
+        custom: "★ Custom Material (Personalizado)"
+      },
+      matNotes: {
+        pla: "Alta rigidez inicial, pero sufre fluencia (creep) bajo carga continua y > 50 °C.",
+        plaplus: "Más tenaz que el PLA estándar; apto para estanterías ligeras o medianas.",
+        petg: "Comportamiento dúctil, baja fluencia – ¡mejor relación calidad-precio!",
+        asa: "Resistente hasta 95 °C y rayos UV (requiere impresora cerrada).",
+        petgcf: "Ultra rígido, mínima deflexión y acabado mate idéntico al acero lacado.",
+        pc: "Altísima resistencia mecánica para estantes pesados.",
+        pacf: "Máxima capacidad de carga FDM (requiere boquilla endurecida)."
+      }
+    },
+    fr: {
+      appTitle: "Studio d'Équerre Bionique",
+      appBadge: "v2.2 • PWA Hors-ligne • Cannelures 3D • STL & 3MF",
+      appBadgeDesktop: "v2.2 Bureau • Rust 3D Natif • STL & 3MF",
+      appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
+      dlStl: "Télécharger .STL",
+      calcStl: "Calcul du maillage STL...",
+      doneStl: "STL téléchargé",
+      dl3mf: "Télécharger .3MF",
+      calc3mf: "Calcul du maillage 3MF...",
+      done3mf: "3MF téléchargé",
+      nativeExporting: "Export Rust 3D...",
+      workerErr: "Échec de l'export",
+      presetsLabel: "Modèles :",
+      pre1: "Étagère livres (200 mm • 20 kg)",
+      pre2: "Étagère salon (250 mm • 35 kg)",
+      pre3: "Design Référence (300 mm • 50 kg)",
+      pre4: "Charge lourde (350 mm • 80 kg • 3×)",
+      sec1Title: "1. Planche d'Étagère, Matériau & Charge",
+      boardBadge: "Planche",
+      lblDepth: "Profondeur de l'étagère",
+      lblLength: "Longueur de l'étagère (largeur)",
+      lblLoad: "Charge utile souhaitée",
+      lblCount: "Nb d'équerres",
+      lblBoardThick: "Épaisseur planche",
+      lblBoardMat: "Matériau / Essence de bois",
+      matPropsHeader: "Propriétés du matériau (modifier bascule sur Custom Material)",
+      lblRho: "Densité (kg/m³)",
+      lblEMod: "Module E (MPa)",
+      lblSigma: "Contrainte adm. (MPa)",
+      boardSagOk: "Flèche planche",
+      boardSagWarn: "Flèche élevée – ajoutez une équerre ou augmentez l'épaisseur !",
+      advTitle: "Réglages fins (épaisseur bionique & vis)",
+      lblBeef: "Épaisseur branches bioniques",
+      lblWallScrew: "3× Vis murale Ø",
+      lblShelfScrew: "2× Vis bois Ø",
+      tabSingle: "Équerre 3D",
+      tabAssembly: "Montage étagère",
+      tabBed: "Plateau FDM",
+      resetCam: "Centrer la caméra",
+      screwOverlay: "3× Mur (Ø {w}) • 2× Planche (Ø {s})",
+      orbitHint: "triangles • Glisser pour pivoter",
+      kpi1: "Dimensions (L×H×l)",
+      kpi2: "Moment / Équerre",
+      kpi3: "Traction cheville sup.",
+      kpi4: "Perçages fixation",
+      holesVal: "3× Mur / 2× Planche",
+      sec2Title: "2. Paramètres d'Impression FDM Recommandés",
+      sec2Sub: "Adapté au profil en T de 30 mm à branches rondes 3D – cliquez sur un matériau ci-dessous",
+      sl1: "Orientation", slOrient: "Sur le côté (lignes X/Y)", sl1Sub: "Traction continue max.",
+      sl2: "Périmètres (Parois)", slWallsUnit: "parois", sl2Sub: "Porte la flexion",
+      sl3: "Remplissage", sl3Sub: "Cœur Gyroïde 3D",
+      sl4: "Hauteur de couche", sl4Sub: "Branches rondes lisses",
+      sl5: "Temp. Buse / Lit", slFanLbl: "Ventil.",
+      sl6: "Supports", slSupport: "Support Arborescent", sl6Sub: "Plateau seul (~8 g)",
+      slicerTip: "Conseil ({mat}) : Imprimez sur le flanc avec supports arborescents (plateau uniquement) pour orienter les fibres X/Y continues dans le sens des efforts de traction et compression.",
+      sec3Title: "3. Charge Maximale Estimée par Filament (Étagère Complète)",
+      sec3Sub: "Charge permanente sûre incluant fluage (creep), flambement et coefficient de sécurité SF = 2,5",
+      matSummaryOk: "{n} sur {tot} matériaux supportent {w} kg durablement",
+      matSummaryLow: "Pour {w} kg, ajoutez une équerre ou choisissez Carbone/PC",
+      th1: "Filament FDM", th2: "Charge Permanente", th3: "Charge Courte", th4: "Statut objectif",
+      th5: "Flèche avant", th6: "Filament (total)", th7: "Comportement mécanique & fluage",
+      stOpt: "Optimal", stOk: "Adapté", stWarn: "Limite (+1 équerre)", stNo: "Insuffisant",
+      disclaimerTitle: "Avertissement technique & responsabilité :",
+      disclaimerText: "Les valeurs affichées sont des estimations analytiques simplifiées et ne remplacent pas une note de calcul ou analyse EF certifiée. La tenue réelle dépend de la qualité d'impression, de l'adhésion inter-couches, de la visserie et du support mural. Utilisation sous votre responsabilité ; 100 % hors-ligne sans télémétrie.",
+      boards: {
+        oak: "Chêne massif", beech: "Hêtre massif", spruce: "Épicéa / Pin lamellé",
+        walnut: "Noyer massif", ash: "Frêne massif", bamboo: "Bambou massif",
+        birch_ply: "Contreplaqué bouleau", mdf: "Panneau MDF", chipboard: "Aggloméré / Mélaminé",
+        osb: "Panneau OSB", acrylic: "Acrylique (PMMA)", glass: "Verre trempé sécurit",
+        custom: "★ Custom Material (Personnalisé)"
+      },
+      matNotes: {
+        pla: "Rigide à court terme mais flue sous charge permanente et ramollit dès 50 °C.",
+        plaplus: "Plus tenace que le PLA standard ; idéal pour petites étagères murales.",
+        petg: "Rupture ductile, faible fluage – meilleur choix polyvalent !",
+        asa: "Résiste à 95 °C et aux UV (enceinte fermée recommandée).",
+        petgcf: "Très rigide, flèche minimale et aspect noir mat acier thermolaqué.",
+        pc: "Très haute résistance mécanique pour charges lourdes.",
+        pacf: "Capacité maximale en impression FDM (buse acier trempé requise)."
+      }
+    },
+    pt: {
+      appTitle: "Estúdio de Suporte Biônico",
+      appBadge: "v2.2 • PWA Offline • Canais 3D • STL e 3MF",
+      appBadgeDesktop: "v2.2 Desktop • Rust 3D Nativo • STL e 3MF",
+      appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
+      dlStl: "Baixar .STL",
+      calcStl: "Gerando malha STL...",
+      doneStl: "STL baixado",
+      dl3mf: "Baixar .3MF",
+      calc3mf: "Gerando malha 3MF...",
+      done3mf: "3MF baixado",
+      nativeExporting: "Exportando em Rust 3D...",
+      workerErr: "Falha na exportação",
+      presetsLabel: "Modelos:",
+      pre1: "Estante livros (200 mm • 20 kg)",
+      pre2: "Prateleira sala (250 mm • 35 kg)",
+      pre3: "Design Referência (300 mm • 50 kg)",
+      pre4: "Carga pesada (350 mm • 80 kg • 3×)",
+      sec1Title: "1. Prateleira, Material da Chapa & Peso",
+      boardBadge: "Tábua",
+      lblDepth: "Profundidade da prateleira",
+      lblLength: "Comprimento da prateleira",
+      lblLoad: "Carga desejada",
+      lblCount: "N.º de suportes",
+      lblBoardThick: "Espessura",
+      lblBoardMat: "Material da prateleira / madeira",
+      matPropsHeader: "Propriedades armazenadas (editar muda para Custom Material)",
+      lblRho: "Densidade (kg/m³)",
+      lblEMod: "Módulo E (MPa)",
+      lblSigma: "Tensão flex. (MPa)",
+      boardSagOk: "Flecha da tábua",
+      boardSagWarn: "Deflexão alta na tábua – adicione suporte ou aumente a espessura!",
+      advTitle: "Ajuste fino (espessura biônica e parafusos)",
+      lblBeef: "Escala das hastes biônicas",
+      lblWallScrew: "3× Parafuso parede Ø",
+      lblShelfScrew: "2× Parafuso madeira Ø",
+      tabSingle: "Suporte 3D",
+      tabAssembly: "Montagem completa",
+      tabBed: "Mesa de impressão FDM",
+      resetCam: "Centralizar câmera",
+      screwOverlay: "3× Parede (Ø {w}) • 2× Tábua (Ø {s})",
+      orbitHint: "triângulos • Arraste para girar",
+      kpi1: "Dimensões (C×A×L)",
+      kpi2: "Momento / Suporte",
+      kpi3: "Tração bucha sup.",
+      kpi4: "Furos de fixação",
+      holesVal: "3× Parede / 2× Tábua",
+      sec2Title: "2. Configurações Recomendadas de Impressão FDM",
+      sec2Sub: "Otimizado para perfil T de 30 mm com hastes tubulares 3D – clique na tabela para alternar material",
+      sl1: "Orientação", slOrient: "Deitado de lado (X/Y)", sl1Sub: "Máx. tração contínua",
+      sl2: "Paredes (Walls)", slWallsUnit: "paredes", sl2Sub: "Suporta flexão principal",
+      sl3: "Preenchimento", sl3Sub: "Núcleo Gyroid 3D",
+      sl4: "Altura de camada", sl4Sub: "Tubos orgânicos suaves",
+      sl5: "Temp. Bico / Mesa", slFanLbl: "Cooler",
+      sl6: "Suportes", slSupport: "Suporte Árvore (Tree)", sl6Sub: "Apenas na mesa (~8 g)",
+      slicerTip: "Dica ({mat}): Imprima deitado de lado com Suporte em Árvore (apenas na mesa) para garantir perímetros X/Y contínuos ao longo do braço superior e arco de compressão.",
+      sec3Title: "3. Estimativa de Carga por Material FDM (Prateleira Total)",
+      sec3Sub: "Carga contínua segura incluindo fluência (creep), flambagem e Fator de Segurança SF = 2,5",
+      matSummaryOk: "{n} de {tot} materiais suportam {w} kg com segurança",
+      matSummaryLow: "Para {w} kg aumente os suportes ou use Carbono/PC",
+      th1: "Filamento FDM", th2: "Carga Contínua Máx.", th3: "Carga Curta", th4: "Status da meta",
+      th5: "Deflexão ponta", th6: "Filamento (total)", th7: "Propriedades e fluência",
+      stOpt: "Ideal", stOk: "Adequado", stWarn: "No limite (+1 sup.)", stNo: "Insuficiente",
+      disclaimerTitle: "Aviso técnico e de responsabilidade:",
+      disclaimerText: "Os valores são estimativas analíticas simplificadas e não substituem engenharia estrutural ou FEA certificada. A resistência real depende da qualidade de impressão, adesão entre camadas, fixadores e parede. Uso por conta e risco; execução 100 % offline sem telemetria.",
+      boards: {
+        oak: "Carvalho maciço", beech: "Faia maciça", spruce: "Pinus / Abeto colado",
+        walnut: "Nogueira maciça", ash: "Freixo maciço", bamboo: "Painel de bambu",
+        birch_ply: "Compensado naval / Bétula", mdf: "Chapa MDF", chipboard: "MDP / Aglomerado",
+        osb: "Painel OSB", acrylic: "Acrílico (PMMA)", glass: "Vidro temperado",
+        custom: "★ Custom Material (Personalizado)"
+      },
+      matNotes: {
+        pla: "Alta rigidez inicial, mas sofre fluência (creep) sob carga contínua e > 50 °C.",
+        plaplus: "Mais tenaz que PLA comum; bom para prateleiras leves e médias.",
+        petg: "Falha dúctil segura, baixa fluência – melhor custo-benefício!",
+        asa: "Resistente ao calor (95 °C) e raios UV (impressora fechada).",
+        petgcf: "Altíssima rigidez e visual preto fosco idêntico ao aço pintado.",
+        pc: "Resistência mecânica superior para cargas elevadas.",
+        pacf: "Capacidade máxima em FDM (requer bico endurecido)."
+      }
+    },
+    zh: {
+      appTitle: "仿生层板托架设计工作室",
+      appBadge: "v2.2 • 离线PWA • 3D纵槽筋 • STL & 3MF",
+      appBadgeDesktop: "v2.2 桌面版 • 原生 Rust 3D • STL & 3MF",
+      appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
+      dlStl: "下载 .STL",
+      calcStl: "正在生成高精度 STL...",
+      doneStl: "STL 已保存",
+      dl3mf: "下载 .3MF",
+      calc3mf: "正在生成高精度 3MF...",
+      done3mf: "3MF 已保存",
+      nativeExporting: "Rust 原生 3D 导出中...",
+      workerErr: "导出失败",
+      presetsLabel: "快速预设：",
+      pre1: "轻型书架 (200 mm • 20 kg)",
+      pre2: "标准壁架 (250 mm • 35 kg)",
+      pre3: "参考图同款 (300 mm • 50 kg)",
+      pre4: "重型置物架 (350 mm • 80 kg • 3只)",
+      sec1Title: "1. 层板尺寸、板材属性与目标承重",
+      boardBadge: "层板自重",
+      lblDepth: "层板深度",
+      lblLength: "层板长度（宽度）",
+      lblLoad: "期望承重（净载重）",
+      lblCount: "托架数量",
+      lblBoardThick: "板材厚度",
+      lblBoardMat: "层板木材 / 材质",
+      matPropsHeader: "预设板材力学参数（直接修改数值自动切换为 Custom Material）",
+      lblRho: "密度 (kg/m³)",
+      lblEMod: "弹性模量 (MPa)",
+      lblSigma: "许用弯应力 (MPa)",
+      boardSagOk: "层板跨中挠度",
+      boardSagWarn: "跨度挠度偏大——建议增加托架数量或加厚板材！",
+      advTitle: "高级微调（仿生筋粗细与螺丝孔径）",
+      lblBeef: "仿生圆筋粗细比例",
+      lblWallScrew: "3× 墙面沉头螺丝 Ø",
+      lblShelfScrew: "2× 木螺丝孔径 Ø",
+      tabSingle: "3D 单件视图",
+      tabAssembly: "层板装配预览",
+      tabBed: "FDM 打印摆放",
+      resetCam: "重置视角",
+      screwOverlay: "3× 墙孔 (Ø {w}) • 2× 板孔 (Ø {s})",
+      orbitHint: "三角面 • 拖动旋转 3D 视图",
+      kpi1: "托架尺寸 (长×高×宽)",
+      kpi2: "单只弯矩",
+      kpi3: "上部膨胀塞拉力",
+      kpi4: "安装沉头孔数",
+      holesVal: "3× 墙面 / 2× 层板",
+      sec2Title: "2. 推荐 FDM 3D 打印机切片参数",
+      sec2Sub: "针对30mm宽T型安装板+中央立体圆管仿生筋优化——点击下方材料行可切换配置",
+      sl1: "摆放方向", slOrient: "侧放打印 (X/Y连续走线)", sl1Sub: "最大化抗拉层间强度",
+      sl2: "壁厚圈数 (Walls)", slWallsUnit: "圈", sl2Sub: "承担主要弯曲载荷",
+      sl3: "填充率与图案", sl3Sub: "三维各向同性支撑",
+      sl4: "层高 / 顶底壳", sl4Sub: "圆润有机曲面",
+      sl5: "喷嘴 / 热床温度", slFanLbl: "风扇",
+      sl6: "支撑结构", slSupport: "树状支撑 (Tree)", sl6Sub: "仅接触热床 (~8 g)",
+      slicerTip: "打印建议 ({mat})：由于仿生圆管筋位于30mm安装板中央，侧躺摆放并开启“树状支撑（仅构建板）”可使连续灯丝沿受拉上臂与受压主拱分布，获得最高承载力。",
+      sec3Title: "3. 不同 FDM 耗材安全承重对比表（整套层板）",
+      sec3Sub: "计入长期蠕变折减 (Creep)、主压拱屈曲校核及 2.5 倍安全系数 (SF = 2.5)",
+      matSummaryOk: "{tot} 种材料中有 {n} 种可安全承受 {w} kg 长期载荷",
+      matSummaryLow: "若需承受 {w} kg，建议增加托架数量或选用碳纤/PC耗材",
+      th1: "FDM 打印材料", th2: "长期安全承重", th3: "短期极限承重", th4: "是否满足目标",
+      th5: "前端下沉量", th6: "耗材总重", th7: "工程特性与长期蠕变说明",
+      stOpt: "极佳推荐", stOk: "满足要求", stWarn: "临界 (建议+1托架)", stNo: "承重不足",
+      disclaimerTitle: "工程安全与免责声明：",
+      disclaimerText: "所有承重数据均为简化估算参考值，不可替代专业结构验算或有限元认证。实际承载高度依赖打印质量、层间结合力、耗材干燥度及墙体膨胀螺丝锚固条件。请自行评估安全余量；程序 100% 本地离线运行，无任何遥测上传。",
+      boards: {
+        oak: "实木橡木 (Oak)", beech: "实木榉木 (Beech)", spruce: "云杉 / 松木拼板",
+        walnut: "实木黑胡桃", ash: "实木白蜡木", bamboo: "楠竹实心板",
+        birch_ply: "桦木多层海洋板", mdf: "中密度纤维板 (MDF)", chipboard: "颗粒板 / 刨花板",
+        osb: "欧松板 (OSB)", acrylic: "亚克力板 (PMMA)", glass: "钢化安全玻璃",
+        custom: "★ Custom Material (自定义板材)"
+      },
+      matNotes: {
+        pla: "初始刚度高，但长期重载易发生蠕变变形，且耐温仅 50 °C。",
+        plaplus: "韧性优于普通 PLA，适合轻中型室内书架与装饰架。",
+        petg: "韧性好无脆断风险，抗蠕变佳——家用壁架综合性价比首选！",
+        asa: "耐温 95 °C 且抗紫外线老化（需封箱打印）。",
+        petgcf: "碳纤增强极高刚度，形变极小，哑光质感媲美黑色喷塑钢件。",
+        pc: "极高拉伸与长期耐久强度，适合重型储物层板。",
+        pacf: "FDM 最高级别承载与刚度（必须使用硬化钢喷嘴）。"
+      }
+    },
+    ja: {
+      appTitle: "バイオニック棚受けスタジオ",
+      appBadge: "v2.2 • オフラインPWA • 3D縦溝 • STL & 3MF",
+      appBadgeDesktop: "v2.2 デスクトップ • ネイティブ Rust 3D • STL & 3MF",
+      appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
+      dlStl: ".STL を保存",
+      calcStl: "高精度STLを生成中...",
+      doneStl: "STL保存完了",
+      dl3mf: ".3MF を保存",
+      calc3mf: "高精度3MFを生成中...",
+      done3mf: "3MF保存完了",
+      nativeExporting: "Rust 3D 書き出し中...",
+      workerErr: "書き出し失敗",
+      presetsLabel: "プリセット：",
+      pre1: "飾り棚・本棚 (200 mm • 20 kg)",
+      pre2: "標準ウォール棚 (250 mm • 35 kg)",
+      pre3: "参考モデル (300 mm • 50 kg)",
+      pre4: "重量ラック (350 mm • 80 kg • 3個)",
+      sec1Title: "1. 棚板サイズ・板材物性・目標耐荷重",
+      boardBadge: "棚板自重",
+      lblDepth: "棚板の奥行",
+      lblLength: "棚板の長さ（幅）",
+      lblLoad: "目標積載重量",
+      lblCount: "ブラケット数",
+      lblBoardThick: "棚板の厚み",
+      lblBoardMat: "棚板の材質・木材",
+      matPropsHeader: "登録された板材物性値（数値を編集すると Custom Material に自動切替）",
+      lblRho: "密度 (kg/m³)",
+      lblEMod: "ヤング率 (MPa)",
+      lblSigma: "許容曲げ応力 (MPa)",
+      boardSagOk: "棚板のたわみ",
+      boardSagWarn: "たわみ大：ブラケットを増やすか厚い板材を推奨！",
+      advTitle: "詳細調整（リブ太さ・ネジ穴径）",
+      lblBeef: "バイオニックリブ太さ倍率",
+      lblWallScrew: "3× 壁ネジ径 Ø",
+      lblShelfScrew: "2× 木ネジ径 Ø",
+      tabSingle: "3D 単体ビュー",
+      tabAssembly: "棚板組立イメージ",
+      tabBed: "FDM 造形配置",
+      resetCam: "カメラをリセット",
+      screwOverlay: "3× 壁穴 (Ø {w}) • 2× 棚穴 (Ø {s})",
+      orbitHint: "ポリゴン • ドラッグで3D回転",
+      kpi1: "寸法 (奥行×高×幅)",
+      kpi2: "曲げモーメント/個",
+      kpi3: "上部アンカー引抜力",
+      kpi4: "皿ネジ取付穴数",
+      holesVal: "3× 壁 / 2× 棚板",
+      sec2Title: "2. 推奨 FDM 3Dプリンター設定",
+      sec2Sub: "30mm幅フラットプレート＋中央丸断面バイオニックリブ専用設定（下の表クリックで材質切替）",
+      sl1: "造形向き", slOrient: "横置き配置 (X/Y連続経路)", sl1Sub: "引張強度を最大化",
+      sl2: "壁ライン数 (Walls)", slWallsUnit: "周", sl2Sub: "主荷重を負担",
+      sl3: "インフィル", sl3Sub: "3Dジャイロイド構造",
+      sl4: "積層ピッチ", sl4Sub: "滑らかな有機曲面",
+      sl5: "ノズル / ベッド温度", slFanLbl: "ファン",
+      sl6: "サポート材", slSupport: "ツリーサポート推奨", sl6Sub: "ビルドプレートのみ",
+      slicerTip: "造形ヒント ({mat})：丸断面の有機リブが30mmプレート中央に配置されているため、横向き配置＋ツリーサポート（プレート上のみ）で連続フィラメントを引張・圧縮方向へ一致させるのが最強です。",
+      sec3Title: "3. フィラメント材質別・安全耐荷重比較表（棚全体）",
+      sec3Sub: "長期クリープ係数・圧縮アーチ座屈検算・安全率 SF = 2.5 を考慮した実用耐荷重",
+      matSummaryOk: "{tot} 種類中 {n} 種類の材質が {w} kg の長期荷重に対応",
+      matSummaryLow: "{w} kg にはブラケット追加またはCF/PC材を推奨",
+      th1: "FDMフィラメント", th2: "長期安全耐荷重", th3: "短期耐荷重", th4: "目標重量の判定",
+      th5: "先端たわみ", th6: "使用量 (合計)", th7: "材質特性・長期クリープ注意点",
+      stOpt: "最適", stOk: "適合", stWarn: "限界 (+1個推奨)", stNo: "不足",
+      disclaimerTitle: "構造設計および免責事項：",
+      disclaimerText: "表示される耐荷重は簡易解析による参考値であり、構造計算やFEM認定に代わるものではありません。実際の強度は造形品質・積層間強度・吸湿状態・アンカーおよび壁材に大きく依存します。自己責任にてご使用ください（完全オフライン動作・テレメトリー送信なし）。",
+      boards: {
+        oak: "オーク無垢材 (楢)", beech: "ビーチ無垢材 (ブナ)", spruce: "スプルース / パイン集成材",
+        walnut: "ウォールナット無垢材", ash: "アッシュ無垢材 (タモ)", bamboo: "竹集成パネル",
+        birch_ply: "バーチ合板 (マルチプレックス)", mdf: "MDFボード", chipboard: "パーティクルボード",
+        osb: "OSB合板", acrylic: "アクリル板 (PMMA)", glass: "強化ガラス",
+        custom: "★ Custom Material (カスタム材質)"
+      },
+      matNotes: {
+        pla: "初期剛性は高いが、長期荷重でクリープ変形しやすく50℃以上で軟化します。",
+        plaplus: "標準PLAより粘り強く、軽量〜中量級の室内本棚に好適。",
+        petg: "粘り強く脆性破壊しにくい低クリープ材。棚受けのベストバランス！",
+        asa: "耐熱95℃・耐候性に優れ長期荷重に強い（エンクロージャー推奨）。",
+        petgcf: "高剛性でたわみ極小。粉体塗装スチールのような美しいマット黒質感。",
+        pc: "非常に高い引張強度と耐熱・耐クリープ性を持つ高強度材。",
+        pacf: "FDM最高クラスの耐荷重と剛性（硬化ノズル必須）。"
+      }
+    }
+  };
+
+  let curLang = 'de';
+  function tr(key, vars) {
+    const dict = I18N[curLang] || I18N.de;
+    let s = dict[key] !== undefined ? dict[key] : (I18N.de[key] || key);
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) s = s.replace('{' + k + '}', String(v));
+    }
+    return s;
+  }
+
+  function clampNum(raw, min, max, fallback) {
+    const n = typeof raw === 'number' ? raw : parseFloat(String(raw));
+    if (!Number.isFinite(n)) return fallback;
+    return n < min ? min : (n > max ? max : n);
+  }
+
+  function sanitizeFilenamePart(val) {
+    return String(val).replace(/[^a-zA-Z0-9_.-]/g, '');
+  }
+
+  // =========================================================================
+  // 2. SHELF BOARD MATERIALS & FDM FILAMENT DATABASES
+  // =========================================================================
+  const BOARD_MATERIALS = [
+    { id: 'oak',       rho: 690,  E: 11500, sigma: 14.0, rgb: [0.72, 0.53, 0.33] },
+    { id: 'beech',     rho: 720,  E: 13500, sigma: 16.0, rgb: [0.78, 0.58, 0.42] },
+    { id: 'spruce',    rho: 470,  E: 9800,  sigma: 10.0, rgb: [0.86, 0.73, 0.52] },
+    { id: 'walnut',    rho: 640,  E: 11200, sigma: 13.5, rgb: [0.38, 0.25, 0.17] },
+    { id: 'ash',       rho: 680,  E: 12800, sigma: 15.0, rgb: [0.82, 0.72, 0.56] },
+    { id: 'bamboo',    rho: 720,  E: 14000, sigma: 17.0, rgb: [0.80, 0.66, 0.40] },
+    { id: 'birch_ply', rho: 650,  E: 9200,  sigma: 12.5, rgb: [0.83, 0.70, 0.52] },
+    { id: 'mdf',       rho: 740,  E: 3400,  sigma: 4.5,  rgb: [0.68, 0.57, 0.44] },
+    { id: 'chipboard', rho: 660,  E: 2600,  sigma: 3.5,  rgb: [0.75, 0.73, 0.70] },
+    { id: 'osb',       rho: 620,  E: 3800,  sigma: 5.5,  rgb: [0.76, 0.62, 0.41] },
+    { id: 'acrylic',   rho: 1190, E: 3200,  sigma: 11.0, rgb: [0.72, 0.84, 0.92] },
+    { id: 'glass',     rho: 2500, E: 70000, sigma: 22.0, rgb: [0.64, 0.82, 0.84] },
+    { id: 'custom',    rho: 690,  E: 11500, sigma: 14.0, rgb: [0.62, 0.54, 0.46] }
+  ];
+
+  const customBoardStore = { rho: 690, E: 11500, sigma: 14.0 };
+
+  function populateBoardMaterialDropdown(keepSelection) {
+    const sel = document.getElementById('selBoardMat');
+    const prev = keepSelection && sel.value ? sel.value : 'oak';
+    sel.replaceChildren();
+    const names = (I18N[curLang] || I18N.de).boards;
+    for (const bm of BOARD_MATERIALS) {
+      const opt = document.createElement('option');
+      opt.value = bm.id;
+      opt.textContent = names[bm.id] || bm.id;
+      sel.appendChild(opt);
+    }
+    sel.value = BOARD_MATERIALS.some(b => b.id === prev) ? prev : 'oak';
+  }
+
+  const FILAMENTS = [
+    { id: 'pla',     name: 'PLA',              sigmaY: 54, E: 3100, creep: 0.40, rho: 1.24, color: [0.28, 0.52, 0.43], temp: '210 °C / 60 °C',  fan: '100 %',   nozzle: '0.4 / 0.6 mm Standard' },
+    { id: 'plaplus', name: 'PLA+ / Tough PLA', sigmaY: 52, E: 2850, creep: 0.52, rho: 1.24, color: [0.26, 0.46, 0.64], temp: '215 °C / 60 °C',  fan: '90 %',    nozzle: '0.4 / 0.6 mm Standard' },
+    { id: 'petg',    name: 'PETG ★',           sigmaY: 50, E: 2150, creep: 0.74, rho: 1.27, color: [0.17, 0.18, 0.20], temp: '240 °C / 80 °C',  fan: '25–35 %', nozzle: '0.4 / 0.6 mm Brass/Steel' },
+    { id: 'asa',     name: 'ASA / ABS',        sigmaY: 46, E: 2250, creep: 0.79, rho: 1.07, color: [0.30, 0.31, 0.34], temp: '255 °C / 100 °C', fan: '10–25 %', nozzle: 'Enclosed Printer' },
+    { id: 'petgcf',  name: 'PETG-CF (Carbon)', sigmaY: 66, E: 4800, creep: 0.86, rho: 1.30, color: [0.13, 0.14, 0.15], temp: '250 °C / 80 °C',  fan: '20–30 %', nozzle: 'Hardened Nozzle ≥ 0.4 mm' },
+    { id: 'pc',      name: 'Polycarbonat (PC)',sigmaY: 70, E: 2450, creep: 0.89, rho: 1.20, color: [0.38, 0.41, 0.46], temp: '275 °C / 110 °C', fan: '0–15 %',  nozzle: 'All-Metal + Enclosure' },
+    { id: 'pacf',    name: 'PA6-CF / PA12-CF', sigmaY: 86, E: 6200, creep: 0.87, rho: 1.22, color: [0.11, 0.12, 0.13], temp: '285 °C / 90 °C',  fan: '0–10 %',  nozzle: 'Hardened Nozzle + Dry!' }
+  ];
+
+  let selectedMatId = 'petg';
+  let viewMode = 'single';
+  let currentParams = null;
+  let lastVolumeCm3 = 208;
+  let lastAreaCm2 = 340;
+
+  // =========================================================================
+  // 3. PARAMETER COMPUTATION & STRICT INPUT CLAMPING
+  // =========================================================================
+  function computeBracketParams() {
+    const shelfDepth = clampNum(document.getElementById('inpDepth').value, 140, 420, 300);
+    const shelfLength = clampNum(document.getElementById('inpLength').value, 300, 2400, 1000);
+    const targetLoadKg = clampNum(document.getElementById('inpLoad').value, 5, 120, 50);
+    const bracketCount = Math.round(clampNum(document.getElementById('inpCount').value, 2, 6, 2));
+    const boardThick = clampNum(document.getElementById('inpBoardThickCustom').value, 6, 80, 25);
+    const boardRho = clampNum(document.getElementById('inpBoardRho').value, 100, 8000, 690);
+    const boardE = clampNum(document.getElementById('inpBoardE').value, 200, 210000, 11500);
+    const boardSigma = clampNum(document.getElementById('inpBoardSigma').value, 1, 500, 14.0);
+    const rawMatId = document.getElementById('selBoardMat').value || 'oak';
+    const bmRef = BOARD_MATERIALS.find(b => b.id === rawMatId) || BOARD_MATERIALS[0];
+    const boardMatId = bmRef.id;
+
+    const beefPct = clampNum(document.getElementById('inpBeef').value, 80, 135, 100) / 100.0;
+    const wallScrewD = clampNum(document.getElementById('inpWallScrew').value, 4.0, 10.0, 6.0);
+    const shelfScrewD = clampNum(document.getElementById('inpShelfScrew').value, 3.0, 8.0, 4.5);
+
+    const boardMassKg = (shelfDepth / 1000) * (shelfLength / 1000) * (boardThick / 1000) * boardRho;
+    const totalMassKg = targetLoadKg + boardMassKg;
+
+    const L = Math.round(Math.max(120, shelfDepth));
+    const H = Math.round(L * (205.0 / 300.0));
+    const sizeScale = L / 300.0;
+
+    const distFactor = bracketCount >= 3 ? 1.15 : 1.06;
+    const forcePerBracketN = (totalMassKg * 9.81 / bracketCount) * distFactor;
+    const momentNm = forcePerBracketN * ((shelfDepth * 0.54) / 1000.0);
+
+    const loadScale = Math.max(0.85, Math.min(1.45, Math.pow(Math.max(6, momentNm) / 48.0, 0.22))) * beefPct;
+    const B = Math.round(Math.max(22, Math.min(44, 30.0 * Math.pow(sizeScale, 0.55) * Math.pow(loadScale, 0.45))));
+    const TPlate = Math.round(Math.max(6.0, Math.min(11.0, 7.2 * Math.pow(sizeScale, 0.50) * Math.pow(loadScale, 0.35))) * 10) / 10;
+
+    const overhangEnd = Math.min(120, shelfLength * 0.10);
+    const clearSpanMm = Math.max(80, (shelfLength - 2 * overhangEnd) / Math.max(1, bracketCount - 1));
+    const iBoardMm4 = (shelfDepth * Math.pow(boardThick, 3)) / 12.0;
+    const totalForceN = totalMassKg * 9.81;
+    const spanLoadN = totalForceN * (clearSpanMm / shelfLength);
+    const sagCoeff = bracketCount >= 3 ? (2.1 / 384.0) : (5.0 / 384.0);
+    const boardSagMm = (sagCoeff * spanLoadN * Math.pow(clearSpanMm, 3)) / (boardE * iBoardMm4);
+    const mSpanNmm = (spanLoadN * clearSpanMm) / (bracketCount >= 3 ? 10.0 : 8.0);
+    const sigmaBoardMpa = (mSpanNmm * (boardThick * 0.5)) / iBoardMm4;
+
+    const recWalls = momentNm > 58 ? 6 : (momentNm > 28 ? 5 : 4);
+    const recInfill = momentNm > 65 ? 50 : (momentNm > 38 ? 45 : 35);
+
+    return {
+      shelfDepth, shelfLength, targetLoadKg, bracketCount,
+      boardThick, boardRho, boardE, boardSigma, boardMatId, boardRgb: bmRef.rgb,
+      boardMassKg, totalMassKg, boardSagMm, sigmaBoardMpa, clearSpanMm,
+      L, H, B, TPlate, sizeScale, loadScale,
+      forcePerBracketN, momentNm, distFactor, wallScrewD, shelfScrewD,
+      recWalls, recInfill
+    };
+  }
+
+  // =========================================================================
+  // 4. STRUCTURAL LOAD CAPACITY EVALUATION
+  // =========================================================================
+  function evaluateFilaments(p, volCm3, areaCm2) {
+    const wallThickMm = p.recWalls * 0.42;
+    const infillFrac = p.recInfill / 100.0;
+    const shellVol = Math.min(volCm3 * 0.88, areaCm2 * (wallThickMm / 10.0) * 0.74);
+    const effVolCm3 = shellVol + Math.max(0, volCm3 - shellVol) * infillFrac + 6.5;
+
+    const sc = Math.pow(p.sizeScale, 0.75) * p.loadScale;
+    const rArchXY = 8.2 * sc, rArchZ = p.B * 0.27;
+    const areaArchFull = Math.PI * rArchXY * rArchZ;
+    const perimArch = Math.PI * (1.5 * (rArchXY + rArchZ) - Math.sqrt(rArchXY * rArchZ));
+    const etaArch = Math.min(0.95, (perimArch * wallThickMm) / areaArchFull + 0.55 * infillFrac * 0.5);
+
+    const areaStrapNet = (p.B - (p.shelfScrewD + 1.5)) * p.TPlate;
+    const etaStrap = Math.min(0.96, (2 * wallThickMm / p.TPlate) + 0.6 * infillFrac * 0.4);
+
+    const hLeverMm = 0.66 * p.H;
+    const archLenMm = Math.hypot(0.81 * p.L, 0.84 * p.H);
+    const iMinArchMm4 = (Math.PI * rArchXY * Math.pow(rArchZ, 3) / 4.0) * etaArch;
+
+    return FILAMENTS.map(mat => {
+      const sigmaLong = (mat.sigmaY * mat.creep) / 2.5;
+      const sigmaShort = (mat.sigmaY * 0.92) / 1.65;
+
+      const fTensLong = areaStrapNet * etaStrap * sigmaLong;
+      const fCompLong = areaArchFull * etaArch * sigmaLong * 0.78;
+      const mStressLong = Math.min(fTensLong, fCompLong) * hLeverMm;
+
+      const mStressShort = Math.min(areaStrapNet * etaStrap * sigmaShort, areaArchFull * etaArch * sigmaShort * 0.78) * hLeverMm;
+
+      const lEff = 0.65 * archLenMm;
+      const fCritBuckle = (Math.PI * Math.PI * (mat.E * (0.65 + 0.35 * mat.creep)) * iMinArchMm4) / (lEff * lEff);
+      const mBuckleSafe = (fCritBuckle / 2.8) * hLeverMm * 0.74;
+
+      const safeMoment = Math.min(mStressLong, mBuckleSafe);
+      const shortMoment = Math.min(mStressShort, mBuckleSafe * 1.65);
+
+      const eccMm = p.shelfDepth * 0.54;
+      const safeTotKg = ((safeMoment / eccMm) * p.bracketCount / p.distFactor) / 9.81;
+      const shortTotKg = ((shortMoment / eccMm) * p.bracketCount / p.distFactor) / 9.81;
+
+      const safePayloadKg = Math.max(0, Math.round(safeTotKg - p.boardMassKg));
+      const shortPayloadKg = Math.max(safePayloadKg, Math.round(shortTotKg - p.boardMassKg));
+
+      const eEff = mat.E * 0.75;
+      const tipDeflMm = (p.forcePerBracketN * Math.pow(p.L, 3)) / (3.0 * eEff * (p.B * Math.pow(hLeverMm * 0.38, 3) / 12.0));
+
+      const gPerBracket = Math.round(effVolCm3 * mat.rho);
+      const gTotal = gPerBracket * p.bracketCount;
+
+      const ratio = safePayloadKg / Math.max(1, p.targetLoadKg);
+      let stKey, tone;
+      if (ratio >= 1.22 && tipDeflMm <= 3.2) { stKey = 'stOpt'; tone = 'success'; }
+      else if (ratio >= 1.0 && tipDeflMm <= 4.8) { stKey = 'stOk'; tone = 'success'; }
+      else if (ratio >= 0.78) { stKey = 'stWarn'; tone = 'warning'; }
+      else { stKey = 'stNo'; tone = 'error'; }
+
+      return Object.assign({}, mat, { safePayloadKg, shortPayloadKg, tipDeflMm, gPerBracket, gTotal, stKey, tone });
+    });
+  }
+
+  // =========================================================================
+  // 5. WEBGL1 3D VIEWPORT
+  // =========================================================================
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+
+  const vsSrc = `
+    attribute vec3 aPos;
+    attribute vec3 aNrm;
+    uniform mat4 uProj, uView, uModel;
+    varying vec3 vNrm, vWorldPos;
+    void main() {
+      vec4 wp = uModel * vec4(aPos, 1.0);
+      vWorldPos = wp.xyz;
+      vNrm = mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * aNrm;
+      gl_Position = uProj * uView * wp;
+    }
+  `;
+  const fsSrc = `
+    precision mediump float;
+    varying vec3 vNrm, vWorldPos;
+    uniform vec3 uColor, uCamPos;
+    void main() {
+      vec3 N = normalize(vNrm);
+      vec3 V = normalize(uCamPos - vWorldPos);
+      vec3 L1 = normalize(vec3(-0.42, 0.68, 0.60));
+      vec3 L2 = normalize(vec3(0.58, -0.25, -0.75));
+      vec3 L3 = normalize(vec3(0.15, 0.85, -0.45));
+      float d1 = max(dot(N, L1), 0.0);
+      float d2 = max(dot(N, L2), 0.0);
+      float d3 = max(dot(N, L3), 0.0);
+      float spec = pow(max(dot(N, normalize(L1 + V)), 0.0), 32.0);
+      float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.20;
+      vec3 col = uColor * (0.20 + 0.52 * d1 + 0.22 * d2 + 0.16 * d3) + vec3(0.30) * spec + vec3(rim);
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  function mkShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+
+  let prog = null, locPos = -1, locNrm = -1, uProj = null, uView = null, uModel = null, uColor = null, uCamPos = null;
+  let bracketVbo = null, boxVbo = null;
+  let bracketVertCount = 0;
+
+  if (gl) {
+    prog = gl.createProgram();
+    gl.attachShader(prog, mkShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    locPos = gl.getAttribLocation(prog, 'aPos');
+    locNrm = gl.getAttribLocation(prog, 'aNrm');
+    uProj = gl.getUniformLocation(prog, 'uProj');
+    uView = gl.getUniformLocation(prog, 'uView');
+    uModel = gl.getUniformLocation(prog, 'uModel');
+    uColor = gl.getUniformLocation(prog, 'uColor');
+    uCamPos = gl.getUniformLocation(prog, 'uCamPos');
+
+    bracketVbo = gl.createBuffer();
+    boxVbo = gl.createBuffer();
+
+    (function initUnitCube() {
+      const faces = [
+        [[0,1,0],[0,1,1],[1,1,1],[1,1,0],[0,1,0]],
+        [[0,0,0],[1,0,0],[1,0,1],[0,0,1],[0,-1,0]],
+        [[1,0,0],[1,1,0],[1,1,1],[1,0,1],[1,0,0]],
+        [[0,0,0],[0,0,1],[0,1,1],[0,1,0],[-1,0,0]],
+        [[0,0,1],[1,0,1],[1,1,1],[0,1,1],[0,0,1]],
+        [[0,0,0],[0,1,0],[1,1,0],[1,0,0],[0,0,-1]]
+      ];
+      const data = [];
+      for (const [a, b, c, d, n] of faces) {
+        for (const pt of [a, b, c, a, c, d]) data.push(pt[0], pt[1], pt[2], n[0], n[1], n[2]);
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, boxVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    })();
+  }
+
+  function uploadMesh(mesh) {
+    if (!gl || !bracketVbo) return;
+    const { verts, vnorm, tris, nt } = mesh;
+    const buf = new Float32Array(nt * 3 * 6);
+    let ptr = 0;
+    for (let i = 0; i < nt * 3; i++) {
+      const vi = tris[i] * 3;
+      buf[ptr++] = verts[vi]; buf[ptr++] = verts[vi + 1]; buf[ptr++] = verts[vi + 2];
+      buf[ptr++] = vnorm[vi]; buf[ptr++] = vnorm[vi + 1]; buf[ptr++] = vnorm[vi + 2];
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, bracketVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, buf, gl.DYNAMIC_DRAW);
+    bracketVertCount = nt * 3;
+  }
+
+  let camYaw = 0.56, camPitch = -0.14, camDist = 460;
+  let dragging = false, lx = 0, ly = 0;
+
+  function resetCamera() {
+    const p = currentParams || { L: 300, shelfLength: 1000 };
+    if (viewMode === 'single') {
+      camYaw = 0.54; camPitch = -0.12; camDist = Math.max(300, p.L * 1.55);
+    } else if (viewMode === 'assembly') {
+      camYaw = 0.58; camPitch = -0.16; camDist = Math.max(580, p.shelfLength * 0.98);
+    } else {
+      camYaw = 0.48; camPitch = 0.72; camDist = Math.max(340, p.L * 1.65);
+    }
+    drawScene();
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    camYaw -= (e.clientX - lx) * 0.009;
+    camPitch = Math.max(-1.35, Math.min(1.40, camPitch + (e.clientY - ly) * 0.009));
+    lx = e.clientX; ly = e.clientY;
+    drawScene();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    camDist = Math.max(110, Math.min(2800, camDist * (1 + e.deltaY * 0.001)));
+    drawScene();
+  }, { passive: false });
+
+  function mat4Persp(fov, asp, n, f) {
+    const t = 1 / Math.tan(fov / 2), nf = 1 / (n - f);
+    return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, (2 * f * n) * nf, 0]);
+  }
+  function mat4Look(eye, tgt, up) {
+    let zx = eye[0] - tgt[0], zy = eye[1] - tgt[1], zz = eye[2] - tgt[2];
+    const zl = Math.hypot(zx, zy, zz) || 1; zx /= zl; zy /= zl; zz /= zl;
+    let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+    const xl = Math.hypot(xx, xy, xz) || 1; xx /= xl; xy /= xl; xz /= xl;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    return new Float32Array([
+      xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
+      -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+      -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+      -(zx * eye[0] + zy * eye[1] + zz * eye[2]), 1
+    ]);
+  }
+  function mat4ST(sx, sy, sz, tx, ty, tz) {
+    return new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0, tx,ty,tz,1]);
+  }
+  function mat4PrintBed(tx, ty, tz) {
+    return new Float32Array([1,0,0,0, 0,0,1,0, 0,-1,0,0, tx,ty,tz,1]);
+  }
+
+  function getBgRgb() {
+    const isLight = document.documentElement.classList.contains('light') || (() => {
+      const bg = getComputedStyle(document.body).backgroundColor;
+      const m = bg && bg.match(/\d+/g);
+      return m ? (parseInt(m[0], 10) + parseInt(m[1], 10) + parseInt(m[2], 10)) > 380 : false;
+    })();
+    return isLight ? [0.94, 0.94, 0.93] : [0.09, 0.10, 0.12];
+  }
+
+  function bindVbo(vbo) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.enableVertexAttribArray(locPos); gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(locNrm); gl.vertexAttribPointer(locNrm, 3, gl.FLOAT, false, 24, 12);
+  }
+
+  function drawScene() {
+    if (!gl || !currentParams || bracketVertCount === 0) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(10, Math.floor(canvas.clientWidth * dpr));
+    const h = Math.max(10, Math.floor(canvas.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+
+    const bg = getBgRgb();
+    gl.clearColor(bg[0], bg[1], bg[2], 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+
+    const p = currentParams;
+    const fil = FILAMENTS.find(f => f.id === selectedMatId) || FILAMENTS[2];
+
+    let tgt = [p.L * 0.36, p.H * 0.58, p.B * 0.5];
+    if (viewMode === 'assembly') tgt = [p.shelfDepth * 0.42, p.H * 0.72, p.shelfLength * 0.5];
+    else if (viewMode === 'printbed') tgt = [p.L * 0.45, p.B * 0.5, -p.H * 0.5];
+
+    const eye = [
+      tgt[0] + camDist * Math.cos(camPitch) * Math.sin(camYaw),
+      tgt[1] + camDist * Math.sin(camPitch),
+      tgt[2] + camDist * Math.cos(camPitch) * Math.cos(camYaw)
+    ];
+
+    gl.useProgram(prog);
+    gl.uniformMatrix4fv(uProj, false, mat4Persp(0.64, w / h, 5, 7000));
+    gl.uniformMatrix4fv(uView, false, mat4Look(eye, tgt, [0, 1, 0]));
+    gl.uniform3fv(uCamPos, eye);
+
+    if (viewMode === 'single') {
+      bindVbo(bracketVbo);
+      gl.uniform3fv(uColor, fil.color);
+      gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, 0));
+      gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+    } else if (viewMode === 'assembly') {
+      bindVbo(bracketVbo);
+      gl.uniform3fv(uColor, fil.color);
+      const overhang = Math.min(120, p.shelfLength * 0.10);
+      const spanTot = Math.max(40, p.shelfLength - 2 * overhang - p.B);
+      for (let i = 0; i < p.bracketCount; i++) {
+        const frac = p.bracketCount === 1 ? 0.5 : i / (p.bracketCount - 1);
+        gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, overhang + frac * spanTot));
+        gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+      }
+      bindVbo(boxVbo);
+      gl.uniform3fv(uColor, p.boardRgb);
+      gl.uniformMatrix4fv(uModel, false, mat4ST(p.shelfDepth, p.boardThick, p.shelfLength, 0, p.H, 0));
+      gl.drawArrays(gl.TRIANGLES, 0, 36);
+    } else {
+      bindVbo(boxVbo);
+      const bed = Math.max(256, Math.ceil(Math.max(p.L, p.H) / 50) * 50 + 40);
+      gl.uniform3fv(uColor, bg[0] > 0.5 ? [0.80, 0.82, 0.86] : [0.18, 0.20, 0.24]);
+      gl.uniformMatrix4fv(uModel, false, mat4ST(bed, 2.5, bed, -20, -2.5, -bed + 20));
+      gl.drawArrays(gl.TRIANGLES, 0, 36);
+
+      bindVbo(bracketVbo);
+      gl.uniform3fv(uColor, fil.color);
+      gl.uniformMatrix4fv(uModel, false, mat4PrintBed(0, 0, 0));
+      gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+    }
+  }
+
+  window.addEventListener('resize', drawScene);
+  window.addEventListener('themechange', drawScene);
+
+  // =========================================================================
+  // 6. LANGUAGE SWITCHING & HARDENED DOM UI UPDATES (NO innerHTML)
+  // =========================================================================
+  function applyStaticTranslations() {
+    const map = [
+      ['t_appTitle','appTitle'],['t_appBadge', isTauriDesktop ? 'appBadgeDesktop' : 'appBadge'],['t_appSub','appSub'],
+      ['stlBtnLabel','dlStl'],['threemfBtnLabel','dl3mf'],['t_presetsLabel','presetsLabel'],
+      ['t_pre1','pre1'],['t_pre2','pre2'],['t_pre3','pre3'],['t_pre4','pre4'],
+      ['t_sec1Title','sec1Title'],['t_lblDepth','lblDepth'],['t_lblLength','lblLength'],
+      ['t_lblLoad','lblLoad'],['t_lblCount','lblCount'],['t_lblBoardThick','lblBoardThick'],
+      ['t_lblBoardMat','lblBoardMat'],['t_matPropsHeader','matPropsHeader'],
+      ['t_lblRho','lblRho'],['t_lblEMod','lblEMod'],['t_lblSigma','lblSigma'],
+      ['t_advTitle','advTitle'],['t_lblBeef','lblBeef'],
+      ['t_lblWallScrew','lblWallScrew'],['t_lblShelfScrew','lblShelfScrew'],
+      ['t_tabSingle','tabSingle'],['t_tabAssembly','tabAssembly'],['t_tabBed','tabBed'],
+      ['btnResetCam','resetCam'],['t_kpi1','kpi1'],['t_kpi2','kpi2'],['t_kpi3','kpi3'],['t_kpi4','kpi4'],
+      ['kpiHoles','holesVal'],['t_sec2Title','sec2Title'],['t_sec2Sub','sec2Sub'],
+      ['t_sl1','sl1'],['slOrient','slOrient'],['t_sl1Sub','sl1Sub'],
+      ['t_sl2','sl2'],['t_sl2Sub','sl2Sub'],['t_sl3','sl3'],['t_sl3Sub','sl3Sub'],
+      ['t_sl4','sl4'],['t_sl4Sub','sl4Sub'],['t_sl5','sl5'],
+      ['t_sl6','sl6'],['slSupport','slSupport'],['t_sl6Sub','sl6Sub'],
+      ['t_sec3Title','sec3Title'],['t_sec3Sub','sec3Sub'],
+      ['t_th1','th1'],['t_th2','th2'],['t_th3','th3'],['t_th4','th4'],['t_th5','th5'],['t_th6','th6'],['t_th7','th7'],
+      ['t_disclaimerTitle','disclaimerTitle'],['t_disclaimerText','disclaimerText']
+    ];
+    for (const [id, key] of map) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = tr(key);
+    }
+    populateBoardMaterialDropdown(true);
+  }
+
+  let meshTimer = null;
+  let lastGeoSignature = '';
+
+  function renderBoardMechanicsInfo(mechEl, p, sagLimitMm, sagOk) {
+    if (sagOk) {
+      const leftSpan = document.createElement('span');
+      leftSpan.className = 'text-[var(--foreground)]';
+      leftSpan.appendChild(document.createTextNode(tr('boardSagOk') + ': '));
+      const strong = document.createElement('strong');
+      strong.textContent = p.boardSagMm.toFixed(2) + ' mm';
+      leftSpan.appendChild(strong);
+      leftSpan.appendChild(document.createTextNode(' (≤ ' + sagLimitMm.toFixed(1) + ' mm)'));
+
+      const rightSpan = document.createElement('span');
+      rightSpan.className = 'text-[var(--success)]';
+      rightSpan.textContent = 'σ = ' + p.sigmaBoardMpa.toFixed(1) + ' / ' + p.boardSigma.toFixed(1) + ' MPa ✓';
+
+      mechEl.replaceChildren(leftSpan, rightSpan);
+    } else {
+      const warnSpan = document.createElement('span');
+      warnSpan.className = 'text-[var(--warning)]';
+      warnSpan.textContent = tr('boardSagWarn') + ' (' + p.boardSagMm.toFixed(1) + ' mm)';
+      mechEl.replaceChildren(warnSpan);
+    }
+  }
+
+  function updateAll(immediateMesh) {
+    const p = computeBracketParams();
+    currentParams = p;
+
+    document.getElementById('valDepth').textContent = p.shelfDepth + ' mm';
+    document.getElementById('valLength').textContent = p.shelfLength + ' mm';
+    document.getElementById('valLoad').textContent = p.targetLoadKg + ' kg';
+    document.getElementById('valBeef').textContent = Math.round(clampNum(document.getElementById('inpBeef').value, 80, 135, 100)) + ' %';
+    document.getElementById('boardWeightBadge').textContent = tr('boardBadge') + ': ' + p.boardMassKg.toFixed(1) + ' kg';
+
+    const dims = p.L + ' × ' + p.H + ' × ' + p.B + ' mm';
+    document.getElementById('specDims').textContent = dims;
+    document.getElementById('kpiDims').textContent = dims;
+    document.getElementById('specScrews').textContent = tr('screwOverlay', { w: p.wallScrewD.toFixed(1), s: p.shelfScrewD.toFixed(1) });
+    document.getElementById('kpiMoment').textContent = p.momentNm.toFixed(1) + ' Nm';
+
+    const pullN = Math.round(p.momentNm / ((0.757 * p.H) / 1000.0));
+    document.getElementById('kpiAnchor').textContent = pullN + ' N (~' + Math.round(pullN / 9.81) + ' kg)';
+
+    const sagLimitMm = p.clearSpanMm / 300.0;
+    const sagOk = p.boardSagMm <= sagLimitMm && p.sigmaBoardMpa <= p.boardSigma;
+    renderBoardMechanicsInfo(document.getElementById('boardMechanicsInfo'), p, sagLimitMm, sagOk);
+
+    const geoSig = p.L + '_' + p.H + '_' + p.B + '_' + p.TPlate + '_' + p.loadScale.toFixed(3) + '_' + p.wallScrewD + '_' + p.shelfScrewD;
+    const rebuildMesh = () => {
+      if (geoSig !== lastGeoSignature || bracketVertCount === 0) {
+        const t0 = performance.now();
+        const step3 = Math.max(1.35, Math.min(2.1, p.L / 155));
+        const mesh = meshCore.generateTrue3DMesh(p, step3, 7);
+        lastVolumeCm3 = mesh.volCm3;
+        lastAreaCm2 = mesh.areaCm2;
+        lastGeoSignature = geoSig;
+        uploadMesh(mesh);
+        const dt = Math.round(performance.now() - t0);
+        document.getElementById('meshStatus').textContent = mesh.nt.toLocaleString() + ' ' + tr('orbitHint') + ' (' + dt + ' ms)';
+      }
+      drawScene();
+      renderSlicerAndMaterialTable(p, lastVolumeCm3, lastAreaCm2);
+    };
+
+    if (immediateMesh) {
+      rebuildMesh();
+    } else {
+      renderSlicerAndMaterialTable(p, lastVolumeCm3, lastAreaCm2);
+      drawScene();
+      clearTimeout(meshTimer);
+      meshTimer = setTimeout(rebuildMesh, 45);
+    }
+  }
+
+  function renderSlicerAndMaterialTable(p, volCm3, areaCm2) {
+    const rows = evaluateFilaments(p, volCm3, areaCm2);
+    const sel = rows.find(r => r.id === selectedMatId) || rows[2];
+
+    document.getElementById('selectedMatTitle').textContent = sel.name;
+    document.getElementById('slicerNozzleBadge').textContent = sel.nozzle;
+    document.getElementById('slWalls').textContent = p.recWalls + ' ' + tr('slWallsUnit') + ' (' + (p.recWalls * 0.42).toFixed(1) + ' mm)';
+    document.getElementById('slInfill').textContent = p.recInfill + ' % Gyroid';
+    document.getElementById('slLayer').textContent = '0.20 mm • 5 Top/Bot';
+    document.getElementById('slTemp').textContent = sel.temp;
+    document.getElementById('slFan').textContent = tr('slFanLbl') + ': ' + sel.fan;
+    document.getElementById('slicerAdviceText').textContent = tr('slicerTip', { mat: sel.name });
+
+    const okCount = rows.filter(r => r.safePayloadKg >= p.targetLoadKg).length;
+    document.getElementById('bestMatSummary').textContent = okCount > 0
+      ? tr('matSummaryOk', { n: okCount, tot: rows.length, w: p.targetLoadKg })
+      : tr('matSummaryLow', { w: p.targetLoadKg });
+
+    const tbody = document.getElementById('materialTableBody');
+    const notesDict = (I18N[curLang] || I18N.de).matNotes;
+    const trNodes = [];
+
+    for (const r of rows) {
+      const active = r.id === selectedMatId;
+      const trEl = document.createElement('tr');
+      trEl.className = 'cursor-pointer transition ' + (active ? 'bg-[var(--secondary)]/65 font-medium' : 'hover:bg-[var(--secondary)]/30');
+      trEl.addEventListener('click', () => {
+        selectedMatId = r.id;
+        renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
+        drawScene();
+      });
+
+      const toneCls = 'tone-' + r.tone;
+      const barPct = Math.max(0, Math.min(100, Math.round((r.safePayloadKg / Math.max(10, p.targetLoadKg * 1.4)) * 100)));
+
+      // Col 1: Material name + active dot
+      const tdName = document.createElement('td');
+      tdName.className = 'py-2.5 pr-3';
+      const nameWrap = document.createElement('div');
+      nameWrap.className = 'flex items-center gap-2';
+      const dot = document.createElement('span');
+      dot.className = 'dot-indicator' + (active ? ' is-active' : '');
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'font-semibold text-[var(--foreground)]';
+      nameSpan.textContent = r.name;
+      nameWrap.append(dot, nameSpan);
+      tdName.appendChild(nameWrap);
+
+      // Col 2: Safe sustained load + <progress> meter (no inline style)
+      const tdSafe = document.createElement('td');
+      tdSafe.className = 'py-2.5 px-3 font-mono tabular-nums';
+      const safeVal = document.createElement('div');
+      safeVal.className = 'font-semibold text-sm';
+      safeVal.textContent = r.safePayloadKg + ' kg';
+      const meter = document.createElement('progress');
+      meter.className = 'load-meter ' + toneCls;
+      meter.max = 100;
+      meter.value = barPct;
+      tdSafe.append(safeVal, meter);
+
+      // Col 3: Short-term load
+      const tdShort = document.createElement('td');
+      tdShort.className = 'py-2.5 px-3 font-mono tabular-nums text-[var(--muted-foreground)]';
+      tdShort.textContent = '~' + r.shortPayloadKg + ' kg';
+
+      // Col 4: Status pill
+      const tdStatus = document.createElement('td');
+      tdStatus.className = 'py-2.5 px-3';
+      const pill = document.createElement('span');
+      pill.className = 'status-pill ' + toneCls;
+      pill.textContent = tr(r.stKey);
+      tdStatus.appendChild(pill);
+
+      // Col 5: Deflection
+      const tdDefl = document.createElement('td');
+      tdDefl.className = 'py-2.5 px-3 font-mono tabular-nums';
+      tdDefl.textContent = r.tipDeflMm.toFixed(1) + ' mm';
+
+      // Col 6: Filament weight
+      const tdGram = document.createElement('td');
+      tdGram.className = 'py-2.5 px-3 font-mono tabular-nums';
+      tdGram.appendChild(document.createTextNode(r.gTotal + ' g '));
+      const perSpan = document.createElement('span');
+      perSpan.className = 'text-[var(--muted-foreground)]';
+      perSpan.textContent = '(' + p.bracketCount + '× ' + r.gPerBracket + ' g)';
+      tdGram.appendChild(perSpan);
+
+      // Col 7: Notes
+      const tdNote = document.createElement('td');
+      tdNote.className = 'py-2.5 pl-3 text-[var(--muted-foreground)] max-w-xs';
+      tdNote.textContent = notesDict[r.id] || '';
+
+      trEl.append(tdName, tdSafe, tdShort, tdStatus, tdDefl, tdGram, tdNote);
+      trNodes.push(trEl);
+    }
+
+    tbody.replaceChildren(...trNodes);
+  }
+
+  // =========================================================================
+  // 7. NON-BLOCKING WEB WORKER EXPORT (STL & 3MF, works under file:// & CSP)
+  // =========================================================================
+  function createExportWorkerScript() {
+    return (
+      '(' + window.createBionicMeshCore.toString() + ');\n' +
+      'var core = createBionicMeshCore();\n' +
+      'self.onmessage = function(e) {\n' +
+      '  try {\n' +
+      '    var d = e.data;\n' +
+      '    var mesh = core.generateTrue3DMesh(d.params, d.stepFine, 6);\n' +
+      '    var fileBuf = d.format === "3mf" ? core.build3mfBuffer(mesh, d.params) : core.buildBinaryStlBuffer(mesh, d.params);\n' +
+      '    self.postMessage({ ok: true, fileBuf: fileBuf, verts: mesh.verts, vnorm: mesh.vnorm, tris: mesh.tris, nv: mesh.nv, nt: mesh.nt, volCm3: mesh.volCm3, areaCm2: mesh.areaCm2 }, [fileBuf, mesh.verts.buffer, mesh.vnorm.buffer, mesh.tris.buffer]);\n' +
+      '  } catch (err) {\n' +
+      '    self.postMessage({ ok: false, error: err && err.message ? err.message : String(err) });\n' +
+      '  }\n' +
+      '};\n'
+    );
+  }
+
+  function runExportInWorker(format, p) {
+    const stepFine = Math.max(0.72, Math.min(0.95, p.L / 320));
+    return new Promise((resolve, reject) => {
+      if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') {
+        try {
+          const mesh = meshCore.generateTrue3DMesh(p, stepFine, 6);
+          const fileBuf = format === '3mf' ? meshCore.build3mfBuffer(mesh, p) : meshCore.buildBinaryStlBuffer(mesh, p);
+          resolve({ fileBuf, mesh });
+        } catch (err) {
+          reject(err);
+        }
+        return;
+      }
+
+      let workerUrl = null;
+      let worker = null;
+      try {
+        const blob = new Blob([createExportWorkerScript()], { type: 'application/javascript' });
+        workerUrl = URL.createObjectURL(blob);
+        worker = new Worker(workerUrl);
+      } catch (_workerBlocked) {
+        if (workerUrl) URL.revokeObjectURL(workerUrl);
+        try {
+          const mesh = meshCore.generateTrue3DMesh(p, stepFine, 6);
+          const fileBuf = format === '3mf' ? meshCore.build3mfBuffer(mesh, p) : meshCore.buildBinaryStlBuffer(mesh, p);
+          resolve({ fileBuf, mesh });
+        } catch (err) {
+          reject(err);
+        }
+        return;
+      }
+
+      worker.onmessage = (ev) => {
+        worker.terminate();
+        URL.revokeObjectURL(workerUrl);
+        if (!ev.data || !ev.data.ok) {
+          reject(new Error((ev.data && ev.data.error) || 'Worker error'));
+          return;
+        }
+        resolve({
+          fileBuf: ev.data.fileBuf,
+          mesh: {
+            verts: ev.data.verts,
+            vnorm: ev.data.vnorm,
+            tris: ev.data.tris,
+            nv: ev.data.nv,
+            nt: ev.data.nt,
+            volCm3: ev.data.volCm3,
+            areaCm2: ev.data.areaCm2
+          }
+        });
+      };
+      worker.onerror = (err) => {
+        worker.terminate();
+        URL.revokeObjectURL(workerUrl);
+        reject(new Error(err && err.message ? err.message : 'Worker error'));
+      };
+      worker.postMessage({ format, params: p, stepFine });
+    });
+  }
+
+  function triggerBinaryDownload(buf, mime, filename) {
+    const url = URL.createObjectURL(new Blob([buf], { type: mime }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+  }
+
+  let exportBusy = false;
+  async function handleExport(format) {
+    if (exportBusy) return;
+    exportBusy = true;
+
+    const btnStl = document.getElementById('btnExportStl');
+    const btn3mf = document.getElementById('btnExport3mf');
+    const lblStl = document.getElementById('stlBtnLabel');
+    const lbl3mf = document.getElementById('threemfBtnLabel');
+    const is3mf = format === '3mf';
+
+    btnStl.disabled = true;
+    btn3mf.disabled = true;
+    (is3mf ? lbl3mf : lblStl).textContent = tr(isTauriDesktop ? 'nativeExporting' : (is3mf ? 'calc3mf' : 'calcStl'));
+
+    try {
+      const p = computeBracketParams();
+
+      if (isTauriDesktop) {
+        const res = await window.__TAURI__.core.invoke('export_bracket_file', {
+          request: {
+            format,
+            params: {
+              shelfDepthMm: p.shelfDepth,
+              targetLoadKg: p.targetLoadKg,
+              bracketCount: p.bracketCount,
+              beefScale: clampNum(document.getElementById('inpBeef').value, 80, 135, 100) / 100.0,
+              wallScrewD: p.wallScrewD,
+              shelfScrewD: p.shelfScrewD
+            }
+          }
+        });
+        if (!res || res.cancelled) {
+          lblStl.textContent = tr('dlStl');
+          lbl3mf.textContent = tr('dl3mf');
+          return;
+        }
+        const sizeMb = (res.bytes / (1024 * 1024)).toFixed(1);
+        const sec = (res.elapsedMs / 1000).toFixed(1);
+        (is3mf ? lbl3mf : lblStl).textContent = tr(is3mf ? 'done3mf' : 'doneStl') + ' (' + sizeMb + ' MB • ' + sec + ' s)';
+        setTimeout(() => {
+          lblStl.textContent = tr('dlStl');
+          lbl3mf.textContent = tr('dl3mf');
+        }, 3500);
+        return;
+      }
+
+      const { fileBuf, mesh } = await runExportInWorker(format, p);
+      lastVolumeCm3 = mesh.volCm3;
+      lastAreaCm2 = mesh.areaCm2;
+      uploadMesh(mesh);
+      drawScene();
+      document.getElementById('meshStatus').textContent = mesh.nt.toLocaleString() + ' ' + tr('orbitHint');
+
+      const base = 'bionischer_regalhalter_' + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.B) + 'mm_' + sanitizeFilenamePart(p.targetLoadKg) + 'kg';
+      const filename = base + (is3mf ? '.3mf' : '.stl');
+      const mime = is3mf ? 'model/3mf' : 'model/stl';
+      triggerBinaryDownload(fileBuf, mime, filename);
+
+      const sizeMb = (fileBuf.byteLength / (1024 * 1024)).toFixed(1);
+      (is3mf ? lbl3mf : lblStl).textContent = tr(is3mf ? 'done3mf' : 'doneStl') + ' (' + sizeMb + ' MB)';
+      setTimeout(() => {
+        lblStl.textContent = tr('dlStl');
+        lbl3mf.textContent = tr('dl3mf');
+      }, 3000);
+    } catch (_err) {
+      (is3mf ? lbl3mf : lblStl).textContent = tr('workerErr');
+      setTimeout(() => {
+        lblStl.textContent = tr('dlStl');
+        lbl3mf.textContent = tr('dl3mf');
+      }, 3000);
+    } finally {
+      btnStl.disabled = false;
+      btn3mf.disabled = false;
+      exportBusy = false;
+    }
+  }
+
+  // =========================================================================
+  // 8. EVENT LISTENERS & PWA REGISTRATION
+  // =========================================================================
+  const selBoardThick = document.getElementById('selBoardThick');
+  const inpBoardThickCustom = document.getElementById('inpBoardThickCustom');
+  const selBoardMat = document.getElementById('selBoardMat');
+  const inpBoardRho = document.getElementById('inpBoardRho');
+  const inpBoardE = document.getElementById('inpBoardE');
+  const inpBoardSigma = document.getElementById('inpBoardSigma');
+
+  selBoardThick.addEventListener('change', () => {
+    if (selBoardThick.value !== 'custom') {
+      inpBoardThickCustom.value = selBoardThick.value;
+    } else {
+      inpBoardThickCustom.focus();
+    }
+    updateAll(false);
+  });
+
+  inpBoardThickCustom.addEventListener('input', () => {
+    const valStr = String(parseFloat(inpBoardThickCustom.value));
+    let matched = false;
+    for (const opt of selBoardThick.options) {
+      if (opt.value === valStr) { selBoardThick.value = valStr; matched = true; break; }
+    }
+    if (!matched) selBoardThick.value = 'custom';
+    updateAll(false);
+  });
+
+  selBoardMat.addEventListener('change', () => {
+    const id = selBoardMat.value;
+    if (id === 'custom') {
+      inpBoardRho.value = customBoardStore.rho;
+      inpBoardE.value = customBoardStore.E;
+      inpBoardSigma.value = customBoardStore.sigma;
+    } else {
+      const bm = BOARD_MATERIALS.find(b => b.id === id);
+      if (bm) {
+        inpBoardRho.value = bm.rho;
+        inpBoardE.value = bm.E;
+        inpBoardSigma.value = bm.sigma;
+        customBoardStore.rho = bm.rho;
+        customBoardStore.E = bm.E;
+        customBoardStore.sigma = bm.sigma;
+      }
+    }
+    updateAll(false);
+  });
+
+  for (const el of [inpBoardRho, inpBoardE, inpBoardSigma]) {
+    el.addEventListener('input', () => {
+      selBoardMat.value = 'custom';
+      customBoardStore.rho = clampNum(inpBoardRho.value, 100, 8000, customBoardStore.rho);
+      customBoardStore.E = clampNum(inpBoardE.value, 200, 210000, customBoardStore.E);
+      customBoardStore.sigma = clampNum(inpBoardSigma.value, 1, 500, customBoardStore.sigma);
+      updateAll(false);
+    });
+  }
+
+  document.getElementById('selLang').addEventListener('change', e => {
+    const val = e.target.value;
+    curLang = Object.prototype.hasOwnProperty.call(I18N, val) ? val : 'de';
+    document.documentElement.lang = curLang;
+    applyStaticTranslations();
+    updateAll(false);
+  });
+
+  for (const id of ['inpDepth', 'inpLength', 'inpLoad', 'inpCount', 'inpBeef', 'inpWallScrew', 'inpShelfScrew']) {
+    const node = document.getElementById(id);
+    node.addEventListener('input', () => updateAll(false));
+    node.addEventListener('change', () => updateAll(false));
+  }
+
+  document.querySelectorAll('.view-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      viewMode = btn.dataset.view;
+      document.querySelectorAll('.view-tab').forEach(b => {
+        b.className = b === btn
+          ? 'view-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          : 'view-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer';
+      });
+      resetCamera();
+    });
+  });
+
+  document.getElementById('btnResetCam').addEventListener('click', resetCamera);
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [d, len, load, cnt, thk, mat] = btn.dataset.preset.split(',');
+      document.getElementById('inpDepth').value = d;
+      document.getElementById('inpLength').value = len;
+      document.getElementById('inpLoad').value = load;
+      document.getElementById('inpCount').value = cnt;
+      inpBoardThickCustom.value = thk;
+      selBoardThick.value = [...selBoardThick.options].some(o => o.value === thk) ? thk : 'custom';
+      selBoardMat.value = mat;
+      const bm = BOARD_MATERIALS.find(b => b.id === mat);
+      if (bm) {
+        inpBoardRho.value = bm.rho; inpBoardE.value = bm.E; inpBoardSigma.value = bm.sigma;
+      }
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.classList.toggle('border-[var(--primary)]', b === btn);
+        b.classList.toggle('font-medium', b === btn);
+        b.classList.toggle('border-[var(--border)]', b !== btn);
+      });
+      updateAll(true);
+      resetCamera();
+    });
+  });
+
+  document.getElementById('btnExportStl').addEventListener('click', () => handleExport('stl'));
+  document.getElementById('btnExport3mf').addEventListener('click', () => handleExport('3mf'));
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    });
+  }
+
+  // Boot
+  populateBoardMaterialDropdown(false);
+  applyStaticTranslations();
+  updateAll(true);
+  resetCamera();
+})();

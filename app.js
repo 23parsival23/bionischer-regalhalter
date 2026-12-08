@@ -4,6 +4,11 @@
   if (typeof document === 'undefined' || !window.BionicMeshCore) return;
 
   const meshCore = window.BionicMeshCore;
+  const isTauriDesktop = Boolean(
+    window.__TAURI__ &&
+    window.__TAURI__.core &&
+    typeof window.__TAURI__.core.invoke === 'function'
+  );
 
   // =========================================================================
   // 1. MULTI-LANGUAGE DICTIONARY (DE primary + EN + ES, FR, PT, ZH, JA)
@@ -12,6 +17,7 @@
     de: {
       appTitle: "Bionik-Regalhalter Studio",
       appBadge: "v2.2 • Offline PWA • 3D-Hohlkehlen • STL & 3MF",
+      appBadgeDesktop: "v2.2 Desktop • Native Rust 3D • STL & 3MF",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       calcStl: "Berechne Fein-STL...",
@@ -19,6 +25,7 @@
       dl3mf: ".3MF herunterladen",
       calc3mf: "Berechne Fein-3MF...",
       done3mf: "3MF gespeichert",
+      nativeExporting: "Rust 3D-Export läuft...",
       workerErr: "Export fehlgeschlagen",
       presetsLabel: "Vorlagen:",
       pre1: "Bücherbord (200 mm • 20 kg)",
@@ -92,6 +99,7 @@
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
       appBadge: "v2.2 • Offline PWA • 3D Flutes • STL & 3MF",
+      appBadgeDesktop: "v2.2 Desktop • Native Rust 3D • STL & 3MF",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       calcStl: "Generating Fine STL...",
@@ -99,6 +107,7 @@
       dl3mf: "Download .3MF",
       calc3mf: "Generating Fine 3MF...",
       done3mf: "3MF Downloaded",
+      nativeExporting: "Rust 3D Export...",
       workerErr: "Export failed",
       presetsLabel: "Presets:",
       pre1: "Book Ledge (200 mm • 20 kg)",
@@ -172,6 +181,7 @@
     es: {
       appTitle: "Estudio de Soporte Biónico",
       appBadge: "v2.2 • PWA Offline • Canales 3D • STL y 3MF",
+      appBadgeDesktop: "v2.2 Escritorio • Rust 3D Nativo • STL y 3MF",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar .STL",
       calcStl: "Generando STL fino...",
@@ -179,6 +189,7 @@
       dl3mf: "Descargar .3MF",
       calc3mf: "Generando 3MF fino...",
       done3mf: "3MF descargado",
+      nativeExporting: "Exportando en Rust 3D...",
       workerErr: "Error de exportación",
       presetsLabel: "Ajustes rápidos:",
       pre1: "Estante ligero (200 mm • 20 kg)",
@@ -252,6 +263,7 @@
     fr: {
       appTitle: "Studio d'Équerre Bionique",
       appBadge: "v2.2 • PWA Hors-ligne • Cannelures 3D • STL & 3MF",
+      appBadgeDesktop: "v2.2 Bureau • Rust 3D Natif • STL & 3MF",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger .STL",
       calcStl: "Calcul du maillage STL...",
@@ -259,6 +271,7 @@
       dl3mf: "Télécharger .3MF",
       calc3mf: "Calcul du maillage 3MF...",
       done3mf: "3MF téléchargé",
+      nativeExporting: "Export Rust 3D...",
       workerErr: "Échec de l'export",
       presetsLabel: "Modèles :",
       pre1: "Étagère livres (200 mm • 20 kg)",
@@ -332,6 +345,7 @@
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
       appBadge: "v2.2 • PWA Offline • Canais 3D • STL e 3MF",
+      appBadgeDesktop: "v2.2 Desktop • Rust 3D Nativo • STL e 3MF",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar .STL",
       calcStl: "Gerando malha STL...",
@@ -339,6 +353,7 @@
       dl3mf: "Baixar .3MF",
       calc3mf: "Gerando malha 3MF...",
       done3mf: "3MF baixado",
+      nativeExporting: "Exportando em Rust 3D...",
       workerErr: "Falha na exportação",
       presetsLabel: "Modelos:",
       pre1: "Estante livros (200 mm • 20 kg)",
@@ -412,6 +427,7 @@
     zh: {
       appTitle: "仿生层板托架设计工作室",
       appBadge: "v2.2 • 离线PWA • 3D纵槽筋 • STL & 3MF",
+      appBadgeDesktop: "v2.2 桌面版 • 原生 Rust 3D • STL & 3MF",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载 .STL",
       calcStl: "正在生成高精度 STL...",
@@ -419,6 +435,7 @@
       dl3mf: "下载 .3MF",
       calc3mf: "正在生成高精度 3MF...",
       done3mf: "3MF 已保存",
+      nativeExporting: "Rust 原生 3D 导出中...",
       workerErr: "导出失败",
       presetsLabel: "快速预设：",
       pre1: "轻型书架 (200 mm • 20 kg)",
@@ -492,6 +509,7 @@
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
       appBadge: "v2.2 • オフラインPWA • 3D縦溝 • STL & 3MF",
+      appBadgeDesktop: "v2.2 デスクトップ • ネイティブ Rust 3D • STL & 3MF",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: ".STL を保存",
       calcStl: "高精度STLを生成中...",
@@ -499,6 +517,7 @@
       dl3mf: ".3MF を保存",
       calc3mf: "高精度3MFを生成中...",
       done3mf: "3MF保存完了",
+      nativeExporting: "Rust 3D 書き出し中...",
       workerErr: "書き出し失敗",
       presetsLabel: "プリセット：",
       pre1: "飾り棚・本棚 (200 mm • 20 kg)",
@@ -1007,7 +1026,7 @@
   // =========================================================================
   function applyStaticTranslations() {
     const map = [
-      ['t_appTitle','appTitle'],['t_appBadge','appBadge'],['t_appSub','appSub'],
+      ['t_appTitle','appTitle'],['t_appBadge', isTauriDesktop ? 'appBadgeDesktop' : 'appBadge'],['t_appSub','appSub'],
       ['stlBtnLabel','dlStl'],['threemfBtnLabel','dl3mf'],['t_presetsLabel','presetsLabel'],
       ['t_pre1','pre1'],['t_pre2','pre2'],['t_pre3','pre3'],['t_pre4','pre4'],
       ['t_sec1Title','sec1Title'],['t_lblDepth','lblDepth'],['t_lblLength','lblLength'],
@@ -1316,10 +1335,40 @@
 
     btnStl.disabled = true;
     btn3mf.disabled = true;
-    (is3mf ? lbl3mf : lblStl).textContent = tr(is3mf ? 'calc3mf' : 'calcStl');
+    (is3mf ? lbl3mf : lblStl).textContent = tr(isTauriDesktop ? 'nativeExporting' : (is3mf ? 'calc3mf' : 'calcStl'));
 
     try {
       const p = computeBracketParams();
+
+      if (isTauriDesktop) {
+        const res = await window.__TAURI__.core.invoke('export_bracket_file', {
+          request: {
+            format,
+            params: {
+              shelfDepthMm: p.shelfDepth,
+              targetLoadKg: p.targetLoadKg,
+              bracketCount: p.bracketCount,
+              beefScale: clampNum(document.getElementById('inpBeef').value, 80, 135, 100) / 100.0,
+              wallScrewD: p.wallScrewD,
+              shelfScrewD: p.shelfScrewD
+            }
+          }
+        });
+        if (!res || res.cancelled) {
+          lblStl.textContent = tr('dlStl');
+          lbl3mf.textContent = tr('dl3mf');
+          return;
+        }
+        const sizeMb = (res.bytes / (1024 * 1024)).toFixed(1);
+        const sec = (res.elapsedMs / 1000).toFixed(1);
+        (is3mf ? lbl3mf : lblStl).textContent = tr(is3mf ? 'done3mf' : 'doneStl') + ' (' + sizeMb + ' MB • ' + sec + ' s)';
+        setTimeout(() => {
+          lblStl.textContent = tr('dlStl');
+          lbl3mf.textContent = tr('dl3mf');
+        }, 3500);
+        return;
+      }
+
       const { fileBuf, mesh } = await runExportInWorker(format, p);
       lastVolumeCm3 = mesh.volCm3;
       lastAreaCm2 = mesh.areaCm2;

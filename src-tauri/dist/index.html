@@ -1,0 +1,371 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' ipc: http://ipc.localhost; base-uri 'none'; form-action 'none';" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="description" content="100% Offline 3D-CAD Generator &amp; Statik-Studio für bionische Regalhalter (STL &amp; 3MF)" />
+  <title>Bionik-Regalhalter Studio</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-5 m-0 select-none">
+  <div class="max-w-7xl mx-auto space-y-4">
+
+    <!-- Header Bar with Language Selector & Export Actions -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 id="t_appTitle" class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)]">
+            Bionik-Regalhalter Studio
+          </h1>
+          <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+            v2.2 • Offline PWA • 3D-Hohlkehlen • STL &amp; 3MF
+          </span>
+        </div>
+        <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil &amp; Traglasttabelle
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Language Switcher (DE primary + EN + 5 World Languages) -->
+        <div class="flex items-center gap-1.5 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1">
+          <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+          </svg>
+          <select id="selLang" class="bg-transparent text-xs font-medium text-[var(--foreground)] focus:outline-none cursor-pointer">
+            <option value="de" selected>Deutsch (DE)</option>
+            <option value="en">English (EN)</option>
+            <option value="es">Español (ES)</option>
+            <option value="fr">Français (FR)</option>
+            <option value="pt">Português (PT)</option>
+            <option value="zh">中文 (ZH)</option>
+            <option value="ja">日本語 (JA)</option>
+          </select>
+        </div>
+
+        <button id="btnExportStl" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+          </svg>
+          <span id="stlBtnLabel">.STL herunterladen</span>
+        </button>
+
+        <button id="btnExport3mf" type="button" class="btn-secondary px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+          </svg>
+          <span id="threemfBtnLabel">.3MF herunterladen</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Presets Row -->
+    <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 text-xs">
+      <span id="t_presetsLabel" class="text-[var(--muted-foreground)] shrink-0">Vorlagen:</span>
+      <button type="button" data-preset="200,700,20,2,18,spruce" id="t_pre1" class="preset-btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+        Bücherbord (200 mm • 20 kg)
+      </button>
+      <button type="button" data-preset="250,900,35,2,22,oak" id="t_pre2" class="preset-btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+        Wohnregal (250 mm • 35 kg)
+      </button>
+      <button type="button" data-preset="300,1000,50,2,25,oak" id="t_pre3" class="preset-btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--primary)] font-medium transition cursor-pointer">
+        Referenz-Vorlage (300 mm • 50 kg)
+      </button>
+      <button type="button" data-preset="350,1500,80,3,28,beech" id="t_pre4" class="preset-btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+        Schwerlast (350 mm • 80 kg • 3×)
+      </button>
+    </div>
+
+    <!-- Main Top Grid: Left Configurator + Right 3D WebGL Viewport -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left Column: Shelf Dimensions, Board Material Database & Load -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
+          <h2 id="t_sec1Title" class="text-sm font-semibold">1. Regalboden, Plattenmaterial &amp; Gewicht</h2>
+          <span id="boardWeightBadge" class="text-xs font-mono text-[var(--muted-foreground)]">Platte: 5.2 kg</span>
+        </div>
+
+        <!-- Shelf Depth -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="inpDepth" id="t_lblDepth" class="font-medium">Regalbodentiefe</label>
+            <span id="valDepth" class="font-mono tabular-nums font-semibold">300 mm</span>
+          </div>
+          <input id="inpDepth" type="range" min="140" max="420" step="5" value="300" class="w-full accent-[var(--primary)] cursor-pointer" />
+        </div>
+
+        <!-- Shelf Length -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="inpLength" id="t_lblLength" class="font-medium">Regalbodenlänge (Breite)</label>
+            <span id="valLength" class="font-mono tabular-nums font-semibold">1000 mm</span>
+          </div>
+          <input id="inpLength" type="range" min="300" max="2400" step="50" value="1000" class="w-full accent-[var(--primary)] cursor-pointer" />
+        </div>
+
+        <!-- Target Payload Weight & Bracket Count -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-8 space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="inpLoad" id="t_lblLoad" class="font-medium">Gewünschte Nutzlast</label>
+              <span id="valLoad" class="font-mono tabular-nums font-semibold text-[var(--primary)]">50 kg</span>
+            </div>
+            <input id="inpLoad" type="range" min="5" max="120" step="5" value="50" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+          <div class="sm:col-span-4 space-y-1">
+            <label for="inpCount" id="t_lblCount" class="block text-xs font-medium">Anzahl Halter</label>
+            <select id="inpCount" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1.5 text-xs text-[var(--foreground)] cursor-pointer">
+              <option value="2" selected>2×</option>
+              <option value="3">3×</option>
+              <option value="4">4×</option>
+              <option value="5">5×</option>
+              <option value="6">6×</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Separate Thickness Dropdown + Separate Board Material Dropdown -->
+        <div class="border-t border-[var(--card-border)] pt-3 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <!-- Separate Board Thickness Selector -->
+            <div class="sm:col-span-5 space-y-1">
+              <label for="selBoardThick" id="t_lblBoardThick" class="block text-xs font-medium">Plattendicke</label>
+              <div class="flex gap-1.5">
+                <select id="selBoardThick" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1.5 text-xs text-[var(--foreground)] cursor-pointer">
+                  <option value="12">12 mm</option>
+                  <option value="16">16 mm</option>
+                  <option value="18">18 mm</option>
+                  <option value="19">19 mm</option>
+                  <option value="20">20 mm</option>
+                  <option value="22">22 mm</option>
+                  <option value="25" selected>25 mm</option>
+                  <option value="28">28 mm</option>
+                  <option value="30">30 mm</option>
+                  <option value="38">38 mm</option>
+                  <option value="custom" id="t_optCustomThick">Custom...</option>
+                </select>
+                <input id="inpBoardThickCustom" type="number" min="6" max="80" step="0.5" value="25"
+                  class="w-16 rounded-lg bg-[var(--background)] border border-[var(--border)] px-1.5 py-1 text-xs font-mono text-right text-[var(--foreground)] select-text"
+                  title="Plattendicke in mm" />
+              </div>
+            </div>
+
+            <!-- Separate Board Wood/Material Selector (incl. Custom Material!) -->
+            <div class="sm:col-span-7 space-y-1">
+              <label for="selBoardMat" id="t_lblBoardMat" class="block text-xs font-medium">Platten- / Holzmaterial</label>
+              <select id="selBoardMat" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] cursor-pointer"></select>
+            </div>
+          </div>
+
+          <!-- Stored & Editable Board Material Properties Box -->
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span id="t_matPropsHeader" class="font-medium text-[var(--muted-foreground)]">
+                Hinterlegte Platten-Kennwerte (direkt editierbar → Custom Material)
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="space-y-0.5">
+                <label for="inpBoardRho" id="t_lblRho" class="block text-[var(--muted-foreground)] truncate">Dichte (kg/m³)</label>
+                <input id="inpBoardRho" type="number" min="100" max="8000" step="10" value="690"
+                  class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] focus:border-[var(--primary)] focus:outline-none px-2 py-1 font-mono text-xs text-[var(--foreground)] select-text" />
+              </div>
+              <div class="space-y-0.5">
+                <label for="inpBoardE" id="t_lblEMod" class="block text-[var(--muted-foreground)] truncate">E-Modul (MPa)</label>
+                <input id="inpBoardE" type="number" min="200" max="210000" step="100" value="11500"
+                  class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] focus:border-[var(--primary)] focus:outline-none px-2 py-1 font-mono text-xs text-[var(--foreground)] select-text" />
+              </div>
+              <div class="space-y-0.5">
+                <label for="inpBoardSigma" id="t_lblSigma" class="block text-[var(--muted-foreground)] truncate">Biegefest. (MPa)</label>
+                <input id="inpBoardSigma" type="number" min="1" max="500" step="0.5" value="14.0"
+                  class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] focus:border-[var(--primary)] focus:outline-none px-2 py-1 font-mono text-xs text-[var(--foreground)] select-text" />
+              </div>
+            </div>
+            <div id="boardMechanicsInfo" class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--card-border)] text-xs font-mono"></div>
+          </div>
+        </div>
+
+        <!-- Fine-tuning Accordion -->
+        <details class="border-t border-[var(--card-border)] pt-2.5 group">
+          <summary class="text-xs font-semibold cursor-pointer flex items-center justify-between text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            <span id="t_advTitle">Feinabstimmung (Strebenstärke &amp; Schraubendurchmesser)</span>
+            <span class="text-xs group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div class="pt-2.5 space-y-2.5">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="inpBeef" id="t_lblBeef">Bionik-Strebenstärke</label>
+                <span id="valBeef" class="font-mono tabular-nums">100 %</span>
+              </div>
+              <input id="inpBeef" type="range" min="80" max="135" step="5" value="100" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="space-y-1">
+                <label for="inpWallScrew" id="t_lblWallScrew" class="block text-[var(--muted-foreground)]">3× Wandschrauben-Ø</label>
+                <select id="inpWallScrew" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)]">
+                  <option value="5.0">Ø 5.0 mm</option>
+                  <option value="6.0" selected>Ø 6.0 mm (Standard)</option>
+                  <option value="7.0">Ø 7.0 mm</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="inpShelfScrew" id="t_lblShelfScrew" class="block text-[var(--muted-foreground)]">2× Holzschrauben-Ø</label>
+                <select id="inpShelfScrew" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)]">
+                  <option value="4.0">Ø 4.0 mm</option>
+                  <option value="4.5" selected>Ø 4.5 mm (Standard)</option>
+                  <option value="5.0">Ø 5.0 mm</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Right Column: Real-Time 3D WebGL Preview -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+            <button type="button" data-view="single" id="t_tabSingle" class="view-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              3D-Einzelhalter (Referenzansicht)
+            </button>
+            <button type="button" data-view="assembly" id="t_tabAssembly" class="view-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">
+              Regal-Montage
+            </button>
+            <button type="button" data-view="printbed" id="t_tabBed" class="view-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">
+              FDM-Drucklage
+            </button>
+          </div>
+          <span id="meshStatus" class="text-xs font-mono text-[var(--muted-foreground)]">3D WebGL</span>
+        </div>
+
+        <!-- 3D Viewport -->
+        <div class="relative w-full h-[330px] sm:h-[365px] rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+          <canvas id="glCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <div class="absolute top-2.5 left-2.5 pointer-events-none bg-[var(--card)]/90 border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs space-y-0.5">
+            <div id="specDims" class="font-mono font-semibold">300 × 205 × 30 mm</div>
+            <div id="specScrews" class="text-[var(--muted-foreground)]">3× Wandbohrung • 2× Regalbohrung</div>
+          </div>
+          <button type="button" id="btnResetCam" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md text-xs bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
+            Kamera zentrieren
+          </button>
+        </div>
+
+        <!-- 4 Engineering KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="rounded-lg p-2 bg-[var(--background)] border border-[var(--card-border)]">
+            <div id="t_kpi1" class="text-[var(--muted-foreground)]">Halter-Maße (L×H×B)</div>
+            <div id="kpiDims" class="font-mono font-semibold mt-0.5">300 × 205 × 30 mm</div>
+          </div>
+          <div class="rounded-lg p-2 bg-[var(--background)] border border-[var(--card-border)]">
+            <div id="t_kpi2" class="text-[var(--muted-foreground)]">Biegemoment / Halter</div>
+            <div id="kpiMoment" class="font-mono font-semibold mt-0.5">49.8 Nm</div>
+          </div>
+          <div class="rounded-lg p-2 bg-[var(--background)] border border-[var(--card-border)]">
+            <div id="t_kpi3" class="text-[var(--muted-foreground)]">Zugkraft oberer Dübel</div>
+            <div id="kpiAnchor" class="font-mono font-semibold mt-0.5">315 N (~32 kg)</div>
+          </div>
+          <div class="rounded-lg p-2 bg-[var(--background)] border border-[var(--card-border)]">
+            <div id="t_kpi4" class="text-[var(--muted-foreground)]">Befestigungs-Bohrungen</div>
+            <div id="kpiHoles" class="font-mono font-semibold text-[var(--success)] mt-0.5">3× Wand / 2× Brett</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: FDM Printer Recommendations -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+        <div>
+          <h2 class="text-sm font-semibold">
+            <span id="t_sec2Title">2. Empfohlene FDM-Druckereinstellungen</span> — <span id="selectedMatTitle" class="text-[var(--primary)]">PETG</span>
+          </h2>
+          <p id="t_sec2Sub" class="text-xs text-[var(--muted-foreground)]">
+            Abgestimmt auf die echte räumliche 3D-T-Profil-Bionik – Material per Klick in der Tabelle unten wählbar
+          </p>
+        </div>
+        <span id="slicerNozzleBadge" class="px-2.5 py-1 rounded-md text-xs font-mono bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div id="t_sl1" class="text-[var(--muted-foreground)]">Drucklage</div>
+          <div id="slOrient" class="font-semibold mt-1">Seitenlage (X/Y-Bahnen)</div>
+          <div id="t_sl1Sub" class="text-[var(--muted-foreground)] mt-0.5">Max. Zugfestigkeit</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div id="t_sl2" class="text-[var(--muted-foreground)]">Wandlinien (Walls)</div>
+          <div id="slWalls" class="font-mono font-semibold text-sm mt-1">6 Linien (2.5 mm)</div>
+          <div id="t_sl2Sub" class="text-[var(--muted-foreground)] mt-0.5">Trägt Hauptbiegelast</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div id="t_sl3" class="text-[var(--muted-foreground)]">Infill &amp; Muster</div>
+          <div id="slInfill" class="font-mono font-semibold text-sm mt-1">45 % Gyroid</div>
+          <div id="t_sl3Sub" class="text-[var(--muted-foreground)] mt-0.5">3D-Schubkern</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div id="t_sl4" class="text-[var(--muted-foreground)]">Schichthöhe / Deckel</div>
+          <div id="slLayer" class="font-mono font-semibold mt-1">0.20 mm • 5 Top/Bot</div>
+          <div id="t_sl4Sub" class="text-[var(--muted-foreground)] mt-0.5">Feine 3D-Rundungen</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div id="t_sl5" class="text-[var(--muted-foreground)]">Düse / Heizbett</div>
+          <div id="slTemp" class="font-mono font-semibold mt-1">240 °C / 80 °C</div>
+          <div id="slFan" class="text-[var(--muted-foreground)] mt-0.5">Lüfter 25–35 %</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div id="t_sl6" class="text-[var(--muted-foreground)]">Stützstruktur</div>
+          <div id="slSupport" class="font-semibold text-[var(--warning)] mt-1">Baum-Support (Tree)</div>
+          <div id="t_sl6Sub" class="text-[var(--muted-foreground)] mt-0.5">Nur auf Druckplatte</div>
+        </div>
+      </div>
+
+      <div id="slicerAdviceText" class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2"></div>
+    </div>
+
+    <!-- Section 3: Material & Shelf Load Capacity Table -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+        <div>
+          <h2 id="t_sec3Title" class="text-sm font-semibold">3. Tabellarische Traglast-Abschätzung nach Druckmaterial (Gesamtregal)</h2>
+          <p id="t_sec3Sub" class="text-xs text-[var(--muted-foreground)]">
+            Sichere Dauer-Traglast des Regals inkl. Langzeit-Kriechfaktor (Creep), Knickprüfung der runden 3D-Hauptstrebe &amp; Sicherheitsfaktor SF = 2,5
+          </p>
+        </div>
+        <span id="bestMatSummary" class="text-xs font-medium px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs min-w-[740px]">
+          <thead>
+            <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+              <th id="t_th1" class="py-2 pr-3 font-medium">FDM-Material</th>
+              <th id="t_th2" class="py-2 px-3 font-medium">Max. Dauerlast (SF 2,5)</th>
+              <th id="t_th3" class="py-2 px-3 font-medium">Kurzzeit-Last</th>
+              <th id="t_th4" class="py-2 px-3 font-medium">Status für Zielgewicht</th>
+              <th id="t_th5" class="py-2 px-3 font-medium">Durchbiegung</th>
+              <th id="t_th6" class="py-2 px-3 font-medium">Filament (gesamt)</th>
+              <th id="t_th7" class="py-2 pl-3 font-medium">Eigenschaften &amp; Kriechverhalten</th>
+            </tr>
+          </thead>
+          <tbody id="materialTableBody" class="divide-y divide-[var(--card-border)]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Engineering & Liability Disclaimer -->
+    <footer class="disclaimer-box">
+      <strong id="t_disclaimerTitle">Hinweis zur Statik &amp; Eigenverantwortung:</strong>
+      <span id="t_disclaimerText">Alle Berechnungen sind vereinfachte Ingenieur-Richtwerte und ersetzen keine geprüfte Statik bzw. FEM-Analyse. Die tatsächliche Tragfähigkeit hängt maßgeblich von Druckqualität, Layer-Haftung, Materialfeuchte, Schrauben, Dübeln und der Wandbeschaffenheit ab. Verwendung auf eigene Verantwortung; 100 % Offline-Ausführung ohne Telemetrie.</span>
+    </footer>
+
+  </div>
+
+  <script src="./mesh-core.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
