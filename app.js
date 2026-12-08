@@ -835,15 +835,15 @@
     void main() {
       vec3 N = normalize(vNrm);
       vec3 V = normalize(uCamPos - vWorldPos);
-      vec3 L1 = normalize(vec3(-0.42, 0.68, 0.60));
-      vec3 L2 = normalize(vec3(0.58, -0.25, -0.75));
-      vec3 L3 = normalize(vec3(0.15, 0.85, -0.45));
+      vec3 L1 = normalize(vec3(0.38, 0.62, 0.72));
+      vec3 L2 = normalize(vec3(-0.62, 0.30, 0.55));
+      vec3 L3 = normalize(vec3(0.12, -0.45, -0.82));
       float d1 = max(dot(N, L1), 0.0);
       float d2 = max(dot(N, L2), 0.0);
       float d3 = max(dot(N, L3), 0.0);
-      float spec = pow(max(dot(N, normalize(L1 + V)), 0.0), 32.0);
-      float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.20;
-      vec3 col = uColor * (0.20 + 0.52 * d1 + 0.22 * d2 + 0.16 * d3) + vec3(0.30) * spec + vec3(rim);
+      float spec = pow(max(dot(N, normalize(L1 + V)), 0.0), 36.0);
+      float rim = pow(1.0 - max(dot(N, V), 0.0), 2.8) * 0.16;
+      vec3 col = uColor * (0.24 + 0.56 * d1 + 0.24 * d2 + 0.14 * d3) + vec3(0.26) * spec + vec3(rim);
       gl_FragColor = vec4(col, 1.0);
     }
   `;
@@ -910,13 +910,13 @@
     bracketVertCount = nt * 3;
   }
 
-  let camYaw = 0.56, camPitch = -0.14, camDist = 460;
+  let camYaw = 0.54, camPitch = -0.12, camDist = 445;
   let dragging = false, lx = 0, ly = 0;
 
   function resetCamera() {
     const p = currentParams || { L: 300, shelfLength: 1000 };
     if (viewMode === 'single') {
-      camYaw = 0.54; camPitch = -0.12; camDist = Math.max(300, p.L * 1.55);
+      camYaw = 0.54; camPitch = -0.12; camDist = Math.max(290, p.L * 1.48);
     } else if (viewMode === 'assembly') {
       camYaw = 0.58; camPitch = -0.16; camDist = Math.max(580, p.shelfLength * 0.98);
     } else {
@@ -968,12 +968,7 @@
   }
 
   function getBgRgb() {
-    const isLight = document.documentElement.classList.contains('light') || (() => {
-      const bg = getComputedStyle(document.body).backgroundColor;
-      const m = bg && bg.match(/\d+/g);
-      return m ? (parseInt(m[0], 10) + parseInt(m[1], 10) + parseInt(m[2], 10)) > 380 : false;
-    })();
-    return isLight ? [0.94, 0.94, 0.93] : [0.09, 0.10, 0.12];
+    return [0.93, 0.94, 0.96];
   }
 
   function bindVbo(vbo) {
@@ -1140,8 +1135,8 @@
     const rebuildMesh = () => {
       if (geoSig !== lastGeoSignature || bracketVertCount === 0) {
         const t0 = performance.now();
-        const step3 = Math.max(1.35, Math.min(2.1, p.L / 155));
-        const mesh = meshCore.generateTrue3DMesh(p, step3, 7);
+        const step3 = Math.max(1.20, Math.min(1.55, p.L / 215));
+        const mesh = meshCore.generateTrue3DMesh(p, step3, 5);
         lastVolumeCm3 = mesh.volCm3;
         lastAreaCm2 = mesh.areaCm2;
         lastGeoSignature = geoSig;
