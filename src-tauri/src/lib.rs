@@ -69,9 +69,10 @@ async fn export_bracket_file(
     } else {
         "STL 3D Mesh (*.stl)"
     };
+    let side = if params.mirror_z { "R" } else { "L" };
     let default_name = format!(
-        "bionischer_regalhalter_{:.0}x{:.0}x{:.0}mm_{:.0}kg.{}",
-        params.l, params.h, params.b_flange, params.target_load_kg, ext
+        "bionischer_regalhalter_{:.0}x{:.0}x{:.0}mm_{}_{:.0}kg.{}",
+        params.l, params.h, params.b_flange, side, params.target_load_kg, ext
     );
 
     let (tx, rx) = std::sync::mpsc::channel();
@@ -108,7 +109,7 @@ async fn export_bracket_file(
         out_path.set_extension(ext);
     }
 
-    let step_3d = 0.52_f64.max(params.l / 650.0);
+    let step_3d = 0.50_f64.max(params.l / 650.0);
 
     tauri::async_runtime::spawn_blocking(move || -> Result<ExportResult, String> {
         let t0 = Instant::now();

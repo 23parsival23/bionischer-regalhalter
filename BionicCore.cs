@@ -29,14 +29,14 @@ namespace BionicShelfGenerator
         public double ShelfDepthMm = 300.0;
         public double TargetLoadKg = 50.0;
         public int BracketCount = 2;
+        public bool MirrorZ = false;
         public double WallScrewD = 4.0;
         public double ShelfScrewD = 2.5;
 
         public double L;       // Shelf arm length (mm, X-axis)
         public double H;       // Wall leg height (mm, Y-axis)
-        public double B;       // Tip / web nominal width (mm, Z-axis)
-        public double BFlange; // Widened mounting flange width (mm, Z-axis)
-        public double OffsetZ; // Lateral screw offset from center (mm)
+        public double B;       // Web nominal thickness target (mm)
+        public double BFlange; // Full widened flange width (mm, Z-axis)
         public double TPlate;  // Mounting flange base thickness (mm)
         public double LoadScale;
         public double SizeScale;
@@ -63,8 +63,7 @@ namespace BionicShelfGenerator
             LoadScale = Math.Max(0.85, Math.Min(1.45, Math.Pow(Math.Max(6.0, momentNm) / 48.0, 0.22)));
 
             B = Math.Round(Math.Max(22.0, Math.Min(44.0, 30.0 * Math.Pow(SizeScale, 0.55) * Math.Pow(LoadScale, 0.45))));
-            BFlange = Math.Max(48.0, Math.Round(Math.Max(50.0, B + 20.0)));
-            OffsetZ = Math.Max(14.0, BFlange * 0.5 - 10.0);
+            BFlange = Math.Max(40.0, Math.Round(Math.Max(42.0, B + 12.0)));
             TPlate = Math.Round(Math.Max(6.0, Math.Min(11.0, 7.2 * Math.Pow(SizeScale, 0.50) * Math.Pow(LoadScale, 0.35))), 1);
         }
     }
@@ -161,8 +160,8 @@ namespace BionicShelfGenerator
 
             double[,] archCtrl = {
                 {256.0, 203.2}, {234.0, 194.0}, {204.0, 181.0}, {174.0, 167.0}, {142.0, 151.0},
-                {112.0, 132.0}, {86.0, 111.0}, {65.0, 89.0}, {48.0, 67.0}, {36.0, 49.0},
-                {24.0, 36.0}, {1.8, 26.0}
+                {112.0, 132.0}, {86.0, 111.0}, {65.0, 89.0}, {48.0, 67.0}, {34.0, 46.0},
+                {20.0, 28.0}, {1.8, 18.0}
             };
             double[] ax, ay;
             SampleCatmullRomPolygon(archCtrl, false, 6, sx, sy, out ax, out ay);
@@ -214,12 +213,6 @@ namespace BionicShelfGenerator
             return s * Math.Sqrt(d2);
         }
 
-        private static double Smoothstep01(double t)
-        {
-            double u = t < 0.0 ? 0.0 : (t > 1.0 ? 1.0 : t);
-            return u * u * (3.0 - 2.0 * u);
-        }
-
         public static double SMinCubic(double a, double b, double k)
         {
             if (k <= 1e-6) return Math.Min(a, b);
@@ -244,8 +237,9 @@ namespace BionicShelfGenerator
             if (double.IsNaN(step) || double.IsInfinity(step) || step < 0.20 || step > 5.0)
                 throw new ArgumentOutOfRangeException("step", "Voxel step size must be between 0.20 and 5.0 mm.");
 
-            double L = p.L, H = p.H, B = p.B, BFlange = p.BFlange;
-            double hwTip = B * 0.5, hwFlange = BFlange * 0.5, offsetZ = p.OffsetZ;
+            double L = p.L, H = p.H, BFlange = p.BFlange;
+            bool mirrorZ = p.MirrorZ;
+            double hwFlange = BFlange * 0.5;
             double sx = L / 300.0, sy = H / 205.0;
 
             minX = -2.2; double maxX = L + 2.2;
@@ -329,24 +323,27 @@ namespace BionicShelfGenerator
                 });
             }
 
-            // 2. Sculpted 3D fluted & tapered 50mm flange field parameters (v2.4 offset 3+3 holes, fixed absolute mm)
-            double[] wallY = { 158.0 * sy, 158.0 * sy, 13.5 * sy };
-            double[] wallZ = { hwFlange - offsetZ, hwFlange + offsetZ, hwFlange };
-            double[] shelfX = { 48.0 * sx, 48.0 * sx, 274.0 * sx };
-            double[] shelfZ = { hwFlange - offsetZ, hwFlange + offsetZ, hwFlange };
+            // 2. Asymmetric Offset 3D Bionic Web on Full 42mm Flange (v2.5: 3 wall holes in straight side line)
+            double rEdge = 2.2 * sx;
+            double rTongueW = Math.Min(hwFlange * 0.35, Math.Max(3.5, 6.0 * sx));
+            double rTongueS = Math.Min(hwFlange * 0.38, Math.Max(4.0, 6.8 * sx));
+            double kCornerXY = 7.0 * sx;
+            double kRoot   = 11.0 * sx;
+            double hScale  = Math.Pow(sx, 0.55) * Math.Pow(p.LoadScale, 0.35);
+
+            double zWeb = Math.Min(hwFlange - 2.0, Math.Max(9.2, 10.2 * hScale));
+            double hFlareMax = Math.Max(7.2, Math.Min(zWeb - 0.8, 9.4 * hScale));
+            double zHole = Math.Max(zWeb + hFlareMax + 10.5, BFlange - 10.5);
+
+            double[] wallY = { 166.0 * sy, 108.0 * sy, 18.0 * sy };
+            double[] wallZ = { zHole, zHole, zHole };
+            double[] shelfX = { 52.0 * sx, 274.0 * sx };
+            double[] shelfZ = { zHole, hwFlange };
 
             double rWallShaft = (p.WallScrewD + 0.4) * 0.5;
             double rWallHead  = (p.WallScrewD * 2.0 + 0.8) * 0.5;
             double rShelfShaft = (p.ShelfScrewD + 0.4) * 0.5;
             double rShelfHead  = (p.ShelfScrewD * 2.0 + 0.8) * 0.5;
-
-            double rEdge = 2.2 * sx;
-            double rTongueW = Math.Min(hwTip * 0.45, Math.Max(3.0, 5.2 * sx));
-            double rTongueS = Math.Min(hwTip * 0.50, Math.Max(3.5, 6.2 * sx));
-            double kCornerXY = 7.0 * sx;
-            double kRoot   = 11.5 * sx;
-            double hScale  = Math.Pow(sx, 0.55) * Math.Pow(p.LoadScale, 0.35);
-            double hFlareMax = Math.Max(7.5, Math.Min(offsetZ - 5.6, hwTip * 0.72));
 
             float[] grid = new float[nx * ny * nz];
             int strideZ = nx * ny;
@@ -354,16 +351,17 @@ namespace BionicShelfGenerator
             Parallel.For(0, nzL, iz =>
             {
                 double zShift = minZL + iz * step;
-                double absZ = Math.Abs(zShift - hwFlange);
+                double zLocal = mirrorZ ? (BFlange - zShift) : zShift;
+                double absZFlange = Math.Abs(zLocal - hwFlange);
+                double absZWeb = Math.Abs(zLocal - zWeb);
 
                 for (int iy = 0; iy < nyL; iy++)
                 {
                     double y = minYL + iy * step;
-                    double hwW = hwTip + (hwFlange - hwTip) * Smoothstep01((y - 28.0 * sy) / (68.0 * sy));
-                    double dWallYZ = SdRoundedBox2D(y - H * 0.5 - 4.0, absZ, H * 0.5 + 4.0, hwTip, rTongueW);
+                    double dWallYZ = SdRoundedBox2D(y - H * 0.5 - 4.0, absZFlange, H * 0.5 + 4.0, hwFlange, rTongueW);
 
-                    double uShelf = Math.Exp(-Math.Pow(Math.Max(0.0, (H - p.TPlate) - y) / (28.0 * sy), 2.0));
-                    double wallHWeight = 0.50 + 0.50 * Math.Max(0.0, Math.Min(1.0, y / H));
+                    double uShelf = Math.Exp(-Math.Pow(Math.Max(0.0, (H - p.TPlate) - y) / (26.0 * sy), 2.0));
+                    double wallHWeight = 0.55 + 0.45 * Math.Max(0.0, Math.Min(1.0, y / H));
 
                     int row2 = iy * nxL;
                     int row3 = iz * strideZ + row2;
@@ -373,26 +371,20 @@ namespace BionicShelfGenerator
                         double x = minXL + ix * step;
                         int i2 = row2 + ix;
 
-                        // A. Tapered L-Flanges (50mm mounting zones smoothly tapering to 30mm tips)
-                        double hwS = hwFlange - (hwFlange - hwTip) * Smoothstep01((x - 76.0 * sx) / (155.0 * sx));
+                        // A. Full-width rounded L-Flanges
                         double dWallLine = Math.Max(x - p.TPlate, -y);
                         double dShelfLine = Math.Max((H - p.TPlate) - y, x - L);
+                        double dFlangeXY = SMinCubic(dWallLine, dShelfLine, kCornerXY);
 
-                        double dWallZ = (y < rTongueW * 1.5 && x < p.TPlate + 12.0) ? dWallYZ : (absZ - hwW);
-                        double dShelfXZ = SdRoundedBox2D(x - L * 0.5 + 4.0, absZ, L * 0.5 + 4.0, hwTip, rTongueS);
-                        double dShelfZ = (x > L - rTongueS * 1.5 && y > H - p.TPlate - 12.0) ? dShelfXZ : (absZ - hwS);
+                        double dShelfXZ = SdRoundedBox2D(x - L * 0.5 + 4.0, absZFlange, L * 0.5 + 4.0, hwFlange, rTongueS);
+                        double dZProfile = (y < rTongueW * 1.5 && x < p.TPlate + 12.0) ? dWallYZ
+                                         : ((x > L - rTongueS * 1.5 && y > H - p.TPlate - 12.0) ? dShelfXZ : (absZFlange - hwFlange));
 
-                        double qw1 = dWallLine + rEdge, qw2 = dWallZ + rEdge;
-                        double dWall3D = Math.Sqrt(Math.Max(qw1, 0.0) * Math.Max(qw1, 0.0) + Math.Max(qw2, 0.0) * Math.Max(qw2, 0.0))
-                                       + Math.Min(Math.Max(qw1, qw2), 0.0) - rEdge;
+                        double qf1 = dFlangeXY + rEdge, qf2 = dZProfile + rEdge;
+                        double dFlanges = Math.Sqrt(Math.Max(qf1, 0.0) * Math.Max(qf1, 0.0) + Math.Max(qf2, 0.0) * Math.Max(qf2, 0.0))
+                                        + Math.Min(Math.Max(qf1, qf2), 0.0) - rEdge;
 
-                        double qs1 = dShelfLine + rEdge, qs2 = dShelfZ + rEdge;
-                        double dShelf3D = Math.Sqrt(Math.Max(qs1, 0.0) * Math.Max(qs1, 0.0) + Math.Max(qs2, 0.0) * Math.Max(qs2, 0.0))
-                                        + Math.Min(Math.Max(qs1, qs2), 0.0) - rEdge;
-
-                        double dFlanges = SMinCubic(dWall3D, dShelf3D, kCornerXY);
-
-                        // B. Bionic Web: silky Gaussian-blurred longitudinal flutes + slim root blend
+                        // B. Offset Bionic Web centered at zWeb
                         double d2 = web2D[i2];
                         double dSmooth = distInSmooth[i2];
 
@@ -405,12 +397,12 @@ namespace BionicShelfGenerator
                         double uWall = Math.Exp(-Math.Pow(Math.Max(0.0, x - p.TPlate) / (26.0 * sx), 2.0));
                         double flare = Math.Max(uWall * wallHWeight, uShelf);
 
-                        double hBase = Math.Min(hFlareMax - 0.8, (6.8 + ridge - flute * (1.0 - 0.55 * flare)) * hScale);
+                        double hBase = Math.Min(hFlareMax - 0.6, (6.8 + ridge - flute * (1.0 - 0.55 * flare)) * hScale);
                         double hLocal = hBase + (hFlareMax - hBase) * flare;
                         double rRim = Math.Min(hLocal * 0.90, 6.8 * hScale);
 
                         double qx = d2 + rRim;
-                        double qz = absZ - (hLocal - rRim);
+                        double qz = absZWeb - (hLocal - rRim);
                         double dWeb3D = Math.Sqrt(Math.Max(qx, 0.0) * Math.Max(qx, 0.0) + Math.Max(qz, 0.0) * Math.Max(qz, 0.0))
                                       + Math.Min(Math.Max(qx, qz), 0.0) - rRim;
 
@@ -418,9 +410,9 @@ namespace BionicShelfGenerator
                         double dSolid = SMinCubic(dFlanges, dWeb3D, kRoot);
 
                         // D. Guarantee 100% planar wall (X = 0), shelf (Y = H) contact faces & strict Z in [0, BFlange]
-                        dSolid = Math.Max(dSolid, Math.Max(-x, Math.Max(y - H, absZ - hwFlange)));
+                        dSolid = Math.Max(dSolid, Math.Max(-x, Math.Max(y - H, absZFlange - hwFlange)));
 
-                        // E. Subtract 3 unobstructed Wall Countersunk Holes (2 upper offset +-offsetZ + 1 lower centered)
+                        // E. Subtract 3 unobstructed Wall Countersunk Holes on the free side strip (Y = 166, 108, 18)
                         if (x < p.TPlate + 22.0)
                         {
                             double coneStart = Math.Max(1.8, p.TPlate - (rWallHead - rWallShaft));
@@ -428,7 +420,7 @@ namespace BionicShelfGenerator
                             {
                                 double dy = y - wallY[s];
                                 if (Math.Abs(dy) > rWallHead + 1.5) continue;
-                                double dz = zShift - wallZ[s];
+                                double dz = zLocal - wallZ[s];
                                 if (Math.Abs(dz) > rWallHead + 1.5) continue;
                                 double r = Math.Sqrt(dy * dy + dz * dz);
                                 double rProf = (x < coneStart) ? rWallShaft
@@ -438,16 +430,16 @@ namespace BionicShelfGenerator
                             }
                         }
 
-                        // F. Subtract 3 unobstructed Shelf Countersunk Holes (2 rear offset +-offsetZ + 1 front tip centered)
+                        // F. Subtract 2 unobstructed Shelf Countersunk Holes
                         if (y > H - p.TPlate - 20.0)
                         {
                             double depth = H - y;
                             double coneStart = Math.Max(1.8, p.TPlate - (rShelfHead - rShelfShaft));
-                            for (int s = 0; s < 3; s++)
+                            for (int s = 0; s < 2; s++)
                             {
                                 double dx = x - shelfX[s];
                                 if (Math.Abs(dx) > rShelfHead + 1.5) continue;
-                                double dz = zShift - shelfZ[s];
+                                double dz = zLocal - shelfZ[s];
                                 if (Math.Abs(dz) > rShelfHead + 1.5) continue;
                                 double r = Math.Sqrt(dx * dx + dz * dz);
                                 double rProf = (depth < coneStart) ? rShelfShaft

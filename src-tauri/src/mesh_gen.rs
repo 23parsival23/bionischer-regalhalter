@@ -275,9 +275,10 @@ pub fn write_binary_stl(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result
     let mut bw = BufWriter::with_capacity(65_536, file);
 
     let mut hdr = [0_u8; 80];
+    let side = if p.mirror_z { "R" } else { "L" };
     let title = format!(
-        "Bionischer Regalhalter v2.4 {:.0}x{:.0}x{:.0}mm (3+3 Offset Holes)",
-        p.l, p.h, p.b_flange
+        "Bionischer Regalhalter v2.5 {:.0}x{:.0}x{:.0}mm ({} Side)",
+        p.l, p.h, p.b_flange, side
     );
     let title_bytes = title.as_bytes();
     let copy_len = title_bytes.len().min(80);
@@ -339,7 +340,7 @@ pub fn write_3mf(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, S
             bw,
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
              <model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n\
-             \x20 <metadata name=\"Title\">Bionischer Regalhalter v2.4 ({:.0}x{:.0}x{:.0}mm)</metadata>\n\
+             \x20 <metadata name=\"Title\">Bionischer Regalhalter v2.5 ({:.0}x{:.0}x{:.0}mm)</metadata>\n\
              \x20 <resources>\n\
              \x20   <object id=\"1\" type=\"model\">\n\
              \x20     <mesh>\n\

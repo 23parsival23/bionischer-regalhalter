@@ -310,8 +310,8 @@ namespace BionicShelfGenerator
             }
 
             Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
-                "[v2.4] L={0}xH={1}xBFlange={2}/{3}mm (BBox [{4:F2}..{5:F2}] x [{6:F2}..{7:F2}] x [{8:F2}..{9:F2}]) | Tris={10} | Watertight={11} (bnd={12},nm={13}) | Vol={14:F1}cm3",
-                p.L, p.H, p.BFlange, p.B, bMinX, bMaxX, bMinY, bMaxY, bMinZ, bMaxZ, tris.Count / 3, (bnd == 0 && nonMan == 0), bnd, nonMan, vol / 1000.0));
+                "[v2.5] L={0}xH={1}xBFlange={2}mm ({3}) (BBox [{4:F2}..{5:F2}] x [{6:F2}..{7:F2}] x [{8:F2}..{9:F2}]) | Tris={10} | Watertight={11} (bnd={12},nm={13}) | Vol={14:F1}cm3",
+                p.L, p.H, p.BFlange, p.MirrorZ ? "R" : "L", bMinX, bMaxX, bMinY, bMaxY, bMinZ, bMaxZ, tris.Count / 3, (bnd == 0 && nonMan == 0), bnd, nonMan, vol / 1000.0));
 
             if (!string.IsNullOrWhiteSpace(heroPng) || !string.IsNullOrWhiteSpace(fourViewPng))
             {
@@ -346,7 +346,7 @@ namespace BionicShelfGenerator
             {
                 byte[] hdr = new byte[80];
                 byte[] txt = Encoding.ASCII.GetBytes(string.Format(CultureInfo.InvariantCulture,
-                    "Bionischer Regalhalter v2.4 {0:F0}x{1:F0}x{2:F0}mm (3+3 Offset Holes)", p.L, p.H, p.BFlange));
+                    "Bionischer Regalhalter v2.5 {0:F0}x{1:F0}x{2:F0}mm ({3} Side)", p.L, p.H, p.BFlange, p.MirrorZ ? "R" : "L"));
                 Array.Copy(txt, hdr, Math.Min(txt.Length, 80));
                 bw.Write(hdr);
                 bw.Write((uint)(tris.Count / 3));
@@ -394,7 +394,7 @@ namespace BionicShelfGenerator
                 {
                     sw.Write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
                              "<model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n" +
-                             "  <metadata name=\"Title\">Bionischer Regalhalter v2.4</metadata>\n" +
+                             "  <metadata name=\"Title\">Bionischer Regalhalter v2.5</metadata>\n" +
                              "  <resources>\n" +
                              "    <object id=\"1\" type=\"model\">\n" +
                              "      <mesh>\n" +
@@ -547,7 +547,7 @@ namespace BionicShelfGenerator
 
             DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 24, 48, 756, 632, 0f, 0f, true, ctrMain, 0.96f);
             DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 820, 48, 756, 632, -90f, 0f, true, ctrFront, 0.96f);
-            DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 24, 744, 756, 632, -26f, -8f, false, ctrDetail, 1.95f);
+            DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 24, 744, 756, 632, -32f, -8f, false, ctrDetail, 1.85f);
             DrawSingleView(bmp, zbuf, W, verts, tris, vn, p, 820, 744, 756, 632, -34f, 14f, false, ctrMain, 1.04f);
 
             using (Graphics g = Graphics.FromImage(bmp))
@@ -555,9 +555,9 @@ namespace BionicShelfGenerator
             using (Brush br = new SolidBrush(Color.FromArgb(30, 41, 59)))
             {
                 g.DrawString("1. Ortho Seite (300 x 205 mm) - 3 Fenster", fnt, br, 28, 22);
-                g.DrawString("2. Ortho Front (50/30 mm) - Verjuengung & 3 Wandloecher", fnt, br, 824, 22);
-                g.DrawString("3. Detail Schraege - Hohlkehlen & versetzte Schraubtaschen", fnt, br, 28, 718);
-                g.DrawString("4. Studio-Isometrie - 3+3 Senkbohrungen (+-15 mm)", fnt, br, 824, 718);
+                g.DrawString("2. Ortho Front (42 mm) - Offset-Steg & 3 Wandloecher", fnt, br, 824, 22);
+                g.DrawString("3. Detail Schraege - Freier Schraubstreifen & Hohlkehlen", fnt, br, 28, 718);
+                g.DrawString("4. Studio-Isometrie - 3+2 freie Senkbohrungen", fnt, br, 824, 718);
             }
 
             bmp.Save(pngPath, ImageFormat.Png);

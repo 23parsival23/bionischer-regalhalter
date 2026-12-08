@@ -114,33 +114,27 @@ function createBionicMeshCore() {
     return outD + inD - r;
   }
 
-  function smoothstep01(t) {
-    const u = t < 0 ? 0 : (t > 1 ? 1 : t);
-    return u * u * (3.0 - 2.0 * u);
-  }
-
   function generateTrue3DMesh(p, rawStep3D, rawSmoothIters) {
     const L = clamp(Number(p.L), 120, 600, 300);
     const H = clamp(Number(p.H), 80, 420, 205);
     const B = clamp(Number(p.B), 16, 60, 30);
-    const BFlange = clamp(Number(p.BFlange) || Math.max(48, Math.round(Math.max(50, B + 20))), 40, 80, 50);
+    const BFlange = clamp(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, B + 12))), 36, 72, 42);
+    const mirrorZ = Boolean(p.mirrorZ);
     const TPlate = clamp(Number(p.TPlate), 4, 16, 7.2);
     const loadScale = clamp(Number(p.loadScale), 0.7, 1.8, 1.0);
     const wallScrewD = clamp(Number(p.wallScrewD), 2.5, 10.0, 4.0);
     const shelfScrewD = clamp(Number(p.shelfScrewD), 2.0, 8.0, 2.5);
 
-    const hwTip = B * 0.5;
     const hwFlange = BFlange * 0.5;
-    const offsetZ = Math.max(14.0, hwFlange - 10.0);
     const sx = L / 300.0, sy = H / 205.0;
 
     let step3D = clamp(Number(rawStep3D), 0.35, 4.0, 1.5);
     const smoothIters = Math.round(clamp(Number(rawSmoothIters), 0, 14, 7));
 
-    // Exact 1:1 SolidCraft Extruded-Spline Web & 3 Organic Cutout Windows (v2.4 raised lower arch foot for free bottom hole)
+    // Exact 1:1 SolidCraft Extruded-Spline Web & 3 Organic Cutout Windows (v2.5 side-offset web, full lower sweep)
     const archCtrl = [
       [256, 203.2], [234, 194], [204, 181], [174, 167], [142, 151],
-      [112, 132], [86, 111], [65, 89], [48, 67], [36, 49], [24, 36], [1.8, 26]
+      [112, 132], [86, 111], [65, 89], [48, 67], [34, 46], [20, 28], [1.8, 18]
     ];
     const polyOuter = polyBBox([[1.8 * sx, 203.2 * sy]].concat(sampleCatmullRomPolygon(archCtrl, false, 4, sx, sy)));
     const polyW1 = polyBBox(sampleCatmullRomPolygon([
@@ -225,40 +219,43 @@ function createBionicMeshCore() {
       }
     }
 
-    // 2) Evaluate Sculpted 3D Fluted & Tapered 50mm Flange Slices (v2.4 offset 3+3 holes, fixed absolute mm)
+    // 2) Evaluate Asymmetric Offset 3D Bionic Web on Full 42mm Flange (v2.5: all 3 wall holes unobstructed on side strip)
+    const rEdge = 2.2 * sx;
+    const rTongueW = Math.min(hwFlange * 0.35, Math.max(3.5, 6.0 * sx));
+    const rTongueS = Math.min(hwFlange * 0.38, Math.max(4.0, 6.8 * sx));
+    const kCornerXY = 7.0 * sx;
+    const kRoot = 11.0 * sx;
+    const hScale = Math.pow(sx, 0.55) * Math.pow(loadScale, 0.35);
+
+    const zWeb = Math.min(hwFlange - 2.0, Math.max(9.2, 10.2 * hScale));
+    const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
+    const zHole = Math.max(zWeb + hFlareMax + 10.5, BFlange - 10.5);
+
     const wallPos = [
-      [158.0 * sy, hwFlange - offsetZ],
-      [158.0 * sy, hwFlange + offsetZ],
-      [13.5 * sy, hwFlange]
+      [166.0 * sy, zHole],
+      [108.0 * sy, zHole],
+      [18.0 * sy, zHole]
     ];
     const shelfPos = [
-      [48.0 * sx, hwFlange - offsetZ],
-      [48.0 * sx, hwFlange + offsetZ],
+      [52.0 * sx, zHole],
       [274.0 * sx, hwFlange]
     ];
     const rWallShaft = (wallScrewD + 0.4) * 0.5, rWallHead = (wallScrewD * 2.0 + 0.8) * 0.5;
     const rShelfShaft = (shelfScrewD + 0.4) * 0.5, rShelfHead = (shelfScrewD * 2.0 + 0.8) * 0.5;
 
-    const rEdge = 2.2 * sx;
-    const rTongueW = Math.min(hwTip * 0.45, Math.max(3.0, 5.2 * sx));
-    const rTongueS = Math.min(hwTip * 0.50, Math.max(3.5, 6.2 * sx));
-    const kCornerXY = 7.0 * sx;
-    const kRoot = 11.5 * sx;
-    const hScale = Math.pow(sx, 0.55) * Math.pow(loadScale, 0.35);
-    const hFlareMax = Math.max(7.5, Math.min(offsetZ - 5.6, hwTip * 0.72));
-
     const grid = new Float32Array(nx * ny * nz);
 
     for (let iz = 0; iz < nz; iz++) {
       const zShift = minZ + iz * step3D;
-      const absZ = Math.abs(zShift - hwFlange);
+      const zLocal = mirrorZ ? (BFlange - zShift) : zShift;
+      const absZFlange = Math.abs(zLocal - hwFlange);
+      const absZWeb = Math.abs(zLocal - zWeb);
 
       for (let iy = 0; iy < ny; iy++) {
         const y = minY + iy * step3D;
-        const hwW = hwTip + (hwFlange - hwTip) * smoothstep01((y - 28.0 * sy) / (68.0 * sy));
-        const dWallYZ = sdRoundedBox2D(y - H * 0.5 - 4.0, absZ, H * 0.5 + 4.0, hwTip, rTongueW);
-        const uShelf = Math.exp(-Math.pow(Math.max(0.0, (H - TPlate) - y) / (28.0 * sy), 2.0));
-        const wallHWeight = 0.50 + 0.50 * Math.max(0.0, Math.min(1.0, y / H));
+        const dWallYZ = sdRoundedBox2D(y - H * 0.5 - 4.0, absZFlange, H * 0.5 + 4.0, hwFlange, rTongueW);
+        const uShelf = Math.exp(-Math.pow(Math.max(0.0, (H - TPlate) - y) / (26.0 * sy), 2.0));
+        const wallHWeight = 0.55 + 0.45 * Math.max(0.0, Math.min(1.0, y / H));
         const row2 = iy * nx;
         const row3 = iz * strideZ + row2;
 
@@ -266,21 +263,16 @@ function createBionicMeshCore() {
           const x = minX + ix * step3D;
           const i2 = row2 + ix;
 
-          const hwS = hwFlange - (hwFlange - hwTip) * smoothstep01((x - 76.0 * sx) / (155.0 * sx));
           const dWallLine = Math.max(x - TPlate, -y);
           const dShelfLine = Math.max((H - TPlate) - y, x - L);
+          const dFlangeXY = sminCubic(dWallLine, dShelfLine, kCornerXY);
 
-          const dWallZ = (y < rTongueW * 1.5 && x < TPlate + 12.0) ? dWallYZ : (absZ - hwW);
-          const dShelfXZ = sdRoundedBox2D(x - L * 0.5 + 4.0, absZ, L * 0.5 + 4.0, hwTip, rTongueS);
-          const dShelfZ = (x > L - rTongueS * 1.5 && y > H - TPlate - 12.0) ? dShelfXZ : (absZ - hwS);
+          const dShelfXZ = sdRoundedBox2D(x - L * 0.5 + 4.0, absZFlange, L * 0.5 + 4.0, hwFlange, rTongueS);
+          const dZProfile = (y < rTongueW * 1.5 && x < TPlate + 12.0) ? dWallYZ
+                          : ((x > L - rTongueS * 1.5 && y > H - TPlate - 12.0) ? dShelfXZ : (absZFlange - hwFlange));
 
-          const qw1 = dWallLine + rEdge, qw2 = dWallZ + rEdge;
-          const dWall3D = Math.hypot(Math.max(qw1, 0), Math.max(qw2, 0)) + Math.min(Math.max(qw1, qw2), 0) - rEdge;
-
-          const qs1 = dShelfLine + rEdge, qs2 = dShelfZ + rEdge;
-          const dShelf3D = Math.hypot(Math.max(qs1, 0), Math.max(qs2, 0)) + Math.min(Math.max(qs1, qs2), 0) - rEdge;
-
-          const dFlanges = sminCubic(dWall3D, dShelf3D, kCornerXY);
+          const qf1 = dFlangeXY + rEdge, qf2 = dZProfile + rEdge;
+          const dFlanges = Math.hypot(Math.max(qf1, 0), Math.max(qf2, 0)) + Math.min(Math.max(qf1, qf2), 0) - rEdge;
 
           const d2 = web2D[i2];
           const dSmooth = distInSmooth[i2];
@@ -294,25 +286,25 @@ function createBionicMeshCore() {
           const uWall = Math.exp(-Math.pow(Math.max(0.0, x - TPlate) / (26.0 * sx), 2.0));
           const flare = Math.max(uWall * wallHWeight, uShelf);
 
-          const hBase = Math.min(hFlareMax - 0.8, (6.8 + ridge - flute * (1.0 - 0.55 * flare)) * hScale);
+          const hBase = Math.min(hFlareMax - 0.6, (6.8 + ridge - flute * (1.0 - 0.55 * flare)) * hScale);
           const hLocal = hBase + (hFlareMax - hBase) * flare;
           const rRim = Math.min(hLocal * 0.90, 6.8 * hScale);
 
           const qx = d2 + rRim;
-          const qz = absZ - (hLocal - rRim);
+          const qz = absZWeb - (hLocal - rRim);
           const dWeb3D = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - rRim;
 
           let dSolid = sminCubic(dFlanges, dWeb3D, kRoot);
 
-          dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZ - hwFlange)));
+          dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZFlange - hwFlange)));
 
-          // 3 Wall Screw Countersunk Holes (2 upper offset ±offsetZ + 1 lower centered)
+          // 3 Wall Screw Countersunk Holes in straight vertical line on the free side strip (Y = 166, 108, 18)
           if (x < TPlate + 22) {
             const coneStart = Math.max(1.8, TPlate - (rWallHead - rWallShaft));
             for (let s = 0; s < 3; s++) {
               const dy = y - wallPos[s][0];
               if (Math.abs(dy) > rWallHead + 1.5) continue;
-              const dz = zShift - wallPos[s][1];
+              const dz = zLocal - wallPos[s][1];
               if (Math.abs(dz) > rWallHead + 1.5) continue;
               const r = Math.hypot(dy, dz);
               const rProf = x < coneStart ? rWallShaft : (x < TPlate + 0.1 ? rWallShaft + (x - coneStart) : rWallHead + 0.4);
@@ -321,14 +313,14 @@ function createBionicMeshCore() {
             }
           }
 
-          // 3 Shelf Screw Countersunk Holes (2 rear offset ±offsetZ + 1 front tip centered)
+          // 2 Shelf Screw Countersunk Holes (X = 52 on side strip, X = 274 front tip centered)
           if (y > H - TPlate - 20) {
             const depth = H - y;
             const coneStart = Math.max(1.8, TPlate - (rShelfHead - rShelfShaft));
-            for (let s = 0; s < 3; s++) {
+            for (let s = 0; s < 2; s++) {
               const dx = x - shelfPos[s][0];
               if (Math.abs(dx) > rShelfHead + 1.5) continue;
-              const dz = zShift - shelfPos[s][1];
+              const dz = zLocal - shelfPos[s][1];
               if (Math.abs(dz) > rShelfHead + 1.5) continue;
               const r = Math.hypot(dx, dz);
               const rProf = depth < coneStart ? rShelfShaft : (depth < TPlate + 0.1 ? rShelfShaft + (depth - coneStart) : rShelfHead + 0.4);
@@ -506,8 +498,9 @@ function createBionicMeshCore() {
     const triCount = mesh.nt;
     const buf = new ArrayBuffer(84 + triCount * 50);
     const dv = new DataView(buf);
-    const bf = Math.round(Number(p.BFlange) || Math.max(48, Math.round(Math.max(50, p.B + 20))));
-    const hdr = 'Bionic Shelf Bracket v2.4 ' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (3+3 Offset Holes)';
+    const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
+    const side = p.mirrorZ ? 'R' : 'L';
+    const hdr = 'Bionic Shelf Bracket v2.5 ' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
     for (let i = 0; i < Math.min(79, hdr.length); i++) dv.setUint8(i, hdr.charCodeAt(i));
     dv.setUint32(80, triCount, true);
 
@@ -644,7 +637,7 @@ function createBionicMeshCore() {
     parts.push(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
-      '  <metadata name="Title">Bionischer Regalhalter v2.4 (' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + Math.round(Number(p.BFlange) || Math.max(48, Math.round(Math.max(50, p.B + 20)))) + 'mm)</metadata>\n' +
+      '  <metadata name="Title">Bionischer Regalhalter v2.5 ' + (p.mirrorZ ? 'R' : 'L') + ' (' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12)))) + 'mm)</metadata>\n' +
       '  <resources>\n' +
       '    <object id="1" type="model">\n' +
       '      <mesh>\n' +

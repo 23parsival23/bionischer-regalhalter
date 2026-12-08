@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v2.4 • Offline PWA • 50 mm Flansch • 3+3 Senkbohrungen (±15 mm)
+            v2.5 • Offline PWA • 42 mm Offset-Flansch • 3+2 frei
           </span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -204,9 +204,16 @@
               </div>
               <input id="inpBeef" type="range" min="80" max="135" step="5" value="100" class="w-full accent-[var(--primary)] cursor-pointer" />
             </div>
-            <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="grid grid-cols-3 gap-2 text-xs">
               <div class="space-y-1">
-                <label for="inpWallScrew" id="t_lblWallScrew" class="block text-[var(--muted-foreground)]">3× Wandschrauben-Ø (fix)</label>
+                <label for="selSide" id="t_lblSide" class="block text-[var(--muted-foreground)] truncate">Ausrichtung (L/R)</label>
+                <select id="selSide" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)]">
+                  <option value="left" selected id="t_sideLeft">Links (Standard)</option>
+                  <option value="right" id="t_sideRight">Rechts (Gespiegelt)</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="inpWallScrew" id="t_lblWallScrew" class="block text-[var(--muted-foreground)] truncate">3× Wandschrauben-Ø (fix)</label>
                 <select id="inpWallScrew" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)]">
                   <option value="3.0">Ø 3.0 mm</option>
                   <option value="3.5">Ø 3.5 mm</option>
@@ -217,7 +224,7 @@
                 </select>
               </div>
               <div class="space-y-1">
-                <label for="inpShelfScrew" id="t_lblShelfScrew" class="block text-[var(--muted-foreground)]">3× Holzschrauben-Ø (fix)</label>
+                <label for="inpShelfScrew" id="t_lblShelfScrew" class="block text-[var(--muted-foreground)] truncate">2× Holzschrauben-Ø (fix)</label>
                 <select id="inpShelfScrew" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)]">
                   <option value="2.5" selected>Ø 2.5 mm (Standard)</option>
                   <option value="3.0">Ø 3.0 mm</option>

@@ -85,8 +85,10 @@ pub struct BracketParams {
     pub target_load_kg: f64,
     #[serde(default = "default_count")]
     pub bracket_count: u32,
-    #[serde(default = "default_beef")]
+    #[serde(default)]
     pub beef_scale: f64,
+    #[serde(default)]
+    pub mirror_z: bool,
     #[serde(default = "default_wall_screw")]
     pub wall_screw_d: f64,
     #[serde(default = "default_shelf_screw")]
@@ -100,8 +102,6 @@ pub struct BracketParams {
     pub b: f64,
     #[serde(default)]
     pub b_flange: f64,
-    #[serde(default)]
-    pub offset_z: f64,
     #[serde(default)]
     pub t_plate: f64,
     #[serde(default)]
@@ -117,13 +117,13 @@ impl Default for BracketParams {
             target_load_kg: 50.0,
             bracket_count: 2,
             beef_scale: 1.0,
+            mirror_z: false,
             wall_screw_d: 4.0,
             shelf_screw_d: 2.5,
             l: 0.0,
             h: 0.0,
             b: 0.0,
             b_flange: 0.0,
-            offset_z: 0.0,
             t_plate: 0.0,
             load_scale: 0.0,
             size_scale: 0.0,
@@ -159,8 +159,7 @@ impl BracketParams {
         self.b = (30.0 * self.size_scale.powf(0.55) * self.load_scale.powf(0.45))
             .clamp(22.0, 44.0)
             .round();
-        self.b_flange = (self.b + 20.0).max(50.0).round().max(48.0);
-        self.offset_z = (self.b_flange * 0.5 - 10.0).max(14.0);
+        self.b_flange = (self.b + 12.0).max(42.0).round().max(40.0);
         self.t_plate = ((7.2 * self.size_scale.powf(0.50) * self.load_scale.powf(0.35))
             .clamp(6.0, 11.0)
             * 10.0)
@@ -204,9 +203,9 @@ impl True3DBionicField {
             (86.0, 111.0),
             (65.0, 89.0),
             (48.0, 67.0),
-            (36.0, 49.0),
-            (24.0, 36.0),
-            (1.8, 26.0),
+            (34.0, 46.0),
+            (20.0, 28.0),
+            (1.8, 18.0),
         ];
         let mut outer_poly = vec![(1.8 * sx, 203.2 * sy)];
         outer_poly.extend(sample_catmull_rom(&arch_ctrl, false, 6, sx, sy));
@@ -288,11 +287,9 @@ impl True3DBionicField {
         let p = &self.params;
         let l = p.l;
         let h = p.h;
-        let b = p.b;
         let b_flange = p.b_flange;
-        let hw_tip = b * 0.5;
+        let mirror_z = p.mirror_z;
         let hw_flange = b_flange * 0.5;
-        let offset_z = p.offset_z;
         let sx = l / 300.0;
         let sy = h / 205.0;
 
@@ -382,29 +379,28 @@ impl True3DBionicField {
                 });
         }
 
-        // 2. Sculpted 3D fluted & tapered 50mm flange field parameters (v2.4 offset 3+3 holes, fixed absolute mm)
+        // 2. Asymmetric Offset 3D Bionic Web on Full 42mm Flange (v2.5: 3 wall holes in straight side line)
+        let r_edge = 2.2 * sx;
+        let r_tongue_w = (hw_flange * 0.35).min((6.0 * sx).max(3.5));
+        let r_tongue_s = (hw_flange * 0.38).min((6.8 * sx).max(4.0));
+        let k_corner_xy = 7.0 * sx;
+        let k_root = 11.0 * sx;
+        let h_scale = sx.powf(0.55) * p.load_scale.powf(0.35);
+
+        let z_web = (hw_flange - 2.0).min((10.2 * h_scale).max(9.2));
+        let h_flare_max = (z_web - 0.8).min(9.4 * h_scale).max(7.2);
+        let z_hole = (z_web + h_flare_max + 10.5).max(b_flange - 10.5);
+
         let wall_pos = [
-            (158.0 * sy, hw_flange - offset_z),
-            (158.0 * sy, hw_flange + offset_z),
-            (13.5 * sy, hw_flange),
+            (166.0 * sy, z_hole),
+            (108.0 * sy, z_hole),
+            (18.0 * sy, z_hole),
         ];
-        let shelf_pos = [
-            (48.0 * sx, hw_flange - offset_z),
-            (48.0 * sx, hw_flange + offset_z),
-            (274.0 * sx, hw_flange),
-        ];
+        let shelf_pos = [(52.0 * sx, z_hole), (274.0 * sx, hw_flange)];
         let r_wall_shaft = (p.wall_screw_d + 0.4) * 0.5;
         let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
         let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
         let r_shelf_head = (p.shelf_screw_d * 2.0 + 0.8) * 0.5;
-
-        let r_edge = 2.2 * sx;
-        let r_tongue_w = (hw_tip * 0.45).min((5.2 * sx).max(3.0));
-        let r_tongue_s = (hw_tip * 0.50).min((6.2 * sx).max(3.5));
-        let k_corner_xy = 7.0 * sx;
-        let k_root = 11.5 * sx;
-        let h_scale = sx.powf(0.55) * p.load_scale.powf(0.35);
-        let h_flare_max = (offset_z - 5.6).min(hw_tip * 0.72).max(7.5);
 
         let mut data = vec![0.0_f32; total_voxels];
         let stride_z = n2d;
@@ -413,64 +409,56 @@ impl True3DBionicField {
             .enumerate()
             .for_each(|(iz, slice)| {
                 let z_shift = min_z + (iz as f64) * step;
-                let abs_z = (z_shift - hw_flange).abs();
+                let z_local = if mirror_z { b_flange - z_shift } else { z_shift };
+                let abs_z_flange = (z_local - hw_flange).abs();
+                let abs_z_web = (z_local - z_web).abs();
 
                 for iy in 0..ny {
                     let y = min_y + (iy as f64) * step;
-                    let hw_w = hw_tip + (hw_flange - hw_tip) * smoothstep01((y - 28.0 * sy) / (68.0 * sy));
-                    let d_wall_yz =
-                        sd_rounded_box_2d(y - h * 0.5 - 4.0, abs_z, h * 0.5 + 4.0, hw_tip, r_tongue_w);
+                    let d_wall_yz = sd_rounded_box_2d(
+                        y - h * 0.5 - 4.0,
+                        abs_z_flange,
+                        h * 0.5 + 4.0,
+                        hw_flange,
+                        r_tongue_w,
+                    );
 
-                    let u_shelf = (-(((h - p.t_plate) - y).max(0.0) / (28.0 * sy)).powi(2)).exp();
-                    let wall_h_weight = 0.50 + 0.50 * (y / h).clamp(0.0, 1.0);
+                    let u_shelf = (-(((h - p.t_plate) - y).max(0.0) / (26.0 * sy)).powi(2)).exp();
+                    let wall_h_weight = 0.55 + 0.45 * (y / h).clamp(0.0, 1.0);
                     let row2 = iy * nx;
 
                     for ix in 0..nx {
                         let x = min_x + (ix as f64) * step;
                         let i2 = row2 + ix;
 
-                        // A. Tapered L-Flanges (50mm mounting zones smoothly tapering to 30mm tips)
-                        let hw_s = hw_flange - (hw_flange - hw_tip) * smoothstep01((x - 76.0 * sx) / (155.0 * sx));
+                        // A. Full-width rounded L-Flanges
                         let d_wall_line = (x - p.t_plate).max(-y);
                         let d_shelf_line = ((h - p.t_plate) - y).max(x - l);
+                        let d_flange_xy = smin_cubic(d_wall_line, d_shelf_line, k_corner_xy);
 
-                        let d_wall_z = if y < r_tongue_w * 1.5 && x < p.t_plate + 12.0 {
-                            d_wall_yz
-                        } else {
-                            abs_z - hw_w
-                        };
                         let d_shelf_xz = sd_rounded_box_2d(
                             x - l * 0.5 + 4.0,
-                            abs_z,
+                            abs_z_flange,
                             l * 0.5 + 4.0,
-                            hw_tip,
+                            hw_flange,
                             r_tongue_s,
                         );
-                        let d_shelf_z = if x > l - r_tongue_s * 1.5 && y > h - p.t_plate - 12.0 {
+                        let d_z_profile = if y < r_tongue_w * 1.5 && x < p.t_plate + 12.0 {
+                            d_wall_yz
+                        } else if x > l - r_tongue_s * 1.5 && y > h - p.t_plate - 12.0 {
                             d_shelf_xz
                         } else {
-                            abs_z - hw_s
+                            abs_z_flange - hw_flange
                         };
 
-                        let qw1 = d_wall_line + r_edge;
-                        let qw2 = d_wall_z + r_edge;
-                        let d_wall_3d = (qw1.max(0.0) * qw1.max(0.0)
-                            + qw2.max(0.0) * qw2.max(0.0))
-                        .sqrt()
-                            + qw1.max(qw2).min(0.0)
+                        let qf1 = d_flange_xy + r_edge;
+                        let qf2 = d_z_profile + r_edge;
+                        let d_flanges = (qf1.max(0.0) * qf1.max(0.0) + qf2.max(0.0) * qf2.max(0.0))
+                            .sqrt()
+                            + qf1.max(qf2).min(0.0)
                             - r_edge;
 
-                        let qs1 = d_shelf_line + r_edge;
-                        let qs2 = d_shelf_z + r_edge;
-                        let d_shelf_3d = (qs1.max(0.0) * qs1.max(0.0)
-                            + qs2.max(0.0) * qs2.max(0.0))
-                        .sqrt()
-                            + qs1.max(qs2).min(0.0)
-                            - r_edge;
-
-                        let d_flanges = smin_cubic(d_wall_3d, d_shelf_3d, k_corner_xy);
-
-                        // B. Bionic Web: silky Gaussian-blurred longitudinal flutes + slim root blend
+                        // B. Offset Bionic Web centered at z_web
                         let d2 = web2d[i2] as f64;
                         let d_smooth = dist_in_smooth[i2] as f64;
 
@@ -484,12 +472,12 @@ impl True3DBionicField {
                         let flare = (u_wall * wall_h_weight).max(u_shelf);
 
                         let h_base = ((6.8 + ridge - flute * (1.0 - 0.55 * flare)) * h_scale)
-                            .min(h_flare_max - 0.8);
+                            .min(h_flare_max - 0.6);
                         let h_local = h_base + (h_flare_max - h_base) * flare;
                         let r_rim = (h_local * 0.90).min(6.8 * h_scale);
 
                         let qx = d2 + r_rim;
-                        let qz = abs_z - (h_local - r_rim);
+                        let qz = abs_z_web - (h_local - r_rim);
                         let d_web_3d = (qx.max(0.0) * qx.max(0.0) + qz.max(0.0) * qz.max(0.0))
                             .sqrt()
                             + qx.max(qz).min(0.0)
@@ -499,9 +487,9 @@ impl True3DBionicField {
                         let mut d_solid = smin_cubic(d_flanges, d_web_3d, k_root);
 
                         // D. Guarantee 100% planar X=0, Y=H & strict Z in [0, BFlange]
-                        d_solid = d_solid.max((-x).max((y - h).max(abs_z - hw_flange)));
+                        d_solid = d_solid.max((-x).max((y - h).max(abs_z_flange - hw_flange)));
 
-                        // E. Subtract 3 unobstructed Wall Countersunk Holes (2 upper offset +-offsetZ + 1 lower centered)
+                        // E. Subtract 3 unobstructed Wall Countersunk Holes on the free side strip (Y = 166, 108, 18)
                         if x < p.t_plate + 22.0 {
                             let cone_start = (p.t_plate - (r_wall_head - r_wall_shaft)).max(1.8);
                             for &(wy, wz) in &wall_pos {
@@ -509,7 +497,7 @@ impl True3DBionicField {
                                 if dy.abs() > r_wall_head + 1.5 {
                                     continue;
                                 }
-                                let dz = z_shift - wz;
+                                let dz = z_local - wz;
                                 if dz.abs() > r_wall_head + 1.5 {
                                     continue;
                                 }
@@ -526,7 +514,7 @@ impl True3DBionicField {
                             }
                         }
 
-                        // F. Subtract 3 unobstructed Shelf Countersunk Holes (2 rear offset +-offsetZ + 1 front tip centered)
+                        // F. Subtract 2 unobstructed Shelf Countersunk Holes
                         if y > h - p.t_plate - 20.0 {
                             let depth = h - y;
                             let cone_start = (p.t_plate - (r_shelf_head - r_shelf_shaft)).max(1.8);
@@ -535,7 +523,7 @@ impl True3DBionicField {
                                 if dx.abs() > r_shelf_head + 1.5 {
                                     continue;
                                 }
-                                let dz = z_shift - sz_hole;
+                                let dz = z_local - sz_hole;
                                 if dz.abs() > r_shelf_head + 1.5 {
                                     continue;
                                 }
@@ -696,12 +684,6 @@ fn signed_dist_polygon_2d(px: f64, py: f64, poly: &[(f64, f64)]) -> f64 {
         j = i;
     }
     s * d2.sqrt()
-}
-
-#[inline]
-fn smoothstep01(t: f64) -> f64 {
-    let u = t.clamp(0.0, 1.0);
-    u * u * (3.0 - 2.0 * u)
 }
 
 #[inline]
