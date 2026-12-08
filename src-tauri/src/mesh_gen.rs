@@ -276,8 +276,8 @@ pub fn write_binary_stl(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result
 
     let mut hdr = [0_u8; 80];
     let title = format!(
-        "Bionischer Regalhalter v2.2 {:.0}x{:.0}x{:.0}mm (Desktop Rust 3D)",
-        p.l, p.h, p.b
+        "Bionischer Regalhalter v2.4 {:.0}x{:.0}x{:.0}mm (3+3 Offset Holes)",
+        p.l, p.h, p.b_flange
     );
     let title_bytes = title.as_bytes();
     let copy_len = title_bytes.len().min(80);
@@ -339,12 +339,12 @@ pub fn write_3mf(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, S
             bw,
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
              <model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n\
-             \x20 <metadata name=\"Title\">Bionischer Regalhalter v2.2 ({:.0}x{:.0}x{:.0}mm)</metadata>\n\
+             \x20 <metadata name=\"Title\">Bionischer Regalhalter v2.4 ({:.0}x{:.0}x{:.0}mm)</metadata>\n\
              \x20 <resources>\n\
              \x20   <object id=\"1\" type=\"model\">\n\
              \x20     <mesh>\n\
              \x20       <vertices>",
-            p.l, p.h, p.b
+            p.l, p.h, p.b_flange
         )
         .map_err(|e| e.to_string())?;
 
@@ -394,7 +394,7 @@ mod tests {
         let mesh = generate_mesh(p.clone(), 2.0, 6).expect("mesh generation should succeed");
         assert!(mesh.watertight, "mesh must be watertight (bnd={}, nm={})", mesh.boundary_edges, mesh.non_manifold_edges);
         assert!(mesh.tris.len() > 5000, "unexpectedly small triangle count: {}", mesh.tris.len());
-        assert!(mesh.vol_cm3 > 100.0 && mesh.vol_cm3 < 300.0);
+        assert!(mesh.vol_cm3 > 120.0 && mesh.vol_cm3 < 360.0);
 
         let dir = std::env::temp_dir();
         let stl_path = dir.join("bionic_rust_test.stl");

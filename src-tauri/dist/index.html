@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v2.2 • Offline PWA • 3D-Hohlkehlen • STL &amp; 3MF
+            v2.4 • Offline PWA • 50 mm Flansch • 3+3 Senkbohrungen (±15 mm)
           </span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -190,10 +190,10 @@
           </div>
         </div>
 
-        <!-- Fine-tuning Accordion -->
-        <details class="border-t border-[var(--card-border)] pt-2.5 group">
+        <!-- Fine-tuning Accordion (open by default for screw diameter choice) -->
+        <details open class="border-t border-[var(--card-border)] pt-2.5 group">
           <summary class="text-xs font-semibold cursor-pointer flex items-center justify-between text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-            <span id="t_advTitle">Feinabstimmung (Strebenstärke &amp; Schraubendurchmesser)</span>
+            <span id="t_advTitle">Feinabstimmung (Strebenstärke &amp; feste Schrauben-Ø)</span>
             <span class="text-xs group-open:rotate-180 transition-transform">▾</span>
           </summary>
           <div class="pt-2.5 space-y-2.5">
@@ -206,18 +206,24 @@
             </div>
             <div class="grid grid-cols-2 gap-2.5 text-xs">
               <div class="space-y-1">
-                <label for="inpWallScrew" id="t_lblWallScrew" class="block text-[var(--muted-foreground)]">3× Wandschrauben-Ø</label>
+                <label for="inpWallScrew" id="t_lblWallScrew" class="block text-[var(--muted-foreground)]">3× Wandschrauben-Ø (fix)</label>
                 <select id="inpWallScrew" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)]">
+                  <option value="3.0">Ø 3.0 mm</option>
+                  <option value="3.5">Ø 3.5 mm</option>
+                  <option value="4.0" selected>Ø 4.0 mm (Standard)</option>
+                  <option value="4.5">Ø 4.5 mm</option>
                   <option value="5.0">Ø 5.0 mm</option>
-                  <option value="6.0" selected>Ø 6.0 mm (Standard)</option>
-                  <option value="7.0">Ø 7.0 mm</option>
+                  <option value="6.0">Ø 6.0 mm</option>
                 </select>
               </div>
               <div class="space-y-1">
-                <label for="inpShelfScrew" id="t_lblShelfScrew" class="block text-[var(--muted-foreground)]">2× Holzschrauben-Ø</label>
+                <label for="inpShelfScrew" id="t_lblShelfScrew" class="block text-[var(--muted-foreground)]">3× Holzschrauben-Ø (fix)</label>
                 <select id="inpShelfScrew" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)]">
+                  <option value="2.5" selected>Ø 2.5 mm (Standard)</option>
+                  <option value="3.0">Ø 3.0 mm</option>
+                  <option value="3.5">Ø 3.5 mm</option>
                   <option value="4.0">Ø 4.0 mm</option>
-                  <option value="4.5" selected>Ø 4.5 mm (Standard)</option>
+                  <option value="4.5">Ø 4.5 mm</option>
                   <option value="5.0">Ø 5.0 mm</option>
                 </select>
               </div>

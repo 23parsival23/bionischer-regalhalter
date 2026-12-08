@@ -1,25 +1,22 @@
-# Bionik-Regalhalter Studio & 3D-Skulptur-Generator (v2.3)
+# Bionik-Regalhalter Studio & 3D-Skulptur-Generator (v2.4)
 
-![Bionischer Regalhalter v2.1 Preview](preview.png)
+![Bionischer Regalhalter v2.4 Preview](preview.png)
 
-Parametrisches 3D-CAD-Projekt als **100 % offline-fähige Web-App / PWA** sowie **native Desktop-App (Windows, Linux, macOS)** mit **multi-threaded Rust-3D-SDF-Kern** (`src-tauri/`): weich geglättete, organische Längsrinnen (Hohlkehlen) ohne Voronoi-Knicke, verstärkte untere Druckstrebe, kontinuierliche 3D-Z-Aufweitung, G2-Wurzelübergänge sowie direkter **`.STL`- und `.3MF`-Export**.
+Parametrisches 3D-CAD-Projekt als **100 % offline-fähige Web-App / PWA** sowie **native Desktop-App (Windows, Linux, macOS)** mit **multi-threaded Rust-3D-SDF-Kern** (`src-tauri/`): weich geglättete, organische Längsrinnen (Hohlkehlen), verbreiterter **50-mm-Befestigungsflansch** (weich auf 30 mm verjüngt), **werkzeugfrei zugängliche 3+3 Senkbohrungen (`±15 mm`)** mit **variablen, nicht-mitskalierenden Schraubengrößen** sowie direkter **`.STL`- und `.3MF`-Export**.
 
-![4-Ansichten Kontrollrender](control_4view.png)
+![4-Ansichten Kontrollrender v2.4](control_4view.png)
 
 ---
 
-## Neu in Version 2.3 (Native Desktop-App für Win / Linux / macOS)
+## Neu in Version 2.4 (Werkzeugfreie Montage & variable feste Schraubenmaße)
 
-* **Tauri v2 + Rust-3D-Backend (`src-tauri/`):**
-  * 1:1-Portierung der bionischen 3D-SDF- & Marching-Cubes-Engine (`bionic_core.rs`, `mesh_gen.rs`) in speichersicheres, mit **`rayon` parallelisiertes Rust**.
-  * Nutzt alle CPU-Kerne für den hochauflösenden `.STL`- & `.3MF`-Export (`0,48 mm` + 10× Taubin-Glättung) inklusive Wasserdichtigkeits-Check (`Watertight`, `0` offene Kanten) und nativem OS-Speichern-Dialog (`tauri-plugin-dialog`).
-* **Cross-Platform CI/CD via GitHub Actions:**
-  * Automatische Builds über [`.github/workflows/build-desktop.yml`](.github/workflows/build-desktop.yml) für:
-    * **Windows** (x64 `.msi` & `.exe` Setup)
-    * **Linux** (x64 `.AppImage` & `.deb`)
-    * **macOS** (Apple Silicon ARM64 `.dmg` & Intel x64 `.dmg`)
-* **Einheitliches gehärtetes Frontend (Web + Desktop):**
-  * Automatische Erkennung (`window.__TAURI__`), strikte CSP ohne externe CDNs, 0 `innerHTML`, 7 Sprachen (`DE, EN, ES, FR, PT, ZH, JA`).
+* **Verbreiterter 50-mm-Befestigungsflansch (weich verjüngt auf 30 mm):**
+  * Oberer Wandflansch und hinterer Regalflansch verbreitern sich symmetrisch auf **`50 mm`** (bzw. skalierend `≥ 48 mm`) und verjüngen sich organisch bis auf `30 mm` an der unteren Zunge bzw. vorderen Regalspitze.
+* **Frei zugängliches 3+3 Bohrbild (`±15 mm` Seitenversatz):**
+  * **Wandflansch:** **2× oben seitlich (`±15 mm` neben dem Mittelsteg)** + **1× unten mittig** – gerades Ansetzen von Akkuschrauber / Bithalter ohne Steg-Kollision und komplett ohne Kippeln (1 symmetrische Datei für links & rechts).
+  * **Regalflansch:** **2× hinten seitlich (`±15 mm`)** + **1× vorn mittig**.
+* **Variable, absolut fixe Schraubengrößen (skalieren NICHT mit dem Halter):**
+  * Wählbare **Wandschraube** (`Ø 3,0–6,0 mm`, Standard **`4,0 mm`**) und **Holzschraube** (`Ø 2,5–5,0 mm`, Standard **`2,5 mm`**) behalten unabhängig von der Haltertiefe stets ihre exakten Millimeter-Bohrungs- und Senkdurchmesser.
 
 ---
 
@@ -30,8 +27,8 @@ Parametrisches 3D-CAD-Projekt als **100 % offline-fähige Web-App / PWA** sowie 
 2. **Als PWA installieren:** Ordner über HTTPS (z. B. GitHub Pages) oder `localhost` öffnen und im Browser *„App installieren“* wählen.
 
 ### B) Native Desktop-App (Windows, Linux, macOS)
-- **Über GitHub Actions (empfohlen):** Unter *Actions → Build Desktop Installers (Windows, Linux, macOS)* den Workflow manuell starten (*Run workflow*) oder ein Git-Tag (z. B. `v2.3.0`) pushen. Die fertigen Installer stehen danach direkt als Workflow-Artefakte bzw. Release-Draft zum Download bereit.
-- **Lokal selbst bauen** *(erfordert [Rust](https://rustup.rs/), Tauri CLI `cargo install tauri-cli@^2` und auf Windows WebView2/MSVC bzw. auf Linux `libwebkit2gtk-4.1-dev`)*:
+- **Über GitHub Actions:** Unter *Actions → Build Desktop Installers (Windows, Linux, macOS)* den Workflow manuell starten (*Run workflow*) oder ein Git-Tag (z. B. `v2.4.0`) pushen.
+- **Lokal selbst bauen** *(erfordert [Rust](https://rustup.rs/), `cargo install tauri-cli@^2`)*:
   ```bash
   cargo test --manifest-path src-tauri/Cargo.toml
   cargo tauri build
@@ -46,6 +43,5 @@ Parametrisches 3D-CAD-Projekt als **100 % offline-fähige Web-App / PWA** sowie 
 * **`.github/workflows/build-desktop.yml`** – GitHub-Actions-Matrix-Build inkl. Rust-Unit-Tests für Windows, Linux & macOS.
 * **`BionicCore.cs`, `MeshGenerator3D.cs`, `Erzeuge-STL.ps1`** – Windows-PowerShell-/C#-Batch-Generator.
 * **`LICENSE` & `SECURITY.md`** – MIT-Lizenz inkl. Statik-Haftungsausschluss und Sicherheitsrichtlinie.
-* **Fertige 3D-Druck-Modelle (`100 %` wasserdicht):**
-  * `bionischer_regalhalter.stl` & `bionischer_regalhalter.3mf` (`300 × 205 × 30 mm`, `645.740` Dreiecke, `294,8 cm³`)
-  * `bionischer_regalhalter_300mm_50kg.stl` & `bionischer_regalhalter_250mm_35kg.stl`
+* **Fertiges Referenz-Modell (`100 %` wasserdicht):**
+  * `bionischer_regalhalter.stl` & `bionischer_regalhalter.3mf` (`300 × 205 × 50/30 mm`, `614.536` Dreiecke, `293,0 cm³`, `Watertight=True (bnd=0, nm=0)`, Wand `4,0 mm`, Regal `2,5 mm`).

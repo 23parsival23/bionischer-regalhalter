@@ -1,7 +1,7 @@
 /* Bionik-Regalhalter Studio v2.2 - Offline Cache-First Service Worker */
 'use strict';
 
-const CACHE_NAME = 'bionik-studio-v2.2';
+const CACHE_NAME = 'bionik-studio-v2.4';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
