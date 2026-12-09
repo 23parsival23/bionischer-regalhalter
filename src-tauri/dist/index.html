@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v2.5 • Offline PWA • 42 mm Offset-Flansch • 3+2 frei
+            v2.6 • Offline PWA • 42 mm Offset-Flansch • L / R / Paar
           </span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -208,8 +208,9 @@
               <div class="space-y-1">
                 <label for="selSide" id="t_lblSide" class="block text-[var(--muted-foreground)] truncate">Ausrichtung (L/R)</label>
                 <select id="selSide" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)]">
-                  <option value="left" selected id="t_sideLeft">Links (Standard)</option>
-                  <option value="right" id="t_sideRight">Rechts (Gespiegelt)</option>
+                  <option value="left" selected id="t_sideLeft">Links (L)</option>
+                  <option value="right" id="t_sideRight">Rechts (R – gespiegelt)</option>
+                  <option value="pair" id="t_sidePair">Paar: Links + Rechts (L+R)</option>
                 </select>
               </div>
               <div class="space-y-1">
@@ -252,6 +253,17 @@
             <button type="button" data-view="printbed" id="t_tabBed" class="view-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">
               FDM-Drucklage
             </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="t_sideBarLbl" class="text-[var(--muted-foreground)] font-medium">Ausgabe / Seite:</span>
+            <div class="inline-flex rounded-lg bg-[var(--background)] border border-[var(--border)] p-0.5 gap-0.5">
+              <button type="button" data-side="left" id="btnSideLeft" class="side-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Links (L)</button>
+              <button type="button" data-side="right" id="btnSideRight" class="side-btn px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Rechts (R)</button>
+              <button type="button" data-side="pair" id="btnSidePair" class="side-btn px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Paar (L+R)</button>
+            </div>
           </div>
           <span id="meshStatus" class="text-xs font-mono text-[var(--muted-foreground)]">3D WebGL</span>
         </div>

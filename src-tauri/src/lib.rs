@@ -1,14 +1,14 @@
 pub mod bionic_core;
 pub mod mesh_gen;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 use tauri_plugin_dialog::DialogExt;
 
 use crate::bionic_core::BracketParams;
-use crate::mesh_gen::{generate_mesh, write_3mf, write_binary_stl};
+use crate::mesh_gen::{generate_mesh, mirror_mesh_z, write_3mf, write_3mf_pair, write_binary_stl};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -23,6 +23,8 @@ pub struct AppInfo {
 #[serde(rename_all = "camelCase")]
 pub struct ExportRequest {
     pub format: String,
+    #[serde(default)]
+    pub export_pair: bool,
     pub params: BracketParams,
 }
 
@@ -69,7 +71,13 @@ async fn export_bracket_file(
     } else {
         "STL 3D Mesh (*.stl)"
     };
-    let side = if params.mirror_z { "R" } else { "L" };
+    let side = if request.export_pair {
+        "LR_Paar"
+    } else if params.mirror_z {
+        "R"
+    } else {
+        "L"
+    };
     let default_name = format!(
         "bionischer_regalhalter_{:.0}x{:.0}x{:.0}mm_{}_{:.0}kg.{}",
         params.l, params.h, params.b_flange, side, params.target_load_kg, ext
@@ -109,10 +117,52 @@ async fn export_bracket_file(
         out_path.set_extension(ext);
     }
 
+    let export_pair = request.export_pair;
     let step_3d = 0.50_f64.max(params.l / 650.0);
 
     tauri::async_runtime::spawn_blocking(move || -> Result<ExportResult, String> {
         let t0 = Instant::now();
+        if export_pair {
+            let mut params_l = params.clone();
+            params_l.mirror_z = false;
+            let mut params_r = params;
+            params_r.mirror_z = true;
+
+            let mesh_l = generate_mesh(params_l.clone(), step_3d, 10)?;
+            let mesh_r = mirror_mesh_z(&mesh_l, params_l.b_flange);
+
+            let bytes = if is_3mf {
+                write_3mf_pair(&out_path, &mesh_l, &mesh_r, &params_l)?
+            } else {
+                let stem = out_path
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("bionischer_regalhalter");
+                let clean_stem = stem
+                    .strip_suffix("_L")
+                    .or_else(|| stem.strip_suffix("_R"))
+                    .unwrap_or(stem);
+                let parent = out_path.parent().unwrap_or_else(|| Path::new("."));
+                let path_l = parent.join(format!("{clean_stem}_L.stl"));
+                let path_r = parent.join(format!("{clean_stem}_R.stl"));
+                let b_l = write_binary_stl(&path_l, &mesh_l, &params_l)?;
+                let b_r = write_binary_stl(&path_r, &mesh_r, &params_r)?;
+                b_l + b_r
+            };
+            let elapsed_ms = t0.elapsed().as_millis();
+
+            return Ok(ExportResult {
+                saved: true,
+                cancelled: false,
+                path: Some(out_path.display().to_string()),
+                triangles: mesh_l.tris.len() + mesh_r.tris.len(),
+                volume_cm3: (mesh_l.vol_cm3 * 10.0).round() / 10.0,
+                watertight: mesh_l.watertight && mesh_r.watertight,
+                bytes,
+                elapsed_ms,
+            });
+        }
+
         let mesh = generate_mesh(params.clone(), step_3d, 10)?;
         let bytes = if is_3mf {
             write_3mf(&out_path, &mesh, &params)?

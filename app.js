@@ -16,13 +16,15 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v2.5 • Offline PWA • 42 mm Offset-Flansch • 3+2 frei",
-      appBadgeDesktop: "v2.5 Desktop • Rust 3D • 42 mm Offset-Flansch",
+      appBadge: "v2.6 • Offline PWA • 42 mm Offset-Flansch • L / R / Paar",
+      appBadgeDesktop: "v2.6 Desktop • Rust 3D • 42 mm Offset-Flansch",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
+      dlStlPair: ".STL-Paar (L+R ZIP)",
       calcStl: "Berechne Fein-STL...",
       doneStl: "STL gespeichert",
       dl3mf: ".3MF herunterladen",
+      dl3mfPair: ".3MF-Paar (L+R)",
       calc3mf: "Berechne Fein-3MF...",
       done3mf: "3MF gespeichert",
       nativeExporting: "Rust 3D-Export läuft...",
@@ -48,8 +50,13 @@
       boardSagWarn: "Brett biegt durch – mehr Halter oder dickere Platte empfohlen!",
       advTitle: "Feinabstimmung (Ausrichtung L/R, Strebenstärke & Schrauben-Ø)",
       lblSide: "Ausrichtung (L/R)",
-      sideLeft: "Links (Standard)",
-      sideRight: "Rechts (Gespiegelt)",
+      sideLeft: "Links (L)",
+      sideRight: "Rechts (R – gespiegelt)",
+      sidePair: "Paar: Links + Rechts (L+R)",
+      sideBarLbl: "Ausgabe / Seite:",
+      sideBtnL: "Links (L)",
+      sideBtnR: "Rechts (R)",
+      sideBtnPair: "Paar (L+R)",
       lblBeef: "Bionik-Strebenstärke",
       lblWallScrew: "3× Wandschrauben-Ø (fix)",
       lblShelfScrew: "2× Holzschrauben-Ø (fix)",
@@ -101,13 +108,15 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v2.5 • Offline PWA • 42 mm Offset Flange • 3+2 Clear",
-      appBadgeDesktop: "v2.5 Desktop • Rust 3D • 42 mm Offset Flange",
+      appBadge: "v2.6 • Offline PWA • 42 mm Offset Flange • L / R / Pair",
+      appBadgeDesktop: "v2.6 Desktop • Rust 3D • 42 mm Offset Flange",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
+      dlStlPair: "Download .STL Pair (L+R ZIP)",
       calcStl: "Generating Fine STL...",
       doneStl: "STL Downloaded",
       dl3mf: "Download .3MF",
+      dl3mfPair: "Download .3MF Pair (L+R)",
       calc3mf: "Generating Fine 3MF...",
       done3mf: "3MF Downloaded",
       nativeExporting: "Rust 3D Export...",
@@ -133,8 +142,13 @@
       boardSagWarn: "Board span sag high – add a bracket or increase thickness!",
       advTitle: "Fine-Tuning (L/R Side, Strut Scale & Fixed Screw Sizes)",
       lblSide: "Orientation (L/R)",
-      sideLeft: "Left (Standard)",
-      sideRight: "Right (Mirrored)",
+      sideLeft: "Left (L)",
+      sideRight: "Right (R – Mirrored)",
+      sidePair: "Pair: Left + Right (L+R)",
+      sideBarLbl: "Output / Side:",
+      sideBtnL: "Left (L)",
+      sideBtnR: "Right (R)",
+      sideBtnPair: "Pair (L+R)",
       lblBeef: "Bionic Strut Scale",
       lblWallScrew: "3× Wall Screw Ø (fixed)",
       lblShelfScrew: "2× Wood Screw Ø (fixed)",
@@ -186,13 +200,15 @@
     },
     es: {
       appTitle: "Estudio de Soporte Biónico",
-      appBadge: "v2.5 • PWA Offline • Brida 42 mm Asimétrica • 3+2",
-      appBadgeDesktop: "v2.5 Escritorio • Rust 3D • Brida 42 mm",
+      appBadge: "v2.6 • PWA Offline • Brida 42 mm Asimétrica • I / D / Par",
+      appBadgeDesktop: "v2.6 Escritorio • Rust 3D • Brida 42 mm",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar .STL",
+      dlStlPair: "Par .STL (I+D ZIP)",
       calcStl: "Generando STL fino...",
       doneStl: "STL descargado",
       dl3mf: "Descargar .3MF",
+      dl3mfPair: "Par .3MF (I+D)",
       calc3mf: "Generando 3MF fino...",
       done3mf: "3MF descargado",
       nativeExporting: "Exportando en Rust 3D...",
@@ -218,8 +234,13 @@
       boardSagWarn: "¡Exceso de flecha – añada un soporte o mayor espesor!",
       advTitle: "Ajuste fino (grosor biónico y tornillos)",
       lblSide: "Lado (I/D)",
-      sideLeft: "Izquierda (Estándar)",
-      sideRight: "Derecha (Espejo)",
+      sideLeft: "Izquierda (I)",
+      sideRight: "Derecha (D – Espejo)",
+      sidePair: "Par: Izq. + Der. (I+D)",
+      sideBarLbl: "Salida / Lado:",
+      sideBtnL: "Izq. (L)",
+      sideBtnR: "Der. (R)",
+      sideBtnPair: "Par (L+R)",
       lblBeef: "Escala de nervios biónicos",
       lblWallScrew: "3× Tornillo pared Ø (fijo)",
       lblShelfScrew: "2× Tornillo madera Ø (fijo)",
@@ -271,13 +292,15 @@
     },
     fr: {
       appTitle: "Studio d'Équerre Bionique",
-      appBadge: "v2.5 • PWA Hors-ligne • Bride 42 mm Décalée • 3+2",
-      appBadgeDesktop: "v2.5 Bureau • Rust 3D • Bride 42 mm",
+      appBadge: "v2.6 • PWA Hors-ligne • Bride 42 mm Décalée • G / D / Paire",
+      appBadgeDesktop: "v2.6 Bureau • Rust 3D • Bride 42 mm",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger .STL",
+      dlStlPair: "Paire .STL (G+D ZIP)",
       calcStl: "Calcul du maillage STL...",
       doneStl: "STL téléchargé",
       dl3mf: "Télécharger .3MF",
+      dl3mfPair: "Paire .3MF (G+D)",
       calc3mf: "Calcul du maillage 3MF...",
       done3mf: "3MF téléchargé",
       nativeExporting: "Export Rust 3D...",
@@ -303,8 +326,13 @@
       boardSagWarn: "Flèche élevée – ajoutez une équerre ou augmentez l'épaisseur !",
       advTitle: "Réglages fins (épaisseur bionique & vis)",
       lblSide: "Côté (G/D)",
-      sideLeft: "Gauche (Standard)",
-      sideRight: "Droite (Miroir)",
+      sideLeft: "Gauche (G)",
+      sideRight: "Droite (D – Miroir)",
+      sidePair: "Paire : Gauche + Droite",
+      sideBarLbl: "Sortie / Côté :",
+      sideBtnL: "Gauche (L)",
+      sideBtnR: "Droite (R)",
+      sideBtnPair: "Paire (L+R)",
       lblBeef: "Épaisseur branches bioniques",
       lblWallScrew: "3× Vis murale Ø (fixe)",
       lblShelfScrew: "2× Vis bois Ø (fixe)",
@@ -356,13 +384,15 @@
     },
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
-      appBadge: "v2.5 • PWA Offline • Flange 42 mm Lateral • 3+2",
-      appBadgeDesktop: "v2.5 Desktop • Rust 3D • Flange 42 mm",
+      appBadge: "v2.6 • PWA Offline • Flange 42 mm Lateral • E / D / Par",
+      appBadgeDesktop: "v2.6 Desktop • Rust 3D • Flange 42 mm",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar .STL",
+      dlStlPair: "Par .STL (E+D ZIP)",
       calcStl: "Gerando malha STL...",
       doneStl: "STL baixado",
       dl3mf: "Baixar .3MF",
+      dl3mfPair: "Par .3MF (E+D)",
       calc3mf: "Gerando malha 3MF...",
       done3mf: "3MF baixado",
       nativeExporting: "Exportando em Rust 3D...",
@@ -388,8 +418,13 @@
       boardSagWarn: "Deflexão alta na tábua – adicione suporte ou aumente a espessura!",
       advTitle: "Ajuste fino (espessura biônica e parafusos)",
       lblSide: "Lado (E/D)",
-      sideLeft: "Esquerda (Padrão)",
-      sideRight: "Direita (Espelho)",
+      sideLeft: "Esquerda (E)",
+      sideRight: "Direita (D – Espelho)",
+      sidePair: "Par: Esq. + Dir. (E+D)",
+      sideBarLbl: "Saída / Lado:",
+      sideBtnL: "Esq. (L)",
+      sideBtnR: "Dir. (R)",
+      sideBtnPair: "Par (L+R)",
       lblBeef: "Escala das hastes biônicas",
       lblWallScrew: "3× Parafuso parede Ø (fixo)",
       lblShelfScrew: "2× Parafuso madeira Ø (fixo)",
@@ -441,13 +476,15 @@
     },
     zh: {
       appTitle: "仿生层板托架设计工作室",
-      appBadge: "v2.5 • 离线PWA • 42mm偏置底板 • 3+2孔",
-      appBadgeDesktop: "v2.5 桌面版 • Rust 3D • 42mm偏置底板",
+      appBadge: "v2.6 • 离线PWA • 42mm偏置底板 • 左/右/成对",
+      appBadgeDesktop: "v2.6 桌面版 • Rust 3D • 42mm偏置底板",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载 .STL",
+      dlStlPair: "下载 .STL 成对 (L+R ZIP)",
       calcStl: "正在生成高精度 STL...",
       doneStl: "STL 已保存",
       dl3mf: "下载 .3MF",
+      dl3mfPair: "下载 .3MF 成对 (L+R)",
       calc3mf: "正在生成高精度 3MF...",
       done3mf: "3MF 已保存",
       nativeExporting: "Rust 原生 3D 导出中...",
@@ -473,8 +510,13 @@
       boardSagWarn: "跨度挠度偏大——建议增加托架数量或加厚板材！",
       advTitle: "高级微调（仿生筋粗细与螺丝孔径）",
       lblSide: "方向 (左/右)",
-      sideLeft: "左侧 (标准)",
-      sideRight: "右侧 (镜像)",
+      sideLeft: "左侧 (L)",
+      sideRight: "右侧 (R – 镜像)",
+      sidePair: "成对：左 + 右 (L+R)",
+      sideBarLbl: "输出 / 方向：",
+      sideBtnL: "左侧 (L)",
+      sideBtnR: "右侧 (R)",
+      sideBtnPair: "成对 (L+R)",
       lblBeef: "仿生圆筋粗细比例",
       lblWallScrew: "3× 墙面螺丝 Ø (固定)",
       lblShelfScrew: "2× 木螺丝 Ø (固定)",
@@ -526,13 +568,15 @@
     },
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
-      appBadge: "v2.5 • オフラインPWA • 42mm偏心フランジ • 3+2穴",
-      appBadgeDesktop: "v2.5 デスクトップ • Rust 3D • 42mm偏心",
+      appBadge: "v2.6 • オフラインPWA • 42mm偏心フランジ • 左/右/ペア",
+      appBadgeDesktop: "v2.6 デスクトップ • Rust 3D • 42mm偏心",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: ".STL を保存",
+      dlStlPair: ".STL ペア保存 (L+R ZIP)",
       calcStl: "高精度STLを生成中...",
       doneStl: "STL保存完了",
       dl3mf: ".3MF を保存",
+      dl3mfPair: ".3MF ペア保存 (L+R)",
       calc3mf: "高精度3MFを生成中...",
       done3mf: "3MF保存完了",
       nativeExporting: "Rust 3D 書き出し中...",
@@ -558,8 +602,13 @@
       boardSagWarn: "たわみ大：ブラケットを増やすか厚い板材を推奨！",
       advTitle: "詳細調整（リブ太さ・ネジ穴径）",
       lblSide: "向き (左/右)",
-      sideLeft: "左側 (標準)",
-      sideRight: "右側 (左右反転)",
+      sideLeft: "左側 (L)",
+      sideRight: "右側 (R – 反転)",
+      sidePair: "ペア：左＋右 (L+R)",
+      sideBarLbl: "出力 / 向き：",
+      sideBtnL: "左側 (L)",
+      sideBtnR: "右側 (R)",
+      sideBtnPair: "ペア (L+R)",
       lblBeef: "バイオニックリブ太さ倍率",
       lblWallScrew: "3× 壁ネジ径 Ø (固定)",
       lblShelfScrew: "2× 木ネジ径 Ø (固定)",
@@ -699,7 +748,9 @@
     const boardMatId = bmRef.id;
 
     const beefPct = clampNum(document.getElementById('inpBeef').value, 80, 135, 100) / 100.0;
-    const mirrorZ = document.getElementById('selSide').value === 'right';
+    const rawSide = document.getElementById('selSide').value;
+    const sideMode = (rawSide === 'right' || rawSide === 'pair') ? rawSide : 'left';
+    const mirrorZ = sideMode === 'right';
     const wallScrewD = clampNum(document.getElementById('inpWallScrew').value, 2.5, 10.0, 4.0);
     const shelfScrewD = clampNum(document.getElementById('inpShelfScrew').value, 2.0, 8.0, 2.5);
 
@@ -741,7 +792,7 @@
       shelfDepth, shelfLength, targetLoadKg, bracketCount,
       boardThick, boardRho, boardE, boardSigma, boardMatId, boardRgb: bmRef.rgb,
       boardMassKg, totalMassKg, boardSagMm, sigmaBoardMpa, clearSpanMm,
-      L, H, B, BFlange, mirrorZ, offsetZ, TPlate, sizeScale, loadScale,
+      L, H, B, BFlange, sideMode, mirrorZ, offsetZ, TPlate, sizeScale, loadScale,
       forcePerBracketN, momentNm, distFactor, wallScrewD, shelfScrewD,
       recWalls, recInfill
     };
@@ -835,15 +886,18 @@
     void main() {
       vec3 N = normalize(vNrm);
       vec3 V = normalize(uCamPos - vWorldPos);
-      vec3 L1 = normalize(vec3(0.38, 0.62, 0.72));
-      vec3 L2 = normalize(vec3(-0.62, 0.30, 0.55));
-      vec3 L3 = normalize(vec3(0.12, -0.45, -0.82));
+      vec3 upRef = abs(V.y) > 0.98 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+      vec3 camR = normalize(cross(upRef, V));
+      vec3 camU = normalize(cross(V, camR));
+      vec3 L1 = normalize(V * 0.72 + camR * 0.36 + camU * 0.58);
+      vec3 L2 = normalize(V * 0.54 - camR * 0.66 + camU * 0.24);
+      vec3 L3 = normalize(-V * 0.70 + camU * 0.60);
       float d1 = max(dot(N, L1), 0.0);
       float d2 = max(dot(N, L2), 0.0);
       float d3 = max(dot(N, L3), 0.0);
       float spec = pow(max(dot(N, normalize(L1 + V)), 0.0), 36.0);
       float rim = pow(1.0 - max(dot(N, V), 0.0), 2.8) * 0.16;
-      vec3 col = uColor * (0.24 + 0.56 * d1 + 0.24 * d2 + 0.14 * d3) + vec3(0.26) * spec + vec3(rim);
+      vec3 col = uColor * (0.24 + 0.54 * d1 + 0.24 * d2 + 0.14 * d3) + vec3(0.24) * spec + vec3(rim);
       gl_FragColor = vec4(col, 1.0);
     }
   `;
@@ -856,7 +910,7 @@
   }
 
   let prog = null, locPos = -1, locNrm = -1, uProj = null, uView = null, uModel = null, uColor = null, uCamPos = null;
-  let bracketVbo = null, boxVbo = null;
+  let bracketVboL = null, bracketVboR = null, boxVbo = null;
   let bracketVertCount = 0;
 
   if (gl) {
@@ -874,7 +928,8 @@
     uColor = gl.getUniformLocation(prog, 'uColor');
     uCamPos = gl.getUniformLocation(prog, 'uCamPos');
 
-    bracketVbo = gl.createBuffer();
+    bracketVboL = gl.createBuffer();
+    bracketVboR = gl.createBuffer();
     boxVbo = gl.createBuffer();
 
     (function initUnitCube() {
@@ -895,8 +950,7 @@
     })();
   }
 
-  function uploadMesh(mesh) {
-    if (!gl || !bracketVbo) return;
+  function uploadVbo(vbo, mesh) {
     const { verts, vnorm, tris, nt } = mesh;
     const buf = new Float32Array(nt * 3 * 6);
     let ptr = 0;
@@ -905,22 +959,34 @@
       buf[ptr++] = verts[vi]; buf[ptr++] = verts[vi + 1]; buf[ptr++] = verts[vi + 2];
       buf[ptr++] = vnorm[vi]; buf[ptr++] = vnorm[vi + 1]; buf[ptr++] = vnorm[vi + 2];
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER, bracketVbo);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, buf, gl.DYNAMIC_DRAW);
-    bracketVertCount = nt * 3;
+  }
+
+  function uploadMeshPair(meshL, meshR) {
+    if (!gl || !bracketVboL || !bracketVboR) return;
+    uploadVbo(bracketVboL, meshL);
+    uploadVbo(bracketVboR, meshR);
+    bracketVertCount = meshL.nt * 3;
   }
 
   let camYaw = 0.54, camPitch = -0.12, camDist = 445;
   let dragging = false, lx = 0, ly = 0;
 
   function resetCamera() {
-    const p = currentParams || { L: 300, shelfLength: 1000 };
+    const p = currentParams || { L: 300, shelfLength: 1000, sideMode: 'left' };
     if (viewMode === 'single') {
-      camYaw = 0.54; camPitch = -0.12; camDist = Math.max(290, p.L * 1.48);
+      if (p.sideMode === 'right') {
+        camYaw = Math.PI - 0.54; camPitch = -0.12; camDist = Math.max(290, p.L * 1.48);
+      } else if (p.sideMode === 'pair') {
+        camYaw = 0.96; camPitch = -0.11; camDist = Math.max(380, p.L * 1.72);
+      } else {
+        camYaw = 0.54; camPitch = -0.12; camDist = Math.max(290, p.L * 1.48);
+      }
     } else if (viewMode === 'assembly') {
       camYaw = 0.58; camPitch = -0.16; camDist = Math.max(580, p.shelfLength * 0.98);
     } else {
-      camYaw = 0.48; camPitch = 0.72; camDist = Math.max(340, p.L * 1.65);
+      camYaw = 0.48; camPitch = 0.72; camDist = Math.max(340, p.L * (p.sideMode === 'pair' ? 1.88 : 1.65));
     }
     drawScene();
   }
@@ -964,7 +1030,10 @@
     return new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0, tx,ty,tz,1]);
   }
   function mat4PrintBed(tx, ty, tz) {
-    return new Float32Array([1,0,0,0, 0,0,1,0, 0,-1,0,0, tx,ty,tz,1]);
+    return new Float32Array([1,0,0,0, 0,0,-1,0, 0,1,0,0, tx,ty,tz,1]);
+  }
+  function mat4PrintBedRot180(tx, ty, tz) {
+    return new Float32Array([-1,0,0,0, 0,0,1,0, 0,1,0,0, tx,ty,tz,1]);
   }
 
   function getBgRgb() {
@@ -994,9 +1063,15 @@
     const fil = FILAMENTS.find(f => f.id === selectedMatId) || FILAMENTS[2];
 
     const bMid = (p.BFlange || p.B || 50) * 0.5;
-    let tgt = [p.L * 0.36, p.H * 0.58, bMid];
+    const isPair = p.sideMode === 'pair';
+    const pairGap = Math.max(110, (p.BFlange || 42) * 2.8);
+    let tgt = isPair
+      ? [p.L * 0.36, p.H * 0.58, ((p.BFlange || 42) + pairGap) * 0.5]
+      : [p.L * 0.36, p.H * 0.58, bMid];
     if (viewMode === 'assembly') tgt = [p.shelfDepth * 0.42, p.H * 0.72, p.shelfLength * 0.5];
-    else if (viewMode === 'printbed') tgt = [p.L * 0.45, bMid, -p.H * 0.5];
+    else if (viewMode === 'printbed') {
+      tgt = isPair ? [p.L * 0.5 + 12, bMid, -p.H * 0.5 - 12] : [p.L * 0.45, bMid, -p.H * 0.5];
+    }
 
     const eye = [
       tgt[0] + camDist * Math.cos(camPitch) * Math.sin(camYaw),
@@ -1010,16 +1085,28 @@
     gl.uniform3fv(uCamPos, eye);
 
     if (viewMode === 'single') {
-      bindVbo(bracketVbo);
       gl.uniform3fv(uColor, fil.color);
-      gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, 0));
-      gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+      if (isPair) {
+        bindVbo(bracketVboL);
+        gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, 0));
+        gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+
+        bindVbo(bracketVboR);
+        gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, pairGap));
+        gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+      } else {
+        bindVbo(p.sideMode === 'right' ? bracketVboR : bracketVboL);
+        gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, 0));
+        gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+      }
     } else if (viewMode === 'assembly') {
-      bindVbo(bracketVbo);
       gl.uniform3fv(uColor, fil.color);
       const overhang = Math.min(120, p.shelfLength * 0.10);
       const spanTot = Math.max(40, p.shelfLength - 2 * overhang - (p.BFlange || p.B));
+      const splitIdx = Math.ceil(p.bracketCount / 2);
       for (let i = 0; i < p.bracketCount; i++) {
+        const useR = p.sideMode === 'right' || (isPair && i >= splitIdx);
+        bindVbo(useR ? bracketVboR : bracketVboL);
         const frac = p.bracketCount === 1 ? 0.5 : i / (p.bracketCount - 1);
         gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, overhang + frac * spanTot));
         gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
@@ -1030,15 +1117,27 @@
       gl.drawArrays(gl.TRIANGLES, 0, 36);
     } else {
       bindVbo(boxVbo);
-      const bed = Math.max(256, Math.ceil(Math.max(p.L, p.H) / 50) * 50 + 40);
+      const bedSpan = isPair ? Math.max(p.L + 24, p.H + 24) + 30 : Math.max(p.L, p.H);
+      const bed = Math.max(256, Math.ceil(bedSpan / 50) * 50 + 40);
       gl.uniform3fv(uColor, bg[0] > 0.5 ? [0.80, 0.82, 0.86] : [0.18, 0.20, 0.24]);
-      gl.uniformMatrix4fv(uModel, false, mat4ST(bed, 2.5, bed, -20, -2.5, -bed + 20));
+      const bedOffsetZ = isPair ? -bed + 12 : -bed + 20;
+      gl.uniformMatrix4fv(uModel, false, mat4ST(bed, 2.5, bed, -20, -2.5, bedOffsetZ));
       gl.drawArrays(gl.TRIANGLES, 0, 36);
 
-      bindVbo(bracketVbo);
       gl.uniform3fv(uColor, fil.color);
-      gl.uniformMatrix4fv(uModel, false, mat4PrintBed(0, 0, 0));
-      gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+      if (isPair) {
+        bindVbo(bracketVboL);
+        gl.uniformMatrix4fv(uModel, false, mat4PrintBed(0, 0, 0));
+        gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+
+        bindVbo(bracketVboR);
+        gl.uniformMatrix4fv(uModel, false, mat4PrintBedRot180(p.L + 24, 0, -(p.H + 24)));
+        gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+      } else {
+        bindVbo(p.sideMode === 'right' ? bracketVboR : bracketVboL);
+        gl.uniformMatrix4fv(uModel, false, mat4PrintBed(0, 0, 0));
+        gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+      }
     }
   }
 
@@ -1057,7 +1156,8 @@
       ['t_lblLoad','lblLoad'],['t_lblCount','lblCount'],['t_lblBoardThick','lblBoardThick'],
       ['t_lblBoardMat','lblBoardMat'],['t_matPropsHeader','matPropsHeader'],
       ['t_lblRho','lblRho'],['t_lblEMod','lblEMod'],['t_lblSigma','lblSigma'],
-      ['t_advTitle','advTitle'],['t_lblSide','lblSide'],['t_sideLeft','sideLeft'],['t_sideRight','sideRight'],
+      ['t_advTitle','advTitle'],['t_lblSide','lblSide'],['t_sideLeft','sideLeft'],['t_sideRight','sideRight'],['t_sidePair','sidePair'],
+      ['t_sideBarLbl','sideBarLbl'],['btnSideLeft','sideBtnL'],['btnSideRight','sideBtnR'],['btnSidePair','sideBtnPair'],
       ['t_lblBeef','lblBeef'],
       ['t_lblWallScrew','lblWallScrew'],['t_lblShelfScrew','lblShelfScrew'],
       ['t_tabSingle','tabSingle'],['t_tabAssembly','tabAssembly'],['t_tabBed','tabBed'],
@@ -1080,6 +1180,31 @@
 
   let meshTimer = null;
   let lastGeoSignature = '';
+  let exportBusy = false;
+
+  function syncSideUi(rawSide) {
+    const mode = (rawSide === 'right' || rawSide === 'pair') ? rawSide : 'left';
+    const selSide = document.getElementById('selSide');
+    if (selSide && selSide.value !== mode) selSide.value = mode;
+    document.querySelectorAll('.side-btn').forEach(btn => {
+      const active = btn.dataset.side === mode;
+      btn.className = active
+        ? 'side-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+        : 'side-btn px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
+    });
+    if (!exportBusy) {
+      const lblStl = document.getElementById('stlBtnLabel');
+      const lbl3mf = document.getElementById('threemfBtnLabel');
+      if (mode === 'pair') {
+        if (lblStl) lblStl.textContent = tr('dlStlPair');
+        if (lbl3mf) lbl3mf.textContent = tr('dl3mfPair');
+      } else {
+        const suf = mode === 'right' ? ' (R)' : ' (L)';
+        if (lblStl) lblStl.textContent = tr('dlStl') + suf;
+        if (lbl3mf) lbl3mf.textContent = tr('dl3mf') + suf;
+      }
+    }
+  }
 
   function renderBoardMechanicsInfo(mechEl, p, sagLimitMm, sagOk) {
     if (sagOk) {
@@ -1114,9 +1239,11 @@
     document.getElementById('valBeef').textContent = Math.round(clampNum(document.getElementById('inpBeef').value, 80, 135, 100)) + ' %';
     document.getElementById('boardWeightBadge').textContent = tr('boardBadge') + ': ' + p.boardMassKg.toFixed(1) + ' kg';
 
-    const dims = p.L + ' × ' + p.H + ' × ' + p.BFlange + ' mm (' + (p.mirrorZ ? 'R' : 'L') + ')';
+    const sideTag = p.sideMode === 'pair' ? 'L+R' : (p.mirrorZ ? 'R' : 'L');
+    const dims = p.L + ' × ' + p.H + ' × ' + p.BFlange + ' mm (' + sideTag + ')';
     document.getElementById('specDims').textContent = dims;
     document.getElementById('kpiDims').textContent = dims;
+    syncSideUi(p.sideMode);
     document.getElementById('specScrews').textContent = tr('screwOverlay', {
       w: p.wallScrewD.toFixed(1),
       s: p.shelfScrewD.toFixed(1),
@@ -1131,18 +1258,19 @@
     const sagOk = p.boardSagMm <= sagLimitMm && p.sigmaBoardMpa <= p.boardSigma;
     renderBoardMechanicsInfo(document.getElementById('boardMechanicsInfo'), p, sagLimitMm, sagOk);
 
-    const geoSig = p.L + '_' + p.H + '_' + p.B + '_' + p.BFlange + '_' + (p.mirrorZ ? 'R' : 'L') + '_' + p.TPlate + '_' + p.loadScale.toFixed(3) + '_' + p.wallScrewD + '_' + p.shelfScrewD;
+    const geoSig = p.L + '_' + p.H + '_' + p.B + '_' + p.BFlange + '_' + p.TPlate + '_' + p.loadScale.toFixed(3) + '_' + p.wallScrewD + '_' + p.shelfScrewD;
     const rebuildMesh = () => {
       if (geoSig !== lastGeoSignature || bracketVertCount === 0) {
         const t0 = performance.now();
         const step3 = Math.max(1.20, Math.min(1.55, p.L / 215));
-        const mesh = meshCore.generateTrue3DMesh(p, step3, 5);
-        lastVolumeCm3 = mesh.volCm3;
-        lastAreaCm2 = mesh.areaCm2;
+        const meshL = meshCore.generateTrue3DMesh(Object.assign({}, p, { mirrorZ: false }), step3, 5);
+        const meshR = meshCore.mirrorMeshZ(meshL, p.BFlange);
+        lastVolumeCm3 = meshL.volCm3;
+        lastAreaCm2 = meshL.areaCm2;
         lastGeoSignature = geoSig;
-        uploadMesh(mesh);
+        uploadMeshPair(meshL, meshR);
         const dt = Math.round(performance.now() - t0);
-        document.getElementById('meshStatus').textContent = mesh.nt.toLocaleString() + ' ' + tr('orbitHint') + ' (' + dt + ' ms)';
+        document.getElementById('meshStatus').textContent = meshL.nt.toLocaleString() + ' ' + tr('orbitHint') + ' (' + dt + ' ms)';
       }
       drawScene();
       renderSlicerAndMaterialTable(p, lastVolumeCm3, lastAreaCm2);
@@ -1267,9 +1395,23 @@
       'self.onmessage = function(e) {\n' +
       '  try {\n' +
       '    var d = e.data;\n' +
-      '    var mesh = core.generateTrue3DMesh(d.params, d.stepFine, 6);\n' +
-      '    var fileBuf = d.format === "3mf" ? core.build3mfBuffer(mesh, d.params) : core.buildBinaryStlBuffer(mesh, d.params);\n' +
-      '    self.postMessage({ ok: true, fileBuf: fileBuf, verts: mesh.verts, vnorm: mesh.vnorm, tris: mesh.tris, nv: mesh.nv, nt: mesh.nt, volCm3: mesh.volCm3, areaCm2: mesh.areaCm2 }, [fileBuf, mesh.verts.buffer, mesh.vnorm.buffer, mesh.tris.buffer]);\n' +
+      '    var pL = Object.assign({}, d.params, { mirrorZ: false });\n' +
+      '    var meshL = core.generateTrue3DMesh(pL, d.stepFine, 6);\n' +
+      '    var fileBuf;\n' +
+      '    if (d.params.sideMode === "pair") {\n' +
+      '      var meshR = core.mirrorMeshZ(meshL, d.params.BFlange);\n' +
+      '      fileBuf = d.format === "3mf"\n' +
+      '        ? core.build3mfPairBuffer(meshL, meshR, d.params)\n' +
+      '        : core.buildStlPairZipBuffer(meshL, meshR, d.params, d.baseName);\n' +
+      '    } else if (d.params.sideMode === "right") {\n' +
+      '      var meshOnlyR = core.mirrorMeshZ(meshL, d.params.BFlange);\n' +
+      '      fileBuf = d.format === "3mf"\n' +
+      '        ? core.build3mfBuffer(meshOnlyR, Object.assign({}, d.params, { mirrorZ: true }))\n' +
+      '        : core.buildBinaryStlBuffer(meshOnlyR, Object.assign({}, d.params, { mirrorZ: true }));\n' +
+      '    } else {\n' +
+      '      fileBuf = d.format === "3mf" ? core.build3mfBuffer(meshL, pL) : core.buildBinaryStlBuffer(meshL, pL);\n' +
+      '    }\n' +
+      '    self.postMessage({ ok: true, fileBuf: fileBuf, verts: meshL.verts, vnorm: meshL.vnorm, tris: meshL.tris, nv: meshL.nv, nt: meshL.nt, stepUsed: meshL.stepUsed, volCm3: meshL.volCm3, areaCm2: meshL.areaCm2 }, [fileBuf, meshL.verts.buffer, meshL.vnorm.buffer, meshL.tris.buffer]);\n' +
       '  } catch (err) {\n' +
       '    self.postMessage({ ok: false, error: err && err.message ? err.message : String(err) });\n' +
       '  }\n' +
@@ -1277,14 +1419,32 @@
     );
   }
 
-  function runExportInWorker(format, p) {
+  function runExportSync(format, p, stepFine, baseName) {
+    const pL = Object.assign({}, p, { mirrorZ: false });
+    const meshL = meshCore.generateTrue3DMesh(pL, stepFine, 6);
+    let fileBuf;
+    if (p.sideMode === 'pair') {
+      const meshR = meshCore.mirrorMeshZ(meshL, p.BFlange);
+      fileBuf = format === '3mf'
+        ? meshCore.build3mfPairBuffer(meshL, meshR, p)
+        : meshCore.buildStlPairZipBuffer(meshL, meshR, p, baseName);
+    } else if (p.sideMode === 'right') {
+      const meshR = meshCore.mirrorMeshZ(meshL, p.BFlange);
+      fileBuf = format === '3mf'
+        ? meshCore.build3mfBuffer(meshR, Object.assign({}, p, { mirrorZ: true }))
+        : meshCore.buildBinaryStlBuffer(meshR, Object.assign({}, p, { mirrorZ: true }));
+    } else {
+      fileBuf = format === '3mf' ? meshCore.build3mfBuffer(meshL, pL) : meshCore.buildBinaryStlBuffer(meshL, pL);
+    }
+    return { fileBuf, mesh: meshL };
+  }
+
+  function runExportInWorker(format, p, baseName) {
     const stepFine = Math.max(0.72, Math.min(0.95, p.L / 320));
     return new Promise((resolve, reject) => {
       if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') {
         try {
-          const mesh = meshCore.generateTrue3DMesh(p, stepFine, 6);
-          const fileBuf = format === '3mf' ? meshCore.build3mfBuffer(mesh, p) : meshCore.buildBinaryStlBuffer(mesh, p);
-          resolve({ fileBuf, mesh });
+          resolve(runExportSync(format, p, stepFine, baseName));
         } catch (err) {
           reject(err);
         }
@@ -1300,9 +1460,7 @@
       } catch (_workerBlocked) {
         if (workerUrl) URL.revokeObjectURL(workerUrl);
         try {
-          const mesh = meshCore.generateTrue3DMesh(p, stepFine, 6);
-          const fileBuf = format === '3mf' ? meshCore.build3mfBuffer(mesh, p) : meshCore.buildBinaryStlBuffer(mesh, p);
-          resolve({ fileBuf, mesh });
+          resolve(runExportSync(format, p, stepFine, baseName));
         } catch (err) {
           reject(err);
         }
@@ -1324,6 +1482,7 @@
             tris: ev.data.tris,
             nv: ev.data.nv,
             nt: ev.data.nt,
+            stepUsed: ev.data.stepUsed,
             volCm3: ev.data.volCm3,
             areaCm2: ev.data.areaCm2
           }
@@ -1334,7 +1493,7 @@
         URL.revokeObjectURL(workerUrl);
         reject(new Error(err && err.message ? err.message : 'Worker error'));
       };
-      worker.postMessage({ format, params: p, stepFine });
+      worker.postMessage({ format, params: p, stepFine, baseName });
     });
   }
 
@@ -1351,7 +1510,6 @@
     }, 1500);
   }
 
-  let exportBusy = false;
   async function handleExport(format) {
     if (exportBusy) return;
     exportBusy = true;
@@ -1373,6 +1531,7 @@
         const res = await window.__TAURI__.core.invoke('export_bracket_file', {
           request: {
             format,
+            exportPair: p.sideMode === 'pair',
             params: {
               shelfDepthMm: p.shelfDepth,
               targetLoadKg: p.targetLoadKg,
@@ -1385,43 +1544,50 @@
           }
         });
         if (!res || res.cancelled) {
-          lblStl.textContent = tr('dlStl');
-          lbl3mf.textContent = tr('dl3mf');
+          exportBusy = false;
+          syncSideUi(p.sideMode);
           return;
         }
         const sizeMb = (res.bytes / (1024 * 1024)).toFixed(1);
         const sec = (res.elapsedMs / 1000).toFixed(1);
         (is3mf ? lbl3mf : lblStl).textContent = tr(is3mf ? 'done3mf' : 'doneStl') + ' (' + sizeMb + ' MB • ' + sec + ' s)';
         setTimeout(() => {
-          lblStl.textContent = tr('dlStl');
-          lbl3mf.textContent = tr('dl3mf');
+          if (!exportBusy) syncSideUi((currentParams && currentParams.sideMode) || p.sideMode);
         }, 3500);
         return;
       }
 
-      const { fileBuf, mesh } = await runExportInWorker(format, p);
+      const sideBase = p.sideMode === 'pair' ? 'LR_Paar' : (p.mirrorZ ? 'R' : 'L');
+      const pairBase = 'bionischer_regalhalter_' + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sanitizeFilenamePart(p.targetLoadKg) + 'kg';
+      const base = 'bionischer_regalhalter_' + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sideBase + '_' + sanitizeFilenamePart(p.targetLoadKg) + 'kg';
+
+      const { fileBuf, mesh } = await runExportInWorker(format, p, pairBase);
+      const meshR = meshCore.mirrorMeshZ(mesh, p.BFlange);
       lastVolumeCm3 = mesh.volCm3;
       lastAreaCm2 = mesh.areaCm2;
-      uploadMesh(mesh);
+      uploadMeshPair(mesh, meshR);
       drawScene();
       document.getElementById('meshStatus').textContent = mesh.nt.toLocaleString() + ' ' + tr('orbitHint');
 
-      const base = 'bionischer_regalhalter_' + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + (p.mirrorZ ? 'R_' : 'L_') + sanitizeFilenamePart(p.targetLoadKg) + 'kg';
-      const filename = base + (is3mf ? '.3mf' : '.stl');
-      const mime = is3mf ? 'model/3mf' : 'model/stl';
+      let filename, mime;
+      if (p.sideMode === 'pair' && !is3mf) {
+        filename = base + '_STL.zip';
+        mime = 'application/zip';
+      } else {
+        filename = base + (is3mf ? '.3mf' : '.stl');
+        mime = is3mf ? 'model/3mf' : 'model/stl';
+      }
       triggerBinaryDownload(fileBuf, mime, filename);
 
       const sizeMb = (fileBuf.byteLength / (1024 * 1024)).toFixed(1);
       (is3mf ? lbl3mf : lblStl).textContent = tr(is3mf ? 'done3mf' : 'doneStl') + ' (' + sizeMb + ' MB)';
       setTimeout(() => {
-        lblStl.textContent = tr('dlStl');
-        lbl3mf.textContent = tr('dl3mf');
+        if (!exportBusy) syncSideUi((currentParams && currentParams.sideMode) || p.sideMode);
       }, 3000);
     } catch (_err) {
       (is3mf ? lbl3mf : lblStl).textContent = tr('workerErr');
       setTimeout(() => {
-        lblStl.textContent = tr('dlStl');
-        lbl3mf.textContent = tr('dl3mf');
+        if (!exportBusy) syncSideUi((currentParams && currentParams.sideMode) || 'left');
       }, 3000);
     } finally {
       btnStl.disabled = false;
@@ -1495,13 +1661,28 @@
     document.documentElement.lang = curLang;
     applyStaticTranslations();
     updateAll(false);
+    syncSideUi((currentParams && currentParams.sideMode) || document.getElementById('selSide').value);
   });
 
-  for (const id of ['inpDepth', 'inpLength', 'inpLoad', 'inpCount', 'selSide', 'inpBeef', 'inpWallScrew', 'inpShelfScrew']) {
+  for (const id of ['inpDepth', 'inpLength', 'inpLoad', 'inpCount', 'inpBeef', 'inpWallScrew', 'inpShelfScrew']) {
     const node = document.getElementById(id);
     node.addEventListener('input', () => updateAll(false));
     node.addEventListener('change', () => updateAll(false));
   }
+
+  document.getElementById('selSide').addEventListener('change', e => {
+    syncSideUi(e.target.value);
+    updateAll(false);
+    resetCamera();
+  });
+
+  document.querySelectorAll('.side-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      syncSideUi(btn.dataset.side);
+      updateAll(false);
+      resetCamera();
+    });
+  });
 
   document.querySelectorAll('.view-tab').forEach(btn => {
     btn.addEventListener('click', () => {

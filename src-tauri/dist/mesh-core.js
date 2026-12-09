@@ -494,6 +494,38 @@ function createBionicMeshCore() {
     };
   }
 
+  function mirrorMeshZ(mesh, bFlange) {
+    const bf = clamp(Number(bFlange), 10, 200, 42);
+    const verts = new Float32Array(mesh.verts.length);
+    const vnorm = new Float32Array(mesh.vnorm.length);
+    const tris = new Uint32Array(mesh.tris.length);
+
+    for (let i = 0; i < verts.length; i += 3) {
+      verts[i] = mesh.verts[i];
+      verts[i + 1] = mesh.verts[i + 1];
+      verts[i + 2] = bf - mesh.verts[i + 2];
+      vnorm[i] = mesh.vnorm[i];
+      vnorm[i + 1] = mesh.vnorm[i + 1];
+      vnorm[i + 2] = -mesh.vnorm[i + 2];
+    }
+    for (let t = 0; t < tris.length; t += 3) {
+      tris[t] = mesh.tris[t];
+      tris[t + 1] = mesh.tris[t + 2];
+      tris[t + 2] = mesh.tris[t + 1];
+    }
+
+    return {
+      verts: verts,
+      vnorm: vnorm,
+      tris: tris,
+      nv: mesh.nv,
+      nt: mesh.nt,
+      stepUsed: mesh.stepUsed,
+      volCm3: mesh.volCm3,
+      areaCm2: mesh.areaCm2
+    };
+  }
+
   function buildBinaryStlBuffer(mesh, p) {
     const triCount = mesh.nt;
     const buf = new ArrayBuffer(84 + triCount * 50);
@@ -677,11 +709,87 @@ function createBionicMeshCore() {
     ]);
   }
 
+  function append3mfObjectXml(parts, objId, objName, mesh) {
+    parts.push('    <object id="' + objId + '" name="' + objName + '" type="model">\n      <mesh>\n        <vertices>\n');
+    const verts = mesh.verts, tris = mesh.tris, nv = mesh.nv, nt = mesh.nt;
+    const vLines = new Array(nv);
+    for (let i = 0; i < nv; i++) {
+      const ix3 = i * 3;
+      vLines[i] = '          <vertex x="' + verts[ix3].toFixed(4) + '" y="' + verts[ix3 + 1].toFixed(4) + '" z="' + verts[ix3 + 2].toFixed(4) + '"/>\n';
+    }
+    parts.push(vLines.join(''));
+    parts.push('        </vertices>\n        <triangles>\n');
+    const tLines = new Array(nt);
+    for (let t = 0; t < nt; t++) {
+      const tx3 = t * 3;
+      tLines[t] = '          <triangle v1="' + tris[tx3] + '" v2="' + tris[tx3 + 1] + '" v3="' + tris[tx3 + 2] + '"/>\n';
+    }
+    parts.push(tLines.join(''));
+    parts.push('        </triangles>\n      </mesh>\n    </object>\n');
+  }
+
+  function build3mfPairBuffer(meshL, meshR, p) {
+    const contentTypesXml =
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+      '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+      '  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n' +
+      '</Types>\n';
+
+    const relsXml =
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+      '  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n' +
+      '</Relationships>\n';
+
+    const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
+    const gapZ = Math.round(bf + 20);
+    const parts = [];
+    parts.push(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
+      '  <metadata name="Title">Bionischer Regalhalter v2.6 Paar L+R (' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)</metadata>\n' +
+      '  <resources>\n'
+    );
+
+    append3mfObjectXml(parts, 1, 'Bionik_Regalhalter_Links', meshL);
+    append3mfObjectXml(parts, 2, 'Bionik_Regalhalter_Rechts', meshR);
+
+    parts.push(
+      '  </resources>\n' +
+      '  <build>\n' +
+      '    <item objectid="1"/>\n' +
+      '    <item objectid="2" transform="1 0 0 0 1 0 0 0 1 0 0 ' + gapZ + '"/>\n' +
+      '  </build>\n' +
+      '</model>\n'
+    );
+
+    return buildZipStoreBuffer([
+      { name: '[Content_Types].xml', data: contentTypesXml },
+      { name: '_rels/.rels', data: relsXml },
+      { name: '3D/3dmodel.model', data: parts.join('') }
+    ]);
+  }
+
+  function buildStlPairZipBuffer(meshL, meshR, p, baseName) {
+    const cleanBase = String(baseName || 'bionischer_regalhalter').replace(/[^a-zA-Z0-9_.-]/g, '') || 'bionischer_regalhalter';
+    const stlL = buildBinaryStlBuffer(meshL, Object.assign({}, p, { mirrorZ: false }));
+    const stlR = buildBinaryStlBuffer(meshR, Object.assign({}, p, { mirrorZ: true }));
+    return buildZipStoreBuffer([
+      { name: cleanBase + '_L.stl', data: new Uint8Array(stlL) },
+      { name: cleanBase + '_R.stl', data: new Uint8Array(stlR) }
+    ]);
+  }
+
   return {
     MAX_VOXELS: MAX_VOXELS,
     generateTrue3DMesh: generateTrue3DMesh,
+    mirrorMeshZ: mirrorMeshZ,
     buildBinaryStlBuffer: buildBinaryStlBuffer,
-    build3mfBuffer: build3mfBuffer
+    build3mfBuffer: build3mfBuffer,
+    build3mfPairBuffer: build3mfPairBuffer,
+    buildStlPairZipBuffer: buildStlPairZipBuffer,
+    buildZipStoreBuffer: buildZipStoreBuffer
   };
 }
 

@@ -270,6 +270,29 @@ pub fn generate_mesh(params: BracketParams, step_3d: f64, smooth_iters: usize) -
     })
 }
 
+pub fn mirror_mesh_z(mesh: &Mesh3D, b_flange: f64) -> Mesh3D {
+    let bf = b_flange as f32;
+    let verts = mesh
+        .verts
+        .iter()
+        .map(|v| Vec3f::new(v.x, v.y, bf - v.z))
+        .collect();
+    let tris = mesh
+        .tris
+        .iter()
+        .map(|&[i0, i1, i2]| [i0, i2, i1])
+        .collect();
+
+    Mesh3D {
+        verts,
+        tris,
+        vol_cm3: mesh.vol_cm3,
+        watertight: mesh.watertight,
+        boundary_edges: mesh.boundary_edges,
+        non_manifold_edges: mesh.non_manifold_edges,
+    }
+}
+
 pub fn write_binary_stl(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
     let file = File::create(path).map_err(|e| format!("Failed to create STL file: {e}"))?;
     let mut bw = BufWriter::with_capacity(65_536, file);
@@ -277,7 +300,7 @@ pub fn write_binary_stl(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result
     let mut hdr = [0_u8; 80];
     let side = if p.mirror_z { "R" } else { "L" };
     let title = format!(
-        "Bionischer Regalhalter v2.5 {:.0}x{:.0}x{:.0}mm ({} Side)",
+        "Bionischer Regalhalter v2.6 {:.0}x{:.0}x{:.0}mm ({} Side)",
         p.l, p.h, p.b_flange, side
     );
     let title_bytes = title.as_bytes();
@@ -306,7 +329,50 @@ pub fn write_binary_stl(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result
     Ok(84 + (mesh.tris.len() as u64) * 50)
 }
 
-pub fn write_3mf(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
+fn write_3mf_object<W: Write>(
+    bw: &mut W,
+    id: u32,
+    name: &str,
+    mesh: &Mesh3D,
+) -> Result<(), String> {
+    writeln!(
+        bw,
+        "    <object id=\"{}\" name=\"{}\" type=\"model\">\n      <mesh>\n        <vertices>",
+        id, name
+    )
+    .map_err(|e| e.to_string())?;
+
+    for v in &mesh.verts {
+        writeln!(
+            bw,
+            "          <vertex x=\"{:.4}\" y=\"{:.4}\" z=\"{:.4}\"/>",
+            v.x, v.y, v.z
+        )
+        .map_err(|e| e.to_string())?;
+    }
+
+    writeln!(bw, "        </vertices>\n        <triangles>").map_err(|e| e.to_string())?;
+    for &[i0, i1, i2] in &mesh.tris {
+        writeln!(
+            bw,
+            "          <triangle v1=\"{}\" v2=\"{}\" v3=\"{}\"/>",
+            i0, i1, i2
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    writeln!(
+        bw,
+        "        </triangles>\n      </mesh>\n    </object>"
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn write_3mf_with_objects(
+    path: &Path,
+    title: &str,
+    objects: &[(u32, &str, &Mesh3D, Option<String>)],
+) -> Result<u64, String> {
     let file = File::create(path).map_err(|e| format!("Failed to create 3MF file: {e}"))?;
     let mut zip = ZipWriter::new(file);
     let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
@@ -340,44 +406,68 @@ pub fn write_3mf(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, S
             bw,
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
              <model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n\
-             \x20 <metadata name=\"Title\">Bionischer Regalhalter v2.5 ({:.0}x{:.0}x{:.0}mm)</metadata>\n\
-             \x20 <resources>\n\
-             \x20   <object id=\"1\" type=\"model\">\n\
-             \x20     <mesh>\n\
-             \x20       <vertices>",
-            p.l, p.h, p.b_flange
+             \x20 <metadata name=\"Title\">{}</metadata>\n\
+             \x20 <resources>",
+            title
         )
         .map_err(|e| e.to_string())?;
 
-        for v in &mesh.verts {
-            writeln!(
-                bw,
-                "          <vertex x=\"{:.4}\" y=\"{:.4}\" z=\"{:.4}\"/>",
-                v.x, v.y, v.z
-            )
-            .map_err(|e| e.to_string())?;
+        for (id, name, mesh, _) in objects {
+            write_3mf_object(&mut bw, *id, name, mesh)?;
         }
 
-        writeln!(bw, "        </vertices>\n        <triangles>").map_err(|e| e.to_string())?;
-        for &[i0, i1, i2] in &mesh.tris {
-            writeln!(
-                bw,
-                "          <triangle v1=\"{}\" v2=\"{}\" v3=\"{}\"/>",
-                i0, i1, i2
-            )
-            .map_err(|e| e.to_string())?;
+        writeln!(bw, "  </resources>\n  <build>").map_err(|e| e.to_string())?;
+        for (id, _, _, transform) in objects {
+            if let Some(tf) = transform {
+                writeln!(bw, "    <item objectid=\"{}\" transform=\"{}\"/>", id, tf)
+                    .map_err(|e| e.to_string())?;
+            } else {
+                writeln!(bw, "    <item objectid=\"{}\"/>", id).map_err(|e| e.to_string())?;
+            }
         }
-        writeln!(
-            bw,
-            "        </triangles>\n      </mesh>\n    </object>\n  </resources>\n  <build>\n    <item objectid=\"1\"/>\n  </build>\n</model>"
-        )
-        .map_err(|e| e.to_string())?;
+        writeln!(bw, "  </build>\n</model>").map_err(|e| e.to_string())?;
         bw.flush().map_err(|e| e.to_string())?;
     }
 
     let finished = zip.finish().map_err(|e| e.to_string())?;
     let meta = finished.metadata().map_err(|e| e.to_string())?;
     Ok(meta.len())
+}
+
+pub fn write_3mf(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
+    let side = if p.mirror_z { "R" } else { "L" };
+    let title = format!(
+        "Bionischer Regalhalter v2.6 {} ({:.0}x{:.0}x{:.0}mm)",
+        side, p.l, p.h, p.b_flange
+    );
+    let obj_name = if p.mirror_z {
+        "Bionik_Regalhalter_Rechts"
+    } else {
+        "Bionik_Regalhalter_Links"
+    };
+    write_3mf_with_objects(path, &title, &[(1, obj_name, mesh, None)])
+}
+
+pub fn write_3mf_pair(
+    path: &Path,
+    mesh_l: &Mesh3D,
+    mesh_r: &Mesh3D,
+    p: &BracketParams,
+) -> Result<u64, String> {
+    let title = format!(
+        "Bionischer Regalhalter v2.6 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
+        p.l, p.h, p.b_flange
+    );
+    let gap_z = p.b_flange + 20.0;
+    let tf_r = format!("1 0 0 0 1 0 0 0 1 0 0 {:.2}", gap_z);
+    write_3mf_with_objects(
+        path,
+        &title,
+        &[
+            (1, "Bionik_Regalhalter_Links", mesh_l, None),
+            (2, "Bionik_Regalhalter_Rechts", mesh_r, Some(tf_r)),
+        ],
+    )
 }
 
 #[cfg(test)]
@@ -400,12 +490,18 @@ mod tests {
         let dir = std::env::temp_dir();
         let stl_path = dir.join("bionic_rust_test.stl");
         let mf_path = dir.join("bionic_rust_test.3mf");
+        let mf_pair_path = dir.join("bionic_rust_pair_test.3mf");
 
         let stl_bytes = write_binary_stl(&stl_path, &mesh, &p).expect("stl write");
         assert_eq!(stl_bytes, 84 + (mesh.tris.len() as u64) * 50);
 
         let mf_bytes = write_3mf(&mf_path, &mesh, &p).expect("3mf write");
         assert!(mf_bytes > 1000);
+
+        let mesh_r = mirror_mesh_z(&mesh, p.b_flange);
+        assert!(mesh_r.watertight, "mirrored mesh must stay watertight");
+        let mf_pair_bytes = write_3mf_pair(&mf_pair_path, &mesh, &mesh_r, &p).expect("3mf pair write");
+        assert!(mf_pair_bytes > mf_bytes);
 
         let mut hdr = [0_u8; 4];
         File::open(&mf_path)
@@ -414,8 +510,16 @@ mod tests {
             .unwrap();
         assert_eq!(&hdr, b"PK\x03\x04");
 
+        let mut hdr_pair = [0_u8; 4];
+        File::open(&mf_pair_path)
+            .unwrap()
+            .read_exact(&mut hdr_pair)
+            .unwrap();
+        assert_eq!(&hdr_pair, b"PK\x03\x04");
+
         let _ = std::fs::remove_file(stl_path);
         let _ = std::fs::remove_file(mf_path);
+        let _ = std::fs::remove_file(mf_pair_path);
     }
 
     #[test]
