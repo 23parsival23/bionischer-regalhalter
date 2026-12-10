@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v2.7 • Offline PWA • 2 Designs • L / R / Paar",
-      appBadgeDesktop: "v2.7 Desktop • Rust 3D • 2 Designs",
+      appBadge: "v2.8 • Offline PWA • 2 Designs • L / R / Paar",
+      appBadgeDesktop: "v2.8 Desktop • Rust 3D • 2 Designs",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -74,7 +74,7 @@
       resetCam: "Kamera zentrieren",
       screwOverlay: "3× Wand (Ø {w}, seitl. +{off} mm) • 2× Brett (Ø {s})",
       screwOverlayTopo: "2× Wand (Ø {w}, Kanal frei) • 2× Brett (Ø {s})",
-      orbitHint: "Dreiecke • Ziehen: 3D-Ansicht drehen",
+      orbitHint: "Dreiecke • Links: Drehen • Rechts/Shift: Schieben • Mausrad: Maus-Zoom",
       kpi1: "Halter-Maße (L×H×Flansch)",
       kpi2: "Biegemoment / Halter",
       kpi3: "Zugkraft oberer Dübel",
@@ -119,8 +119,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v2.7 • Offline PWA • 2 Designs • L / R / Pair",
-      appBadgeDesktop: "v2.7 Desktop • Rust 3D • 2 Designs",
+      appBadge: "v2.8 • Offline PWA • 2 Designs • L / R / Pair",
+      appBadgeDesktop: "v2.8 Desktop • Rust 3D • 2 Designs",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -177,7 +177,7 @@
       resetCam: "Center Camera",
       screwOverlay: "3× Wall (Ø {w}, side +{off} mm) • 2× Shelf (Ø {s})",
       screwOverlayTopo: "2× Wall (Ø {w}, clear channel) • 2× Shelf (Ø {s})",
-      orbitHint: "tris • Drag to orbit 3D view",
+      orbitHint: "tris • Left: Orbit • Right/Shift: Pan • Wheel: Cursor Zoom",
       kpi1: "Size (L×H×Flange)",
       kpi2: "Moment / Bracket",
       kpi3: "Top Wall Plug Pull",
@@ -222,8 +222,8 @@
     },
     es: {
       appTitle: "Estudio de Soporte Biónico",
-      appBadge: "v2.7 • PWA Offline • 2 Diseños • I / D / Par",
-      appBadgeDesktop: "v2.7 Escritorio • Rust 3D • 2 Diseños",
+      appBadge: "v2.8 • PWA Offline • 2 Diseños • I / D / Par",
+      appBadgeDesktop: "v2.8 Escritorio • Rust 3D • 2 Diseños",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar .STL",
       dlStlPair: "Par .STL (I+D ZIP)",
@@ -280,7 +280,7 @@
       resetCam: "Centrar cámara",
       screwOverlay: "3× Pared (Ø {w}, lat. +{off} mm) • 2× Estante (Ø {s})",
       screwOverlayTopo: "2× Pared (Ø {w}, canal libre) • 2× Estante (Ø {s})",
-      orbitHint: "triángulos • Arrastrar para rotar",
+      orbitHint: "triángulos • Izq.: Girar • Der./Shift: Mover • Rueda: Zoom al cursor",
       kpi1: "Dimensiones (L×A×Brida)",
       kpi2: "Momento / Soporte",
       kpi3: "Tracción taco sup.",
@@ -325,8 +325,8 @@
     },
     fr: {
       appTitle: "Studio d'Équerre Bionique",
-      appBadge: "v2.7 • PWA Hors-ligne • 2 Designs • G / D / Paire",
-      appBadgeDesktop: "v2.7 Bureau • Rust 3D • 2 Designs",
+      appBadge: "v2.8 • PWA Hors-ligne • 2 Designs • G / D / Paire",
+      appBadgeDesktop: "v2.8 Bureau • Rust 3D • 2 Designs",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger .STL",
       dlStlPair: "Paire .STL (G+D ZIP)",
@@ -383,7 +383,7 @@
       resetCam: "Centrer la caméra",
       screwOverlay: "3× Mur (Ø {w}, côté +{off} mm) • 2× Planche (Ø {s})",
       screwOverlayTopo: "2× Mur (Ø {w}, canal libre) • 2× Planche (Ø {s})",
-      orbitHint: "triangles • Glisser pour pivoter",
+      orbitHint: "triangles • Gauche : Pivoter • Droite/Shift : Déplacer • Molette : Zoom curseur",
       kpi1: "Dimensions (L×H×Bride)",
       kpi2: "Moment / Équerre",
       kpi3: "Traction cheville sup.",
@@ -428,8 +428,8 @@
     },
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
-      appBadge: "v2.7 • PWA Offline • 2 Designs • E / D / Par",
-      appBadgeDesktop: "v2.7 Desktop • Rust 3D • 2 Designs",
+      appBadge: "v2.8 • PWA Offline • 2 Designs • E / D / Par",
+      appBadgeDesktop: "v2.8 Desktop • Rust 3D • 2 Designs",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar .STL",
       dlStlPair: "Par .STL (E+D ZIP)",
@@ -486,7 +486,7 @@
       resetCam: "Centralizar câmera",
       screwOverlay: "3× Parede (Ø {w}, lat. +{off} mm) • 2× Tábua (Ø {s})",
       screwOverlayTopo: "2× Parede (Ø {w}, canal livre) • 2× Tábua (Ø {s})",
-      orbitHint: "triângulos • Arraste para girar",
+      orbitHint: "triângulos • Esq.: Girar • Dir./Shift: Mover • Roda: Zoom no cursor",
       kpi1: "Dimensões (C×A×Flange)",
       kpi2: "Momento / Suporte",
       kpi3: "Tração bucha sup.",
@@ -531,8 +531,8 @@
     },
     zh: {
       appTitle: "仿生层板托架设计工作室",
-      appBadge: "v2.7 • 离线PWA • 双造型设计 • 左/右/成对",
-      appBadgeDesktop: "v2.7 桌面版 • Rust 3D • 双造型设计",
+      appBadge: "v2.8 • 离线PWA • 双造型设计 • 左/右/成对",
+      appBadgeDesktop: "v2.8 桌面版 • Rust 3D • 双造型设计",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载 .STL",
       dlStlPair: "下载 .STL 成对 (L+R ZIP)",
@@ -589,7 +589,7 @@
       resetCam: "重置视角",
       screwOverlay: "3× 墙孔 (Ø {w}, 侧移 +{off} mm) • 2× 板孔 (Ø {s})",
       screwOverlayTopo: "2× 墙孔 (Ø {w}, 畅通批头通道) • 2× 板孔 (Ø {s})",
-      orbitHint: "三角面 • 拖动旋转 3D 视图",
+      orbitHint: "三角面 • 左键旋转 • 右键/Shift平移 • 滚轮以鼠标为中心缩放",
       kpi1: "托架尺寸 (长×高×底板)",
       kpi2: "单只弯矩",
       kpi3: "上部膨胀塞拉力",
@@ -634,8 +634,8 @@
     },
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
-      appBadge: "v2.7 • オフラインPWA • 2デザイン • 左/右/ペア",
-      appBadgeDesktop: "v2.7 デスクトップ • Rust 3D • 2デザイン",
+      appBadge: "v2.8 • オフラインPWA • 2デザイン • 左/右/ペア",
+      appBadgeDesktop: "v2.8 デスクトップ • Rust 3D • 2デザイン",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: ".STL を保存",
       dlStlPair: ".STL ペア保存 (L+R ZIP)",
@@ -692,7 +692,7 @@
       resetCam: "カメラをリセット",
       screwOverlay: "3× 壁穴 (Ø {w}, +{off} mm) • 2× 棚穴 (Ø {s})",
       screwOverlayTopo: "2× 壁穴 (Ø {w}, 工具クリア) • 2× 棚穴 (Ø {s})",
-      orbitHint: "ポリゴン • ドラッグで3D回転",
+      orbitHint: "ポリゴン • 左ドラッグ: 回転 • 右/Shift: 移動 • ホイール: カーソル中心ズーム",
       kpi1: "寸法 (奥行×高×フランジ)",
       kpi2: "曲げモーメント/個",
       kpi3: "上部アンカー引抜力",
@@ -1070,11 +1070,57 @@
     bracketVertCount = meshL.nt * 3;
   }
 
+  const CAM_FOV = 0.64;
+  const TAN_HALF_FOV = Math.tan(CAM_FOV * 0.5);
   let camYaw = 0.54, camPitch = -0.12, camDist = 445;
-  let dragging = false, lx = 0, ly = 0;
+  let camPan = [0, 0, 0];
+  let dragMode = null, lx = 0, ly = 0;
+
+  function getBaseTarget(p) {
+    const bMid = (p.BFlange || p.B || 50) * 0.5;
+    const isPair = p.sideMode === 'pair';
+    const pairGap = Math.max(110, (p.BFlange || 42) * 2.8);
+    if (viewMode === 'assembly') return [p.shelfDepth * 0.42, p.H * 0.72, p.shelfLength * 0.5];
+    if (viewMode === 'printbed') {
+      return isPair ? [p.L * 0.5 + 12, bMid, -p.H * 0.5 - 12] : [p.L * 0.45, bMid, -p.H * 0.5];
+    }
+    return isPair
+      ? [p.L * 0.36, p.H * 0.58, ((p.BFlange || 42) + pairGap) * 0.5]
+      : [p.L * 0.36, p.H * 0.58, bMid];
+  }
+
+  function getCameraState(aspect) {
+    const p = currentParams || { L: 300, H: 205, B: 30, BFlange: 42, shelfDepth: 300, shelfLength: 1000, sideMode: 'left' };
+    const baseTgt = getBaseTarget(p);
+    const tgt = [baseTgt[0] + camPan[0], baseTgt[1] + camPan[1], baseTgt[2] + camPan[2]];
+    const eye = [
+      tgt[0] + camDist * Math.cos(camPitch) * Math.sin(camYaw),
+      tgt[1] + camDist * Math.sin(camPitch),
+      tgt[2] + camDist * Math.cos(camPitch) * Math.cos(camYaw)
+    ];
+    let zx = eye[0] - tgt[0], zy = eye[1] - tgt[1], zz = eye[2] - tgt[2];
+    const zl = Math.hypot(zx, zy, zz) || 1; zx /= zl; zy /= zl; zz /= zl;
+    let xx = zz, xy = 0, xz = -zx; // cross([0,1,0], zAxis)
+    const xl = Math.hypot(xx, xy, xz) || 1; xx /= xl; xy /= xl; xz /= xl;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    const halfH = camDist * TAN_HALF_FOV;
+    const halfW = halfH * aspect;
+    return { tgt, eye, xAxis: [xx, xy, xz], yAxis: [yx, yy, yz], halfW, halfH };
+  }
+
+  function clampCamPan() {
+    const p = currentParams || { L: 300, H: 205, shelfLength: 1000 };
+    const maxPan = Math.max(320, Math.max(p.L || 300, p.H || 205, p.shelfLength || 0) * 1.4);
+    const len = Math.hypot(camPan[0], camPan[1], camPan[2]);
+    if (len > maxPan) {
+      const s = maxPan / len;
+      camPan[0] *= s; camPan[1] *= s; camPan[2] *= s;
+    }
+  }
 
   function resetCamera() {
     const p = currentParams || { L: 300, shelfLength: 1000, sideMode: 'left' };
+    camPan = [0, 0, 0];
     if (viewMode === 'single') {
       if (p.sideMode === 'right') {
         camYaw = Math.PI - 0.54; camPitch = -0.12; camDist = Math.max(290, p.L * 1.48);
@@ -1091,21 +1137,55 @@
     drawScene();
   }
 
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('dblclick', resetCamera);
   canvas.addEventListener('pointerdown', e => {
-    dragging = true; lx = e.clientX; ly = e.clientY;
+    dragMode = (e.button === 1 || e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+    lx = e.clientX; ly = e.clientY;
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    camYaw -= (e.clientX - lx) * 0.009;
-    camPitch = Math.max(-1.35, Math.min(1.40, camPitch + (e.clientY - ly) * 0.009));
+    if (!dragMode) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    if (dragMode === 'pan') {
+      const rect = canvas.getBoundingClientRect();
+      const asp = Math.max(0.1, rect.width / Math.max(1, rect.height));
+      const cam = getCameraState(asp);
+      const worldPerPx = (2 * camDist * TAN_HALF_FOV) / Math.max(1, rect.height);
+      camPan[0] += (-cam.xAxis[0] * dx + cam.yAxis[0] * dy) * worldPerPx;
+      camPan[1] += (-cam.xAxis[1] * dx + cam.yAxis[1] * dy) * worldPerPx;
+      camPan[2] += (-cam.xAxis[2] * dx + cam.yAxis[2] * dy) * worldPerPx;
+      clampCamPan();
+    } else {
+      camYaw -= dx * 0.009;
+      camPitch = Math.max(-1.35, Math.min(1.40, camPitch + dy * 0.009));
+    }
     lx = e.clientX; ly = e.clientY;
     drawScene();
   });
-  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointerup', () => { dragMode = null; });
+  canvas.addEventListener('pointercancel', () => { dragMode = null; });
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
-    camDist = Math.max(110, Math.min(2800, camDist * (1 + e.deltaY * 0.001)));
+    const rect = canvas.getBoundingClientRect();
+    const cw = Math.max(1, rect.width), ch = Math.max(1, rect.height);
+    const ndcX = ((e.clientX - rect.left) / cw) * 2 - 1;
+    const ndcY = 1 - ((e.clientY - rect.top) / ch) * 2;
+    const cam = getCameraState(Math.max(0.1, cw / ch));
+    const dy = Math.max(-180, Math.min(180, e.deltaY));
+    const factor = Math.exp(dy * 0.0014);
+    const newDist = Math.max(35, Math.min(2800, camDist * factor));
+    const shiftFrac = 1 - (newDist / camDist);
+    if (Math.abs(shiftFrac) > 1e-7) {
+      const offX = cam.xAxis[0] * (ndcX * cam.halfW) + cam.yAxis[0] * (ndcY * cam.halfH);
+      const offY = cam.xAxis[1] * (ndcX * cam.halfW) + cam.yAxis[1] * (ndcY * cam.halfH);
+      const offZ = cam.xAxis[2] * (ndcX * cam.halfW) + cam.yAxis[2] * (ndcY * cam.halfH);
+      camPan[0] += offX * shiftFrac;
+      camPan[1] += offY * shiftFrac;
+      camPan[2] += offZ * shiftFrac;
+      clampCamPan();
+      camDist = newDist;
+    }
     drawScene();
   }, { passive: false });
 
@@ -1165,22 +1245,12 @@
     const bMid = (p.BFlange || p.B || 50) * 0.5;
     const isPair = p.sideMode === 'pair';
     const pairGap = Math.max(110, (p.BFlange || 42) * 2.8);
-    let tgt = isPair
-      ? [p.L * 0.36, p.H * 0.58, ((p.BFlange || 42) + pairGap) * 0.5]
-      : [p.L * 0.36, p.H * 0.58, bMid];
-    if (viewMode === 'assembly') tgt = [p.shelfDepth * 0.42, p.H * 0.72, p.shelfLength * 0.5];
-    else if (viewMode === 'printbed') {
-      tgt = isPair ? [p.L * 0.5 + 12, bMid, -p.H * 0.5 - 12] : [p.L * 0.45, bMid, -p.H * 0.5];
-    }
-
-    const eye = [
-      tgt[0] + camDist * Math.cos(camPitch) * Math.sin(camYaw),
-      tgt[1] + camDist * Math.sin(camPitch),
-      tgt[2] + camDist * Math.cos(camPitch) * Math.cos(camYaw)
-    ];
+    const cam = getCameraState(w / h);
+    const tgt = cam.tgt;
+    const eye = cam.eye;
 
     gl.useProgram(prog);
-    gl.uniformMatrix4fv(uProj, false, mat4Persp(0.64, w / h, 5, 7000));
+    gl.uniformMatrix4fv(uProj, false, mat4Persp(CAM_FOV, w / h, 1.5, 7000));
     gl.uniformMatrix4fv(uView, false, mat4Look(eye, tgt, [0, 1, 0]));
     gl.uniform3fv(uCamPos, eye);
 

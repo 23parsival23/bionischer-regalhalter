@@ -269,19 +269,19 @@ namespace BionicShelfGenerator
         }
 
         private static readonly double[,] TopoRawSegs = {
-            {4.0,  11.0, 13.4, 4.7,   24.0,  27.0, 12.0, 4.4},
-            {24.0, 27.0, 12.0, 4.4,   50.0,  48.0,  7.6, 4.8},
-            {50.0, 48.0,  7.6, 4.8,   78.0,  69.0,  2.0, 5.8},
-            {78.0, 69.0,  2.0, 5.8,  104.0,  90.0,  2.4, 6.2},
-            {104.0, 90.0, 2.4, 6.2,  130.0, 112.0, 10.6, 4.5},
-            {130.0,112.0,10.6, 4.5,  156.0, 133.0, 12.2, 4.2},
-            {156.0,133.0,12.2, 4.2,  174.0, 146.0, 12.8, 4.3},
-            {27.0, 133.0, 12.4, 3.8,   66.0, 104.0, 11.6, 3.7},
-            {66.0, 104.0, 11.6, 3.7,   94.0,  97.0, 10.0, 4.0},
-            {94.0,  97.0, 10.0, 4.0,  104.0,  90.0,  3.4, 5.3},
-            {67.0, 104.0, 11.6, 2.8,   75.0, 146.0, 12.4, 3.1},
-            {94.0,  97.0, 10.4, 3.0,  107.0, 146.0, 12.2, 3.2},
-            {120.0,105.0, 10.8, 3.0,  137.0, 146.0, 12.2, 3.1}
+            {  4.5,  17.5, 13.0, 4.80,   24.0,  31.0, 10.2, 4.80},
+            { 24.0,  31.0, 10.2, 4.80,   46.0,  48.0,  4.8, 5.60},
+            { 46.0,  48.0,  4.8, 5.60,   74.0,  70.0,  1.8, 6.60},
+            { 74.0,  70.0,  1.8, 6.60,  102.0,  91.0,  2.2, 7.00},
+            {102.0,  91.0,  2.2, 7.00,  128.0, 112.0,  9.6, 4.20},
+            {128.0, 112.0,  9.6, 4.20,  153.0, 132.0, 10.6, 3.80},
+            {153.0, 132.0, 10.6, 3.80,  175.0, 146.0, 12.2, 4.00},
+            { 29.0, 130.0, 11.6, 3.40,   69.0, 104.0, 10.8, 3.30},
+            { 69.0, 104.0, 10.8, 3.30,   96.0,  97.0,  9.8, 3.70},
+            { 96.0,  97.0,  9.8, 3.70,  102.0,  91.0,  3.2, 5.20},
+            { 69.0, 104.0, 10.8, 2.35,   75.0, 146.0, 11.4, 2.65},
+            { 96.0,  97.0,  9.8, 2.55,  108.0, 146.0, 11.0, 2.85},
+            {121.0, 106.0,  9.6, 2.45,  136.0, 146.0, 10.8, 2.75}
         };
 
         private float[] BuildTopologyGrid(double step, out int nx, out int ny, out int nz,
@@ -321,8 +321,8 @@ namespace BionicShelfGenerator
                 double rb = TopoRawSegs[s, 7] * rScale;
                 double azRaw = TopoRawSegs[s, 2] * sz;
                 double bzRaw = TopoRawSegs[s, 6] * sz;
-                double az = TopoRawSegs[s, 2] >= 11.5 ? Math.Min(hwFlange - ra - 0.25, Math.Max(azRaw, rClearReq + ra * 0.95)) : azRaw;
-                double bz = TopoRawSegs[s, 6] >= 11.5 ? Math.Min(hwFlange - rb - 0.25, Math.Max(bzRaw, rClearReq + rb * 0.95)) : bzRaw;
+                double az = TopoRawSegs[s, 2] >= 12.2 ? Math.Min(hwFlange - ra - 0.25, Math.Max(azRaw, rClearReq + ra * 0.95)) : azRaw;
+                double bz = TopoRawSegs[s, 6] >= 12.2 ? Math.Min(hwFlange - rb - 0.25, Math.Max(bzRaw, rClearReq + rb * 0.95)) : bzRaw;
                 double ax = TopoRawSegs[s, 0] * sx, ay = TopoRawSegs[s, 1] * sy;
                 double bx = TopoRawSegs[s, 4] * sx, by = TopoRawSegs[s, 5] * sy;
                 double pad = Math.Max(ra, rb) + kNode + kRoot + 2.0;
@@ -337,12 +337,13 @@ namespace BionicShelfGenerator
                 };
             }
 
-            double gAx = 4.5 * sx, gAy = 113.0 * sy, gBx = 45.0 * sx, gBy = 146.0 * sy;
+            double gAx = 4.5 * sx, gAy = 114.0 * sy, gBx = 44.0 * sx, gBy = 146.0 * sy;
             double gLen = Math.Sqrt((gBx - gAx) * (gBx - gAx) + (gBy - gAy) * (gBy - gAy));
             if (gLen < 1e-6) gLen = 1.0;
+            double gInvLen2 = 1.0 / (gLen * gLen);
             double gNx = (gBy - gAy) / gLen, gNy = -(gBx - gAx) / gLen;
             double hGussetMax = 3.0 * rScale;
-            double zGusset = Math.Min(hwFlange - hGussetMax - 0.3, Math.Max(12.4 * sz, rClearReq + hGussetMax * 0.95));
+            double zGusset = Math.Min(hwFlange - hGussetMax - 0.3, Math.Max(12.2 * sz, rClearReq + hGussetMax * 0.92));
             double gPad = kNode + kRoot + 4.0;
 
             int nxL = nx, nyL = ny, nzL = nz;
@@ -413,7 +414,9 @@ namespace BionicShelfGenerator
                             double g0p = 1e6, g0m = 1e6, g1 = 1e6, g2 = 1e6, g3 = 1e6, g4 = 1e6, g5 = 1e6;
                             if ((mask & (1 << 13)) != 0)
                             {
-                                double dHyp = (x - gAx) * gNx + (y - gAy) * gNy;
+                                double tHypRaw = ((x - gAx) * (gBx - gAx) + (y - gAy) * (gBy - gAy)) * gInvLen2;
+                                double tHyp = tHypRaw < 0.0 ? 0.0 : (tHypRaw > 1.0 ? 1.0 : tHypRaw);
+                                double dHyp = (x - gAx) * gNx + (y - gAy) * gNy + 3.2 * sx * 4.0 * tHyp * (1.0 - tHyp);
                                 double dTri2D = Math.Max(-x, Math.Max(y - H, dHyp));
                                 double dIn = Math.Max(0.0, -dHyp);
                                 double rimBump = 0.85 * Math.Exp(-Math.Pow((dIn - 2.5 * sx) / (4.5 * sx), 2.0));

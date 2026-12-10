@@ -1,4 +1,4 @@
-/* Bionik-Regalhalter Studio v2.2 - Hardened 3D SDF & Marching Cubes Mesh Core
+/* Bionik-Regalhalter Studio v2.8 - Hardened 3D SDF & Marching Cubes Mesh Core
  * Self-contained factory so it runs cleanly on the main thread, inside a Blob Web Worker,
  * under file:// double-click, and under strict CSP without eval or external scripts.
  */
@@ -127,21 +127,21 @@ function createBionicMeshCore() {
 
   const TOPO_RAW_SEGS = [
     // Group 0: Main 3D Double-Wishbone Compression Arch (7 continuous C1 segments, indices 0..6)
-    [4.0,  11.0, 13.4, 4.7,   24.0,  27.0, 12.0, 4.4],
-    [24.0, 27.0, 12.0, 4.4,   50.0,  48.0,  7.6, 4.8],
-    [50.0, 48.0,  7.6, 4.8,   78.0,  69.0,  2.0, 5.8],
-    [78.0, 69.0,  2.0, 5.8,  104.0,  90.0,  2.4, 6.2],
-    [104.0, 90.0, 2.4, 6.2,  130.0, 112.0, 10.6, 4.5],
-    [130.0,112.0,10.6, 4.5,  156.0, 133.0, 12.2, 4.2],
-    [156.0,133.0,12.2, 4.2,  174.0, 146.0, 12.8, 4.3],
+    [  4.5,  17.5, 13.0, 4.80,   24.0,  31.0, 10.2, 4.80],
+    [ 24.0,  31.0, 10.2, 4.80,   46.0,  48.0,  4.8, 5.60],
+    [ 46.0,  48.0,  4.8, 5.60,   74.0,  70.0,  1.8, 6.60],
+    [ 74.0,  70.0,  1.8, 6.60,  102.0,  91.0,  2.2, 7.00],
+    [102.0,  91.0,  2.2, 7.00,  128.0, 112.0,  9.6, 4.20],
+    [128.0, 112.0,  9.6, 4.20,  153.0, 132.0, 10.6, 3.80],
+    [153.0, 132.0, 10.6, 3.80,  175.0, 146.0, 12.2, 4.00],
     // Group 2: Tension V-Branch emerging from sculpted solid corner gusset (indices 7..9)
-    [27.0, 133.0, 12.4, 3.8,   66.0, 104.0, 11.6, 3.7],
-    [66.0, 104.0, 11.6, 3.7,   94.0,  97.0, 10.0, 4.0],
-    [94.0,  97.0, 10.0, 4.0,  104.0,  90.0,  3.4, 5.3],
-    // Group 3..5: 3 Sleek Inclined Twin-Rib Columns under Shelf (indices 10..12)
-    [67.0, 104.0, 11.6, 2.8,   75.0, 146.0, 12.4, 3.1],
-    [94.0,  97.0, 10.4, 3.0,  107.0, 146.0, 12.2, 3.2],
-    [120.0,105.0, 10.8, 3.0,  137.0, 146.0, 12.2, 3.1]
+    [ 29.0, 130.0, 11.6, 3.40,   69.0, 104.0, 10.8, 3.30],
+    [ 69.0, 104.0, 10.8, 3.30,   96.0,  97.0,  9.8, 3.70],
+    [ 96.0,  97.0,  9.8, 3.70,  102.0,  91.0,  3.2, 5.20],
+    // Group 3..5: 3 Slender Inclined Twin-Rib Columns under Shelf (indices 10..12)
+    [ 69.0, 104.0, 10.8, 2.35,   75.0, 146.0, 11.4, 2.65],
+    [ 96.0,  97.0,  9.8, 2.55,  108.0, 146.0, 11.0, 2.85],
+    [121.0, 106.0,  9.6, 2.45,  136.0, 146.0, 10.8, 2.75]
   ];
 
   function generateTrue3DMesh(p, rawStep3D, rawSmoothIters) {
@@ -206,8 +206,8 @@ function createBionicMeshCore() {
         const rb = s[7] * rScale;
         const azRaw = s[2] * sz;
         const bzRaw = s[6] * sz;
-        const az = s[2] >= 11.5 ? Math.min(hwFlange - ra - 0.25, Math.max(azRaw, rClearReq + ra * 0.95)) : azRaw;
-        const bz = s[6] >= 11.5 ? Math.min(hwFlange - rb - 0.25, Math.max(bzRaw, rClearReq + rb * 0.95)) : bzRaw;
+        const az = s[2] >= 12.2 ? Math.min(hwFlange - ra - 0.25, Math.max(azRaw, rClearReq + ra * 0.95)) : azRaw;
+        const bz = s[6] >= 12.2 ? Math.min(hwFlange - rb - 0.25, Math.max(bzRaw, rClearReq + rb * 0.95)) : bzRaw;
         const ax = s[0] * sx, ay = s[1] * sy;
         const bx = s[4] * sx, by = s[5] * sy;
         const pad = Math.max(ra, rb) + kNode + kRoot + 2.0;
@@ -222,11 +222,12 @@ function createBionicMeshCore() {
       });
 
       // Solid sculpted twin upper corner gusset geometry
-      const gAx = 4.5 * sx, gAy = 113.0 * sy, gBx = 45.0 * sx, gBy = 146.0 * sy;
+      const gAx = 4.5 * sx, gAy = 114.0 * sy, gBx = 44.0 * sx, gBy = 146.0 * sy;
       const gLen = Math.hypot(gBx - gAx, gBy - gAy) || 1.0;
+      const gInvLen2 = 1.0 / (gLen * gLen);
       const gNx = (gBy - gAy) / gLen, gNy = -(gBx - gAx) / gLen;
       const hGussetMax = 3.0 * rScale;
-      const zGusset = Math.min(hwFlange - hGussetMax - 0.3, Math.max(12.4 * sz, rClearReq + hGussetMax * 0.95));
+      const zGusset = Math.min(hwFlange - hGussetMax - 0.3, Math.max(12.2 * sz, rClearReq + hGussetMax * 0.92));
       const gPad = kNode + kRoot + 4.0;
 
       const segMask = new Uint16Array(n2D);
@@ -281,7 +282,9 @@ function createBionicMeshCore() {
             if (mask !== 0) {
               let g0p = 1e6, g0m = 1e6, g1 = 1e6, g2 = 1e6, g3 = 1e6, g4 = 1e6, g5 = 1e6;
               if ((mask & (1 << 13)) !== 0) {
-                const dHyp = (x - gAx) * gNx + (y - gAy) * gNy;
+                const tHypRaw = ((x - gAx) * (gBx - gAx) + (y - gAy) * (gBy - gAy)) * gInvLen2;
+                const tHyp = tHypRaw < 0.0 ? 0.0 : (tHypRaw > 1.0 ? 1.0 : tHypRaw);
+                const dHyp = (x - gAx) * gNx + (y - gAy) * gNy + 3.2 * sx * 4.0 * tHyp * (1.0 - tHyp);
                 const dTri2D = Math.max(-x, Math.max(y - H, dHyp));
                 const dIn = Math.max(0.0, -dHyp);
                 const rimBump = 0.85 * Math.exp(-Math.pow((dIn - 2.5 * sx) / (4.5 * sx), 2.0));
