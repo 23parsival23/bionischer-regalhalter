@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v3.1 • Offline PWA • 3 Designs • 3D-FEM
+            v3.2 • Offline PWA • 3 Designs • 3D-FEM
           </span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -326,11 +326,20 @@
               </select>
             </div>
             <div class="space-y-0.5">
-              <label for="selFemInfill" id="t_femInfillLbl" class="block text-[var(--muted-foreground)] truncate">FDM-Füllung</label>
-              <select id="selFemInfill" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
-                <option value="std" selected id="t_femInfillStd">Standard (4W / 35%)</option>
-                <option value="strong" id="t_femInfillStrong">Stark (6W / 50%)</option>
-                <option value="solid" id="t_femInfillSolid">Massiv (100 %)</option>
+              <label for="selFemInfillPattern" id="t_femInfillPatLbl" class="block text-[var(--muted-foreground)] truncate">Infill-Muster</label>
+              <select id="selFemInfillPattern" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="gyroid" selected id="t_pat_gyroid">Gyroid (3D-Isotrop)</option>
+                <option value="cubic" id="t_pat_cubic">Kubisch (Cubic 3D)</option>
+                <option value="adaptive_cubic" id="t_pat_adaptive_cubic">Adaptiv Kubisch</option>
+                <option value="triangles" id="t_pat_triangles">Dreiecke (Max XY)</option>
+                <option value="tri_hexagon" id="t_pat_tri_hexagon">Tri-Hexagon</option>
+                <option value="grid" id="t_pat_grid">Gitter (Grid)</option>
+                <option value="honeycomb" id="t_pat_honeycomb">Waben (Honeycomb 2D)</option>
+                <option value="honeycomb3d" id="t_pat_honeycomb3d">3D-Waben (3D Honeycomb)</option>
+                <option value="rectilinear" id="t_pat_rectilinear">Geradlinig / Linien</option>
+                <option value="concentric" id="t_pat_concentric">Konzentrisch</option>
+                <option value="cross" id="t_pat_cross">Kreuz (Flexibel)</option>
+                <option value="lightning" id="t_pat_lightning">Blitz (Lightning)</option>
               </select>
             </div>
             <div class="space-y-0.5">
@@ -349,7 +358,33 @@
             </div>
           </div>
 
-          <!-- Row 2: Temperature (Winter/Summer), Deformation Scaling & FEM Toggles -->
+          <!-- Row 2: Infill Density % & Perimeter Walls (2-Zone Shell + Core) -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1.5 border-t border-[var(--card-border)]">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5">
+                <label for="inpFemInfillPct" id="t_femInfillPctLbl" class="text-[var(--muted-foreground)] whitespace-nowrap">Füllung:</label>
+                <span id="valFemInfillPct" class="font-mono font-semibold text-[var(--primary)] w-11 text-right">35 %</span>
+                <input id="inpFemInfillPct" type="range" min="0" max="100" step="5" value="35" class="w-24 accent-[var(--primary)] cursor-pointer" />
+              </div>
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-infill="15" class="fem-infill-btn cursor-pointer">15%</button>
+                <button type="button" data-infill="35" class="fem-infill-btn is-active cursor-pointer">35%</button>
+                <button type="button" data-infill="50" class="fem-infill-btn cursor-pointer">50%</button>
+                <button type="button" data-infill="100" class="fem-infill-btn cursor-pointer">100%</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center gap-1.5">
+                <label for="inpFemWalls" id="t_femWallsLbl" class="text-[var(--muted-foreground)] whitespace-nowrap">Wände:</label>
+                <span id="valFemWalls" class="font-mono font-semibold text-[var(--foreground)] whitespace-nowrap">4W · 1.7 mm</span>
+                <input id="inpFemWalls" type="range" min="2" max="10" step="1" value="4" class="w-20 accent-[var(--primary)] cursor-pointer" />
+              </div>
+              <span id="femInfillInfo" class="fem-info-chip">Kern: ~18 % E</span>
+            </div>
+          </div>
+
+          <!-- Row 3: Temperature (Winter/Summer), Deformation Scaling & FEM Toggles -->
           <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1.5 border-t border-[var(--card-border)]">
             <div class="flex flex-wrap items-center gap-2">
               <div class="flex items-center gap-1.5">

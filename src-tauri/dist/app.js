@@ -1,4 +1,4 @@
-/* Bionik-Regalhalter Studio v3.1 - Hardened UI, 3D-FEM Symbols, Thermal Creep & Singularities */
+/* Bionik-Regalhalter Studio v3.2 - Hardened UI, 2-Zone Shell+Infill FEM, Thermal Creep & Singularities */
 (() => {
   'use strict';
   if (typeof document === 'undefined' || !window.BionicMeshCore) return;
@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.1 • Offline PWA • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.1 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.2 • Offline PWA • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.2 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -83,10 +83,27 @@
       femLoadUniform: "Flächenlast (50 %)",
       femLoadFront: "Vorderlast (75 %)",
       femLoadEdge: "Vorderkante (90 %)",
-      femInfillLbl: "FDM-Füllung",
-      femInfillStd: "Standard (4W / 35%)",
-      femInfillStrong: "Stark (6W / 50%)",
-      femInfillSolid: "Massiv (100 %)",
+      femInfillPatLbl: "Infill-Muster",
+      femInfillPctLbl: "Füllung:",
+      femWallsLbl: "Wände:",
+      pat_gyroid: "Gyroid (3D-Isotrop)",
+      pat_cubic: "Kubisch (Cubic 3D)",
+      pat_adaptive_cubic: "Adaptiv Kubisch",
+      pat_triangles: "Dreiecke (Max XY)",
+      pat_tri_hexagon: "Tri-Hexagon",
+      pat_grid: "Gitter (Grid)",
+      pat_honeycomb: "Waben (Honeycomb 2D)",
+      pat_honeycomb3d: "3D-Waben (3D Honeycomb)",
+      pat_rectilinear: "Geradlinig / Linien",
+      pat_concentric: "Konzentrisch",
+      pat_cross: "Kreuz (Flexibel)",
+      pat_lightning: "Blitz (Lightning)",
+      patShort: {
+        gyroid: "Gyroid", cubic: "Kubisch", adaptive_cubic: "Adaptiv-Kub.",
+        triangles: "Dreiecke", tri_hexagon: "Tri-Hex", grid: "Gitter",
+        honeycomb: "Waben", honeycomb3d: "3D-Waben", rectilinear: "Linien",
+        concentric: "Konzentr.", cross: "Kreuz", lightning: "Blitz"
+      },
       femOrientLbl: "Druckrichtung",
       femOrientFlat: "Liegend (X/Y)",
       femOrientUp: "Stehend (Z-Layer)",
@@ -179,8 +196,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.1 • Offline PWA • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.1 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.2 • Offline PWA • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.2 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -246,10 +263,27 @@
       femLoadUniform: "Uniform (50%)",
       femLoadFront: "Front-Weighted (75%)",
       femLoadEdge: "Front Edge (90%)",
-      femInfillLbl: "FDM Infill",
-      femInfillStd: "Standard (4W / 35%)",
-      femInfillStrong: "Strong (6W / 50%)",
-      femInfillSolid: "Solid (100%)",
+      femInfillPatLbl: "Infill Pattern",
+      femInfillPctLbl: "Infill:",
+      femWallsLbl: "Walls:",
+      pat_gyroid: "Gyroid (3D Isotropic)",
+      pat_cubic: "Cubic (3D Truss)",
+      pat_adaptive_cubic: "Adaptive Cubic",
+      pat_triangles: "Triangles (Max XY)",
+      pat_tri_hexagon: "Tri-Hexagon",
+      pat_grid: "Grid",
+      pat_honeycomb: "Honeycomb (2D)",
+      pat_honeycomb3d: "3D Honeycomb",
+      pat_rectilinear: "Rectilinear / Lines",
+      pat_concentric: "Concentric",
+      pat_cross: "Cross (Compliant)",
+      pat_lightning: "Lightning",
+      patShort: {
+        gyroid: "Gyroid", cubic: "Cubic", adaptive_cubic: "Adapt.Cubic",
+        triangles: "Triangles", tri_hexagon: "Tri-Hex", grid: "Grid",
+        honeycomb: "Honeycomb", honeycomb3d: "3D-Honey.", rectilinear: "Lines",
+        concentric: "Concentric", cross: "Cross", lightning: "Lightning"
+      },
       femOrientLbl: "Print Orientation",
       femOrientFlat: "Side-Lying (X/Y)",
       femOrientUp: "Upright (Z-Layer)",
@@ -342,8 +376,8 @@
     },
     es: {
       appTitle: "Estudio de Soporte Biónico",
-      appBadge: "v3.1 • PWA Offline • 3 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.1 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.2 • PWA Offline • 3 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.2 Escritorio • Rust 3D • 3D-FEM",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar .STL",
       dlStlPair: "Par .STL (I+D ZIP)",
@@ -472,8 +506,8 @@
     },
     fr: {
       appTitle: "Studio d'Équerre Bionique",
-      appBadge: "v3.1 • PWA Hors-ligne • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.1 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.2 • PWA Hors-ligne • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.2 Bureau • Rust 3D • 3D-FEM",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger .STL",
       dlStlPair: "Paire .STL (G+D ZIP)",
@@ -602,8 +636,8 @@
     },
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
-      appBadge: "v3.1 • PWA Offline • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.1 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.2 • PWA Offline • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.2 Desktop • Rust 3D • 3D-FEM",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar .STL",
       dlStlPair: "Par .STL (E+D ZIP)",
@@ -732,8 +766,8 @@
     },
     zh: {
       appTitle: "仿生层板托架设计工作室",
-      appBadge: "v3.1 • 离线PWA • 3套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.1 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.2 • 离线PWA • 3套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.2 桌面版 • Rust 3D • 3D-FEM",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载 .STL",
       dlStlPair: "下载 .STL 成对 (L+R ZIP)",
@@ -862,8 +896,8 @@
     },
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
-      appBadge: "v3.1 • オフラインPWA • 3デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.1 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.2 • オフラインPWA • 3デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.2 デスクトップ • Rust 3D • 3D-FEM",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: ".STL を保存",
       dlStlPair: ".STL ペア保存 (L+R ZIP)",
@@ -2219,7 +2253,11 @@
       ['t_lblWallScrew','lblWallScrew'],['t_lblShelfScrew','lblShelfScrew'],
       ['t_tabSingle','tabSingle'],['t_tabAssembly','tabAssembly'],['t_tabStress','tabStress'],['t_tabBed','tabBed'],
       ['t_femLoadLbl','femLoadLbl'],['t_femLoadUniform','femLoadUniform'],['t_femLoadFront','femLoadFront'],['t_femLoadEdge','femLoadEdge'],
-      ['t_femInfillLbl','femInfillLbl'],['t_femInfillStd','femInfillStd'],['t_femInfillStrong','femInfillStrong'],['t_femInfillSolid','femInfillSolid'],
+      ['t_femInfillPatLbl','femInfillPatLbl'],['t_femInfillPctLbl','femInfillPctLbl'],['t_femWallsLbl','femWallsLbl'],
+      ['t_pat_gyroid','pat_gyroid'],['t_pat_cubic','pat_cubic'],['t_pat_adaptive_cubic','pat_adaptive_cubic'],
+      ['t_pat_triangles','pat_triangles'],['t_pat_tri_hexagon','pat_tri_hexagon'],['t_pat_grid','pat_grid'],
+      ['t_pat_honeycomb','pat_honeycomb'],['t_pat_honeycomb3d','pat_honeycomb3d'],['t_pat_rectilinear','pat_rectilinear'],
+      ['t_pat_concentric','pat_concentric'],['t_pat_cross','pat_cross'],['t_pat_lightning','pat_lightning'],
       ['t_femOrientLbl','femOrientLbl'],['t_femOrientFlat','femOrientFlat'],['t_femOrientUp','femOrientUp'],
       ['t_femDurLbl','femDurLbl'],['t_femDurLong','femDurLong'],['t_femDurShort','femDurShort'],
       ['t_femExagLbl','femExagLbl'],['t_femLegTitle','femLegTitle'],
@@ -2281,9 +2319,45 @@
     }
   }
 
+  function getPatternShortName(patId) {
+    const dict = (I18N[curLang] || I18N.de).patShort || I18N.de.patShort;
+    return dict[patId] || patId;
+  }
+
+  function syncInfillUi() {
+    const patEl = document.getElementById('selFemInfillPattern');
+    const pctEl = document.getElementById('inpFemInfillPct');
+    const wallEl = document.getElementById('inpFemWalls');
+    const orientEl = document.getElementById('selFemOrient');
+    const pat = patEl ? patEl.value : 'gyroid';
+    const pct = pctEl ? Math.round(clampNum(pctEl.value, 0, 100, 35)) : 35;
+    const walls = wallEl ? Math.round(clampNum(wallEl.value, 2, 10, 4)) : 4;
+    const orient = orientEl ? orientEl.value : 'flat';
+
+    const valPct = document.getElementById('valFemInfillPct');
+    if (valPct) valPct.textContent = pct + ' %';
+    const valW = document.getElementById('valFemWalls');
+    if (valW) valW.textContent = walls + 'W · ' + (walls * 0.42).toFixed(1) + ' mm';
+    document.querySelectorAll('.fem-infill-btn[data-infill]').forEach(btn => {
+      btn.classList.toggle('is-active', Number(btn.dataset.infill) === pct);
+    });
+    const infoEl = document.getElementById('femInfillInfo');
+    if (infoEl && typeof meshCore.resolveInfillSpec === 'function') {
+      const spec = meshCore.resolveInfillSpec({ infillPattern: pat, infillPct: pct, walls: walls, orientation: orient });
+      infoEl.textContent = 'Kern: ~' + Math.round(spec.coreRelE * 100) + ' % E';
+    }
+    const slInfill = document.getElementById('slInfill');
+    if (slInfill && currentParams) {
+      slInfill.textContent = pct + ' % ' + getPatternShortName(pat);
+    }
+  }
+
   function getFemOpts() {
     const fil = FILAMENTS.find(f => f.id === selectedMatId) || FILAMENTS[2];
     const tempEl = document.getElementById('inpFemTemp');
+    const patEl = document.getElementById('selFemInfillPattern');
+    const pctEl = document.getElementById('inpFemInfillPct');
+    const wallEl = document.getElementById('inpFemWalls');
     return {
       matId: fil.id,
       matE: fil.E,
@@ -2298,7 +2372,9 @@
       coldDrop: fil.coldDrop,
       tempC: tempEl ? clampNum(tempEl.value, -10, 60, 23) : 23,
       loadPos: (document.getElementById('selFemLoadPos') || {}).value || 'uniform',
-      infillLevel: (document.getElementById('selFemInfill') || {}).value || 'std',
+      infillPattern: patEl ? patEl.value : 'gyroid',
+      infillPct: pctEl ? clampNum(pctEl.value, 0, 100, 35) : 35,
+      walls: wallEl ? Math.round(clampNum(wallEl.value, 2, 10, 4)) : 4,
       orientation: (document.getElementById('selFemOrient') || {}).value || 'flat',
       loadDuration: (document.getElementById('selFemDuration') || {}).value || 'long'
     };
@@ -2395,7 +2471,9 @@
     if (viewMode === 'stress') {
       const ms = document.getElementById('meshStatus');
       const dispTemp = lim.tempC !== undefined ? lim.tempC : 23;
-      if (ms) ms.textContent = '3D-FEM: ' + res.nElem.toLocaleString() + ' Hex • ' + Math.round(dispTemp) + ' °C • E_eff ' + Math.round(res.eEff) + ' MPa (' + res.elapsedMs + ' ms)';
+      const inf = res.infill || { walls: 4, infillPct: 35, patternId: 'gyroid' };
+      const infTag = inf.walls + 'W/' + Math.round(inf.infillPct) + '% ' + getPatternShortName(inf.patternId);
+      if (ms) ms.textContent = '3D-FEM: ' + res.nElem.toLocaleString() + ' Hex • ' + Math.round(dispTemp) + ' °C • ' + infTag + ' • E_eff ' + Math.round(res.eEff) + ' MPa (' + res.elapsedMs + ' ms)';
       drawScene();
     }
   }
@@ -2429,7 +2507,8 @@
     const p = currentParams;
     const femOpts = getFemOpts();
     const sig = lastGeoSignature + '_' + p.targetLoadKg + '_' + p.boardMassKg.toFixed(2) + '_' + p.bracketCount + '_' +
-      femOpts.matId + '_' + femOpts.loadPos + '_' + femOpts.infillLevel + '_' + femOpts.orientation + '_' + femOpts.loadDuration + '_' + femOpts.tempC;
+      femOpts.matId + '_' + femOpts.loadPos + '_' + femOpts.infillPattern + '_' + femOpts.infillPct + '_' + femOpts.walls + '_' +
+      femOpts.orientation + '_' + femOpts.loadDuration + '_' + femOpts.tempC;
     if (sig === lastFemSig && lastFemResult) {
       applyFemResult(lastFemResult, p);
       return;
@@ -2614,7 +2693,11 @@
     document.getElementById('selectedMatTitle').textContent = sel.name;
     document.getElementById('slicerNozzleBadge').textContent = sel.nozzle;
     document.getElementById('slWalls').textContent = p.recWalls + ' ' + tr('slWallsUnit') + ' (' + (p.recWalls * 0.42).toFixed(1) + ' mm)';
-    document.getElementById('slInfill').textContent = p.recInfill + ' % Gyroid';
+    const patElS = document.getElementById('selFemInfillPattern');
+    const pctElS = document.getElementById('inpFemInfillPct');
+    const activePat = patElS ? patElS.value : 'gyroid';
+    const activePct = pctElS ? Math.round(clampNum(pctElS.value, 0, 100, p.recInfill)) : p.recInfill;
+    document.getElementById('slInfill').textContent = activePct + ' % ' + getPatternShortName(activePat);
     document.getElementById('slLayer').textContent = '0.20 mm • 5 Top/Bot';
     document.getElementById('slTemp').textContent = sel.temp;
     document.getElementById('slFan').textContent = tr('slFanLbl') + ': ' + sel.fan;
@@ -3037,9 +3120,44 @@
     if (viewMode === 'stress') scheduleFemSolve(true);
   });
 
-  for (const id of ['selFemLoadPos', 'selFemInfill', 'selFemOrient', 'selFemDuration']) {
+  for (const id of ['selFemLoadPos', 'selFemInfillPattern', 'selFemOrient', 'selFemDuration']) {
     const el = document.getElementById(id);
-    if (el) el.addEventListener('change', () => scheduleFemSolve(true));
+    if (el) el.addEventListener('change', () => {
+      syncInfillUi();
+      scheduleFemSolve(true);
+    });
+  }
+
+  const inpFemInfillPct = document.getElementById('inpFemInfillPct');
+  if (inpFemInfillPct) {
+    inpFemInfillPct.addEventListener('input', () => {
+      syncInfillUi();
+      scheduleFemSolve(false);
+    });
+    inpFemInfillPct.addEventListener('change', () => {
+      syncInfillUi();
+      scheduleFemSolve(true);
+    });
+  }
+  document.querySelectorAll('.fem-infill-btn[data-infill]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pctEl = document.getElementById('inpFemInfillPct');
+      if (pctEl) pctEl.value = btn.dataset.infill;
+      syncInfillUi();
+      scheduleFemSolve(true);
+    });
+  });
+
+  const inpFemWalls = document.getElementById('inpFemWalls');
+  if (inpFemWalls) {
+    inpFemWalls.addEventListener('input', () => {
+      syncInfillUi();
+      scheduleFemSolve(false);
+    });
+    inpFemWalls.addEventListener('change', () => {
+      syncInfillUi();
+      scheduleFemSolve(true);
+    });
   }
 
   for (const id of ['selFemField', 'selFemScale', 'chkFemNoSing']) {
@@ -3150,6 +3268,7 @@
   populateBoardMaterialDropdown(false);
   populateFilamentDropdown();
   applyStaticTranslations();
+  syncInfillUi();
   syncViewModeUi();
   updateAll(true);
   resetCamera();

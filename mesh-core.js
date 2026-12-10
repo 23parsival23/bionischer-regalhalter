@@ -968,7 +968,7 @@ function createBionicMeshCore() {
     const dv = new DataView(buf);
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const side = p.mirrorZ ? 'R' : 'L';
-    const prefix = p.designType === 'compact' ? 'Compact Bracket v3.1 ' : (p.designType === 'topology' ? 'Topology Bracket v3.1 ' : 'Bionic Shelf Bracket v3.1 ');
+    const prefix = p.designType === 'compact' ? 'Compact Bracket v3.2 ' : (p.designType === 'topology' ? 'Topology Bracket v3.2 ' : 'Bionic Shelf Bracket v3.2 ');
     const hdr = prefix + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
     for (let i = 0; i < Math.min(79, hdr.length); i++) dv.setUint8(i, hdr.charCodeAt(i));
     dv.setUint32(80, triCount, true);
@@ -1102,7 +1102,7 @@ function createBionicMeshCore() {
       '  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n' +
       '</Relationships>\n';
 
-    const titlePrefix = p.designType === 'compact' ? 'Kompakt-Regalhalter v3.1 ' : (p.designType === 'topology' ? 'Topologie-Regalhalter v3.1 ' : 'Bionischer Regalhalter v3.1 ');
+    const titlePrefix = p.designType === 'compact' ? 'Kompakt-Regalhalter v3.2 ' : (p.designType === 'topology' ? 'Topologie-Regalhalter v3.2 ' : 'Bionischer Regalhalter v3.2 ');
     const parts = [];
     parts.push(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -1184,7 +1184,7 @@ function createBionicMeshCore() {
     const gapZ = Math.round(bf + 20);
     const isTopo = p.designType === 'topology';
     const isCompact = p.designType === 'compact';
-    const metaTitle = (isCompact ? 'Kompakt-Regalhalter v3.1 Paar L+R (' : (isTopo ? 'Topologie-Regalhalter v3.1 Paar L+R (' : 'Bionischer Regalhalter v3.1 Paar L+R (')) + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
+    const metaTitle = (isCompact ? 'Kompakt-Regalhalter v3.2 Paar L+R (' : (isTopo ? 'Topologie-Regalhalter v3.2 Paar L+R (' : 'Bionischer Regalhalter v3.2 Paar L+R (')) + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
     const objBase = isCompact ? 'Kompakt_Regalhalter' : (isTopo ? 'Topologie_Regalhalter' : 'Bionik_Regalhalter');
     const parts = [];
     parts.push(
@@ -1329,6 +1329,50 @@ function createBionicMeshCore() {
     return [eig1, eig2, eig3];
   }
 
+  const INFILL_PATTERNS = {
+    gyroid:         { kBase: 0.88, exp: 1.50, xy: 1.00, z: 1.00, shear: 0.92 },
+    cubic:          { kBase: 0.95, exp: 1.42, xy: 1.02, z: 0.98, shear: 0.96 },
+    adaptive_cubic: { kBase: 0.86, exp: 1.46, xy: 0.98, z: 0.94, shear: 0.90 },
+    triangles:      { kBase: 1.00, exp: 1.32, xy: 1.06, z: 0.78, shear: 1.04 },
+    tri_hexagon:    { kBase: 0.96, exp: 1.36, xy: 1.03, z: 0.80, shear: 0.96 },
+    grid:           { kBase: 0.90, exp: 1.42, xy: 0.98, z: 0.82, shear: 0.80 },
+    honeycomb:      { kBase: 0.86, exp: 1.48, xy: 0.95, z: 0.86, shear: 0.88 },
+    honeycomb3d:    { kBase: 0.88, exp: 1.48, xy: 0.96, z: 0.94, shear: 0.92 },
+    rectilinear:    { kBase: 0.74, exp: 1.55, xy: 0.86, z: 0.74, shear: 0.64 },
+    concentric:     { kBase: 0.76, exp: 1.50, xy: 0.92, z: 0.70, shear: 0.48 },
+    cross:          { kBase: 0.52, exp: 1.72, xy: 0.68, z: 0.76, shear: 0.54 },
+    lightning:      { kBase: 0.24, exp: 1.88, xy: 0.35, z: 0.45, shear: 0.24 }
+  };
+
+  function resolveInfillSpec(opts) {
+    const o = opts || {};
+    const leg = o.infillLevel || 'std';
+    const rawPat = String(o.infillPattern || 'gyroid');
+    const patternId = Object.prototype.hasOwnProperty.call(INFILL_PATTERNS, rawPat) ? rawPat : 'gyroid';
+    const pat = INFILL_PATTERNS[patternId];
+    const defPct = leg === 'solid' ? 100 : (leg === 'strong' ? 50 : 35);
+    const defWalls = leg === 'solid' ? 6 : (leg === 'strong' ? 6 : 4);
+    const infillPct = clamp(Number(o.infillPct !== undefined ? o.infillPct : defPct), 0, 100, defPct);
+    const walls = Math.round(clamp(Number(o.walls !== undefined ? o.walls : defWalls), 2, 10, defWalls));
+    const wallThickMm = walls * 0.42;
+    const orientation = o.orientation || 'flat';
+    const dirEff = orientation === 'upright' ? pat.z : pat.xy;
+    let coreRelE = 1.0;
+    if (infillPct < 99.5) {
+      coreRelE = infillPct <= 0.5
+        ? 0.03
+        : clamp(pat.kBase * Math.pow(infillPct / 100.0, pat.exp) * (0.65 * dirEff + 0.35 * pat.shear), 0.03, 1.0, 0.20);
+    }
+    return {
+      patternId: patternId,
+      pat: pat,
+      infillPct: infillPct,
+      walls: walls,
+      wallThickMm: wallThickMm,
+      coreRelE: coreRelE
+    };
+  }
+
   function computeThermalMaterialState(opts, tempC) {
     const matE = clamp(Number(opts.matE), 200, 200000, 2150);
     const matSigmaY = clamp(Number(opts.matSigmaY), 5, 500, 50);
@@ -1339,12 +1383,10 @@ function createBionicMeshCore() {
     const epsCreepLim = clamp(Number(opts.epsCreepLim), 0.2, 5.0, 0.9);
     const zFactor = clamp(Number(opts.zFactor), 0.25, 0.95, 0.55);
     const coldDrop = clamp(Number(opts.coldDrop), 0.02, 0.65, 0.20);
-    const infillLevel = opts.infillLevel || 'std';
     const orientation = opts.orientation || 'flat';
     const loadDuration = opts.loadDuration || 'long';
+    const infillSpec = resolveInfillSpec(opts);
 
-    const kFdmE = infillLevel === 'solid' ? 0.96 : (infillLevel === 'strong' ? 0.78 : 0.62);
-    const kFdmSig = infillLevel === 'solid' ? 0.96 : (infillLevel === 'strong' ? 0.84 : 0.70);
     const kOrientE = orientation === 'upright' ? 0.80 : 1.0;
 
     let heatSig = 1.0, creepAcc = 1.0, uHeat = 0.0;
@@ -1369,7 +1411,8 @@ function createBionicMeshCore() {
 
     const durE = loadDuration === 'long' ? ecFrac : 0.95;
     const eMatT = matE * durE * (tempC > 23.0 ? (heatSig * (0.45 + 0.55 * creepAcc)) : coldE);
-    const eEff = Math.max(25.0, eMatT * kFdmE * kOrientE);
+    const eShell = Math.max(25.0, eMatT * 0.96 * kOrientE);
+    const eEff = eShell;
 
     const durSig = loadDuration === 'long' ? sigLongFrac : 0.85;
     const xtAllow = Math.max(0.8, matSigmaY * durSig * (tempC > 23.0 ? (heatSig * creepAcc) : (coldSig * kColdNotch)));
@@ -1386,10 +1429,10 @@ function createBionicMeshCore() {
     return {
       tempC: tempC,
       hdt: hdt,
+      eShell: eShell,
       eEff: eEff,
-      kFdmE: kFdmE,
-      kFdmSig: kFdmSig,
       kOrientE: kOrientE,
+      infillSpec: infillSpec,
       xtAllow: xtAllow,
       xcAllow: xcAllow,
       ztAllow: ztAllow,
@@ -1441,15 +1484,13 @@ function createBionicMeshCore() {
     ensureFemTemplates();
     const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const opts = femOpts || {};
-    const infillLevel = opts.infillLevel || 'std';
     const orientation = opts.orientation || 'flat';
     const loadPos = opts.loadPos || 'uniform';
-    const loadDuration = opts.loadDuration || 'long';
     const tempC = clamp(Number(opts.tempC !== undefined ? opts.tempC : 23), -10, 60, 23);
 
     const stNow = computeThermalMaterialState(opts, tempC);
-    const eEff = stNow.eEff;
-    const kFdmSig = stNow.kFdmSig;
+    const infillSpec = stNow.infillSpec;
+    const eShell = stNow.eShell;
     const xtAllow = stNow.xtAllow, xcAllow = stNow.xcAllow;
     const ztAllow = stNow.ztAllow, zcAllow = stNow.zcAllow, sAllow = stNow.sAllow;
     const sigmaLimitMpa = xtAllow;
@@ -1521,7 +1562,9 @@ function createBionicMeshCore() {
     nodeMap.fill(-1);
     let nActive = 0;
     const elemList = new Int32Array(qTail * 8);
-    let nElem = 0;
+    const elemRelE = new Float32Array(qTail);
+    const elemShellFrac = new Float32Array(qTail);
+    let nElem = 0, relESum = 0.0;
 
     // Corner node offsets matching HEX_XI / HEX_ET / HEX_ZE (counter-clockwise bottom + top)
     const hexOff = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
@@ -1532,14 +1575,27 @@ function createBionicMeshCore() {
       const iy = Math.floor(rem / exN);
       const ix = rem - iy * exN;
       const baseE = nElem * 8;
+      let sdfSum = 0.0;
       for (let c = 0; c < 8; c++) {
         const gIdx = (iz + hexOff[c][2]) * strideZ + (iy + hexOff[c][1]) * nx + (ix + hexOff[c][0]);
+        sdfSum += grid[gIdx];
         let aIdx = nodeMap[gIdx];
         if (aIdx === -1) { aIdx = nActive++; nodeMap[gIdx] = aIdx; }
         elemList[baseE + c] = aIdx;
       }
+      const depthMm = Math.max(0.0, -sdfSum * 0.125);
+      const lo = Math.max(0.0, depthMm - 0.5 * h);
+      const hi = depthMm + 0.5 * h;
+      const spanIn = Math.max(0.25 * h, hi - lo);
+      const fShell = clamp((Math.min(infillSpec.wallThickMm, hi) - lo) / spanIn, 0.0, 1.0, 0.5);
+      const relE = Math.max(0.04, fShell + (1.0 - fShell) * infillSpec.coreRelE);
+      elemShellFrac[nElem] = fShell;
+      elemRelE[nElem] = relE;
+      relESum += relE;
       nElem++;
     }
+    const avgRelE = relESum / Math.max(1, nElem);
+    const eEffAvg = eShell * avgRelE;
 
     const activeCoord = new Float32Array(nActive * 3);
     for (let g = 0; g < totalNodes; g++) {
@@ -1667,20 +1723,21 @@ function createBionicMeshCore() {
       }
     }
 
-    // 3) Element-by-Element Jacobi-PCG Linear Elasticity Solver
-    const kScale = eEff * h;
+    // 3) Element-by-Element Jacobi-PCG Linear Elasticity Solver (2-Zone Shell + Anisotropic Infill Core)
+    const kScale = eShell * h;
     const Ke = new Float64Array(576);
     for (let i = 0; i < 576; i++) Ke[i] = cachedKe0[i] * kScale;
 
     const diag = new Float64Array(nDof);
     for (let e = 0; e < nElem; e++) {
       const eb = e * 8;
+      const re = elemRelE[e];
       for (let c = 0; c < 8; c++) {
         const dBase = elemList[eb + c] * 3;
         const kBase = c * 3;
-        diag[dBase]     += Ke[(kBase) * 24 + kBase];
-        diag[dBase + 1] += Ke[(kBase + 1) * 24 + (kBase + 1)];
-        diag[dBase + 2] += Ke[(kBase + 2) * 24 + (kBase + 2)];
+        diag[dBase]     += Ke[(kBase) * 24 + kBase] * re;
+        diag[dBase + 1] += Ke[(kBase + 1) * 24 + (kBase + 1)] * re;
+        diag[dBase + 2] += Ke[(kBase + 2) * 24 + (kBase + 2)] * re;
       }
     }
 
@@ -1702,6 +1759,7 @@ function createBionicMeshCore() {
       yVec.fill(0.0);
       for (let e = 0; e < nElem; e++) {
         const eb = e * 8;
+        const re = elemRelE[e];
         for (let c = 0; c < 8; c++) {
           const a = elemList[eb + c] * 3;
           const k = c * 3;
@@ -1712,7 +1770,7 @@ function createBionicMeshCore() {
           const row = i * 24;
           let sum = 0.0;
           for (let j = 0; j < 24; j++) sum += Ke[row + j] * ux[j];
-          yx[i] = sum;
+          yx[i] = sum * re;
         }
         for (let i = 0; i < 24; i++) yVec[edof[i]] += yx[i];
       }
@@ -1733,7 +1791,7 @@ function createBionicMeshCore() {
       rz += r[i] * zi;
     }
 
-    const maxIter = 240;
+    const maxIter = 280;
     const stopTol2 = Math.max(1e-18, r0Norm2 * 1e-8);
     let iterUsed = 0, converged = r0Norm2 <= stopTol2;
 
@@ -1782,10 +1840,11 @@ function createBionicMeshCore() {
     const F44 = 1.0 / (sAllow * sAllow);
     const F12 = -0.5 * F11;
     const F13 = -0.5 * Math.sqrt(F11 * F33);
-    const invKdmSig = 1.0 / kFdmSig;
+    const solidFlag = infillSpec.infillPct >= 99.5;
 
     for (let e = 0; e < nElem; e++) {
       const eb = e * 8;
+      const shearAmp = solidFlag ? 1.0 : (1.0 + (1.0 - elemShellFrac[e]) * (1.0 - infillSpec.pat.shear) * 0.25);
       for (let c = 0; c < 8; c++) {
         const a = elemList[eb + c] * 3;
         const k = c * 3;
@@ -1801,7 +1860,7 @@ function createBionicMeshCore() {
         const dr = D0[rIdx];
         let s = 0.0;
         for (let k = 0; k < 6; k++) s += dr[k] * eps[k];
-        sig[rIdx] = s * eEff * invKdmSig;
+        sig[rIdx] = s * eShell * (rIdx >= 3 ? shearAmp : 1.0);
       }
 
       const s01 = sig[0] - sig[1], s12 = sig[1] - sig[2], s20 = sig[2] - sig[0];
@@ -1813,7 +1872,7 @@ function createBionicMeshCore() {
       const pSig = sym3Eigenvalues(sig[0], sig[1], sig[2], sig[3], sig[4], sig[5]);
       const pEps = sym3Eigenvalues(eps[0], eps[1], eps[2], 0.5 * eps[3], 0.5 * eps[4], 0.5 * eps[5]);
       const sig1Pos = Math.max(0.0, pSig[0]);
-      const eps1Pct = Math.max(0.0, pEps[0] * invKdmSig * 100.0);
+      const eps1Pct = Math.max(0.0, pEps[0] * 100.0);
 
       const isUp = orientation === 'upright';
       const sa = sig[0], sb = isUp ? sig[2] : sig[1], sn = isUp ? sig[1] : sig[2];
@@ -1954,7 +2013,7 @@ function createBionicMeshCore() {
     for (let si = 0; si < seasonTemps.length; si++) {
       const sSpec = seasonTemps[si];
       const stS = computeThermalMaterialState(opts, sSpec.tempC);
-      const eRatio = stNow.eEff / stS.eEff;
+      const eRatio = stNow.eShell / stS.eShell;
       const twRatio = stNow.xtAllow / stS.xtAllow;
       const peaksS = {
         vm: peaksStruct.vm,
@@ -2079,11 +2138,20 @@ function createBionicMeshCore() {
         sAllow: sAllow,
         epsBreakPct: stNow.epsBreakPct,
         epsAllowPct: stNow.epsAllowPct,
-        eEff: eEff,
+        eEff: eEffAvg,
+        eShell: eShell,
         tempC: tempC,
         hdt: stNow.hdt,
         heatSig: stNow.heatSig,
         coldDuct: stNow.coldDuct
+      },
+      infill: {
+        patternId: infillSpec.patternId,
+        infillPct: infillSpec.infillPct,
+        walls: infillSpec.walls,
+        wallThickMm: infillSpec.wallThickMm,
+        coreRelE: infillSpec.coreRelE,
+        avgRelE: avgRelE
       },
       peaksStruct: peaksStruct,
       peaksRaw: peaksRaw,
@@ -2116,7 +2184,7 @@ function createBionicMeshCore() {
       hotspotRaw: hotspotRaw,
       hotspotRawDisp: hotspotRawDisp,
       totalLoadN: totalLoadN,
-      eEff: eEff,
+      eEff: eEffAvg,
       nElem: nElem,
       nActive: nActive,
       hFem: h,
@@ -2128,6 +2196,8 @@ function createBionicMeshCore() {
 
   return {
     MAX_VOXELS: MAX_VOXELS,
+    INFILL_PATTERNS: INFILL_PATTERNS,
+    resolveInfillSpec: resolveInfillSpec,
     generateTrue3DMesh: generateTrue3DMesh,
     mirrorMeshZ: mirrorMeshZ,
     solveBracketFEM: solveBracketFEM,
