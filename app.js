@@ -1,4 +1,4 @@
-/* Bionik-Regalhalter Studio v3.3 - Simple/Advanced FEM View, Slicer Physics, Thermal Creep & Singularities */
+/* Bionik-Regalhalter Studio v3.4 - Payload Slider 250 + Inline Unit Selector, Simple/Advanced FEM View & Slicer Physics */
 (() => {
   'use strict';
   if (typeof document === 'undefined' || !window.BionicMeshCore) return;
@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.3 • Offline PWA • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.3 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.4 • Offline PWA • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.4 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -208,8 +208,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.3 • Offline PWA • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.3 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.4 • Offline PWA • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.4 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -400,8 +400,8 @@
     },
     es: {
       appTitle: "Estudio de Soporte Biónico",
-      appBadge: "v3.3 • PWA Offline • 3 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.3 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.4 • PWA Offline • 3 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.4 Escritorio • Rust 3D • 3D-FEM",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar .STL",
       dlStlPair: "Par .STL (I+D ZIP)",
@@ -530,8 +530,8 @@
     },
     fr: {
       appTitle: "Studio d'Équerre Bionique",
-      appBadge: "v3.3 • PWA Hors-ligne • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.3 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.4 • PWA Hors-ligne • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.4 Bureau • Rust 3D • 3D-FEM",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger .STL",
       dlStlPair: "Paire .STL (G+D ZIP)",
@@ -660,8 +660,8 @@
     },
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
-      appBadge: "v3.3 • PWA Offline • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.3 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.4 • PWA Offline • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.4 Desktop • Rust 3D • 3D-FEM",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar .STL",
       dlStlPair: "Par .STL (E+D ZIP)",
@@ -790,8 +790,8 @@
     },
     zh: {
       appTitle: "仿生层板托架设计工作室",
-      appBadge: "v3.3 • 离线PWA • 3套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.3 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.4 • 离线PWA • 3套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.4 桌面版 • Rust 3D • 3D-FEM",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载 .STL",
       dlStlPair: "下载 .STL 成对 (L+R ZIP)",
@@ -920,8 +920,8 @@
     },
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
-      appBadge: "v3.3 • オフラインPWA • 3デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.3 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.4 • オフラインPWA • 3デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.4 デスクトップ • Rust 3D • 3D-FEM",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: ".STL を保存",
       dlStlPair: ".STL ペア保存 (L+R ZIP)",
@@ -1141,13 +1141,38 @@
     sel.value = selectedMatId;
   }
 
+  const LOAD_UNITS = {
+    kg:     { factor: 1.0,        label: 'kg' },
+    '10kg': { factor: 10.0,       label: '×10 kg' },
+    kn:     { factor: 101.971621, label: 'kN' },
+    n:      { factor: 0.10197162, label: 'N' },
+    lbs:    { factor: 0.45359237, label: 'lbs' }
+  };
+
+  function formatKgCompact(kgVal) {
+    if (!Number.isFinite(kgVal)) return '0';
+    if (kgVal >= 100 || Math.abs(kgVal - Math.round(kgVal)) < 0.05) return String(Math.round(kgVal));
+    return kgVal.toFixed(1);
+  }
+
+  function formatLoadDisplay(rawVal, unitId, kgVal) {
+    const u = LOAD_UNITS[unitId] || LOAD_UNITS.kg;
+    if (unitId === 'kg') return rawVal + ' kg';
+    if (unitId === '10kg') return rawVal + ' ' + u.label + ' (' + Math.round(kgVal) + ' kg)';
+    return rawVal + ' ' + u.label + ' (~' + formatKgCompact(kgVal) + ' kg)';
+  }
+
   // =========================================================================
   // 3. PARAMETER COMPUTATION & STRICT INPUT CLAMPING
   // =========================================================================
   function computeBracketParams() {
     const shelfDepth = clampNum(document.getElementById('inpDepth').value, 120, 420, 300);
     const shelfLength = clampNum(document.getElementById('inpLength').value, 300, 2400, 1000);
-    const targetLoadKg = clampNum(document.getElementById('inpLoad').value, 5, 120, 50);
+    const loadRaw = clampNum(document.getElementById('inpLoad').value, 5, 250, 50);
+    const selLoadUnitEl = document.getElementById('selLoadUnit');
+    const rawUnit = selLoadUnitEl ? selLoadUnitEl.value : 'kg';
+    const loadUnit = Object.prototype.hasOwnProperty.call(LOAD_UNITS, rawUnit) ? rawUnit : 'kg';
+    const targetLoadKg = clampNum(loadRaw * LOAD_UNITS[loadUnit].factor, 0.5, 30000, 50);
     const bracketCount = Math.round(clampNum(document.getElementById('inpCount').value, 2, 6, 2));
     const boardThick = clampNum(document.getElementById('inpBoardThickCustom').value, 6, 80, 25);
     const boardRho = clampNum(document.getElementById('inpBoardRho').value, 100, 8000, 690);
@@ -1216,7 +1241,7 @@
     const recInfill = momentNm > 65 ? 50 : (momentNm > 38 ? 45 : 35);
 
     return {
-      shelfDepth, shelfLength, targetLoadKg, bracketCount,
+      shelfDepth, shelfLength, targetLoadKg, loadRaw, loadUnit, bracketCount,
       boardThick, boardRho, boardE, boardSigma, boardMatId, boardRgb: bmRef.rgb,
       boardMassKg, totalMassKg, boardSagMm, sigmaBoardMpa, clearSpanMm,
       L, H, B, BFlange, designType, sideMode, mirrorZ, offsetZ, TPlate, sizeScale, loadScale,
@@ -2576,8 +2601,7 @@
 
   function createFemWorkerScript() {
     return (
-      '(' + window.createBionicMeshCore.toString() + ');\n' +
-      'var core = createBionicMeshCore();\n' +
+      'var core = (' + window.createBionicMeshCore.toString() + ')();\n' +
       'self.onmessage = function(e) {\n' +
       '  try {\n' +
       '    var d = e.data;\n' +
@@ -2712,7 +2736,7 @@
 
     document.getElementById('valDepth').textContent = p.shelfDepth + ' mm';
     document.getElementById('valLength').textContent = p.shelfLength + ' mm';
-    document.getElementById('valLoad').textContent = p.targetLoadKg + ' kg';
+    document.getElementById('valLoad').textContent = formatLoadDisplay(p.loadRaw, p.loadUnit, p.targetLoadKg);
     document.getElementById('valBeef').textContent = Math.round(clampNum(document.getElementById('inpBeef').value, 80, 135, 100)) + ' %';
     document.getElementById('boardWeightBadge').textContent = tr('boardBadge') + ': ' + p.boardMassKg.toFixed(1) + ' kg';
 
@@ -2803,9 +2827,10 @@
     document.getElementById('slicerAdviceText').textContent = tr(tipKey, { mat: sel.name });
 
     const okCount = rows.filter(r => r.safePayloadKg >= p.targetLoadKg).length;
+    const loadSummaryKg = formatKgCompact(p.targetLoadKg);
     document.getElementById('bestMatSummary').textContent = okCount > 0
-      ? tr('matSummaryOk', { n: okCount, tot: rows.length, w: p.targetLoadKg })
-      : tr('matSummaryLow', { w: p.targetLoadKg });
+      ? tr('matSummaryOk', { n: okCount, tot: rows.length, w: loadSummaryKg })
+      : tr('matSummaryLow', { w: loadSummaryKg });
 
     const tbody = document.getElementById('materialTableBody');
     const notesDict = (I18N[curLang] || I18N.de).matNotes;
@@ -2894,8 +2919,7 @@
   // =========================================================================
   function createExportWorkerScript() {
     return (
-      '(' + window.createBionicMeshCore.toString() + ');\n' +
-      'var core = createBionicMeshCore();\n' +
+      'var core = (' + window.createBionicMeshCore.toString() + ')();\n' +
       'self.onmessage = function(e) {\n' +
       '  try {\n' +
       '    var d = e.data;\n' +
@@ -3064,8 +3088,8 @@
 
       const sideBase = p.sideMode === 'pair' ? 'LR_Paar' : (p.mirrorZ ? 'R' : 'L');
       const designPrefix = p.designType === 'compact' ? 'kompakt_topologie_regalhalter_' : (p.designType === 'topology' ? 'topologie_regalhalter_' : 'bionischer_regalhalter_');
-      const pairBase = designPrefix + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sanitizeFilenamePart(p.targetLoadKg) + 'kg';
-      const base = designPrefix + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sideBase + '_' + sanitizeFilenamePart(p.targetLoadKg) + 'kg';
+      const pairBase = designPrefix + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sanitizeFilenamePart(Math.round(p.targetLoadKg)) + 'kg';
+      const base = designPrefix + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sideBase + '_' + sanitizeFilenamePart(Math.round(p.targetLoadKg)) + 'kg';
 
       const { fileBuf, mesh } = await runExportInWorker(format, p, pairBase);
       const meshR = meshCore.mirrorMeshZ(mesh, p.BFlange);
@@ -3195,6 +3219,10 @@
     const node = document.getElementById(id);
     node.addEventListener('input', () => updateAll(false));
     node.addEventListener('change', () => updateAll(false));
+  }
+  const selLoadUnitEl = document.getElementById('selLoadUnit');
+  if (selLoadUnitEl) {
+    selLoadUnitEl.addEventListener('change', () => updateAll(true));
   }
 
   document.getElementById('selSide').addEventListener('change', e => {
@@ -3354,6 +3382,8 @@
       if (des) syncDesignUi(des);
       document.getElementById('inpDepth').value = d;
       document.getElementById('inpLength').value = len;
+      const selU = document.getElementById('selLoadUnit');
+      if (selU) selU.value = 'kg';
       document.getElementById('inpLoad').value = load;
       document.getElementById('inpCount').value = cnt;
       inpBoardThickCustom.value = thk;

@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v3.3 • Offline PWA • 3 Designs • 3D-FEM
+            v3.4 • Offline PWA • 3 Designs • 3D-FEM
           </span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -140,11 +140,20 @@
         <!-- Target Payload Weight & Bracket Count -->
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-8 space-y-1">
-            <div class="flex justify-between text-xs">
+            <div class="flex justify-between items-center gap-2 text-xs">
               <label for="inpLoad" id="t_lblLoad" class="font-medium">Gewünschte Nutzlast</label>
-              <span id="valLoad" class="font-mono tabular-nums font-semibold text-[var(--primary)]">50 kg</span>
+              <span id="valLoad" class="font-mono tabular-nums font-semibold text-[var(--primary)] whitespace-nowrap">50 kg</span>
             </div>
-            <input id="inpLoad" type="range" min="5" max="120" step="5" value="50" class="w-full accent-[var(--primary)] cursor-pointer" />
+            <div class="flex items-center gap-1.5">
+              <input id="inpLoad" type="range" min="5" max="250" step="5" value="50" class="w-full min-w-0 accent-[var(--primary)] cursor-pointer" />
+              <select id="selLoadUnit" aria-label="Einheit Nutzlast" class="shrink-0 w-24 rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1.5 text-xs font-mono text-[var(--foreground)] cursor-pointer">
+                <option value="kg" selected>kg</option>
+                <option value="10kg">×10 kg</option>
+                <option value="kn">kN</option>
+                <option value="n">N</option>
+                <option value="lbs">lbs</option>
+              </select>
+            </div>
           </div>
           <div class="sm:col-span-4 space-y-1">
             <label for="inpCount" id="t_lblCount" class="block text-xs font-medium">Anzahl Halter</label>

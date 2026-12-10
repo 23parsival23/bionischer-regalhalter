@@ -148,7 +148,7 @@ impl BracketParams {
 
     pub fn compute_adaptive(&mut self) {
         self.shelf_depth_mm = clamp_f64(self.shelf_depth_mm, 120.0, 600.0, 300.0);
-        self.target_load_kg = clamp_f64(self.target_load_kg, 1.0, 500.0, 50.0);
+        self.target_load_kg = clamp_f64(self.target_load_kg, 0.5, 30000.0, 50.0);
         self.bracket_count = self.bracket_count.clamp(2, 12);
         self.beef_scale = if self.beef_scale <= 0.0 {
             1.0
