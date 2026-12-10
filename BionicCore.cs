@@ -47,6 +47,11 @@ namespace BionicShelfGenerator
             return string.Equals(DesignType, "topology", StringComparison.OrdinalIgnoreCase);
         }
 
+        public bool IsCompact()
+        {
+            return string.Equals(DesignType, "compact", StringComparison.OrdinalIgnoreCase);
+        }
+
         private static double Clamp(double v, double lo, double hi, double fb)
         {
             if (double.IsNaN(v) || double.IsInfinity(v)) return fb;
@@ -67,7 +72,15 @@ namespace BionicShelfGenerator
             double momentNm = ((TargetLoadKg + 3.0) * 9.81 / BracketCount) * 1.12 * (ShelfDepthMm * 0.00055);
             LoadScale = Math.Max(0.85, Math.Min(1.45, Math.Pow(Math.Max(6.0, momentNm) / 48.0, 0.22)));
 
-            if (IsTopology())
+            if (IsCompact())
+            {
+                H = L;
+                B = Math.Round(Math.Max(22.0, Math.Min(44.0, 30.0 * Math.Pow(SizeScale, 0.55) * Math.Pow(LoadScale, 0.45))));
+                double bfRaw = 40.0 * Math.Pow(L / 125.0, 0.35) * Math.Pow(LoadScale, 0.25);
+                BFlange = Math.Max(42.0, Math.Round(bfRaw));
+                TPlate = Math.Round(Math.Max(5.0, Math.Min(10.5, 5.2 * Math.Pow(L / 125.0, 0.42) * Math.Pow(LoadScale, 0.30))), 1);
+            }
+            else if (IsTopology())
             {
                 H = Math.Round(L * 0.75);
                 B = Math.Round(Math.Max(22.0, Math.Min(44.0, 30.0 * Math.Pow(SizeScale, 0.55) * Math.Pow(LoadScale, 0.45))));
@@ -498,11 +511,263 @@ namespace BionicShelfGenerator
             return grid;
         }
 
+        private static readonly double[,] CompactRawSegs = {
+            {  4.0,   8.0, 10.8, 3.6,   16.5,  19.5,  6.8, 4.5},
+            { 16.5,  19.5,  6.8, 4.5,   39.0,  41.0,  1.2, 6.2},
+            { 39.0,  41.0,  1.2, 6.2,   66.0,  72.0,  1.4, 6.5},
+            { 66.0,  72.0,  1.4, 6.5,   89.0,  97.0,  7.8, 4.0},
+            { 89.0,  97.0,  7.8, 4.0,  110.0, 121.0, 10.8, 3.8},
+            { 66.0,  81.0,  6.2, 2.7,   77.0, 121.0,  9.2, 2.9},
+            { 68.0,  78.0,  4.8, 3.0,   84.0, 100.0,  8.6, 2.8},
+            { 84.0, 100.0,  8.6, 2.8,   97.0, 121.0,  9.6, 3.0},
+            {  4.0,  90.5,  4.5, 3.3,   20.0,  92.0,  2.0, 2.9}
+        };
+
+        private float[] BuildCompactGrid(double step, out int nx, out int ny, out int nz,
+            out double minX, out double minY, out double minZ)
+        {
+            double L = p.L, H = p.H, BFlange = p.BFlange;
+            bool mirrorZ = p.MirrorZ;
+            double hwFlange = BFlange * 0.5;
+            double sx = L / 125.0, sy = H / 125.0;
+            double sz = hwFlange / 20.0;
+            double rScale = Math.Pow(sx, 0.60) * Math.Pow(p.LoadScale, 0.32);
+            double rClearCompact = Math.Max(6.8, Math.Max(p.WallScrewD, p.ShelfScrewD) * 0.85 + 3.0);
+
+            minX = -2.2; double maxX = L + 2.2;
+            minY = -2.2; double maxY = H + 2.2;
+            minZ = -2.2; double maxZ = BFlange + 2.2;
+
+            nx = (int)Math.Ceiling((maxX - minX) / step) + 1;
+            ny = (int)Math.Ceiling((maxY - minY) / step) + 1;
+            nz = (int)Math.Ceiling((maxZ - minZ) / step) + 1;
+
+            long totalVoxels = (long)nx * ny * nz;
+            if (totalVoxels <= 0L || totalVoxels > MaxVoxels)
+                throw new ArgumentOutOfRangeException("step",
+                    string.Format("Voxel grid ({0}) exceeds safe memory budget of {1} voxels.", totalVoxels, MaxVoxels));
+
+            double kNode = 4.6 * sx, kSym = 5.2 * rScale, kRoot = 5.4 * sx;
+            double rEdge = Math.Min(p.TPlate * 0.30, 1.4 * sx);
+            double rCorner = Math.Min(hwFlange * 0.28, Math.Max(3.5, 4.5 * sx));
+
+            double[,] sailCtrl = {
+                { 2.5,  96.0}, {14.0,  99.0}, {26.5, 107.0}, {33.0, 122.0}, {58.0, 122.0},
+                {67.0, 104.0}, {72.0,  82.0}, {52.0,  51.0}, {32.0,  58.0}, {16.0,  70.0}, {2.5, 78.5}
+            };
+            double[] sailPolyX, sailPolyY;
+            SampleCatmullRomPolygon(sailCtrl, true, 6, sx, sy, out sailPolyX, out sailPolyY);
+
+            int nSeg = CompactRawSegs.GetLength(0);
+            TopoSeg[] segs = new TopoSeg[nSeg];
+            for (int s = 0; s < nSeg; s++)
+            {
+                double ra = CompactRawSegs[s, 3] * rScale;
+                double rb = CompactRawSegs[s, 7] * rScale;
+                double azRaw = CompactRawSegs[s, 2] * sz;
+                double bzRaw = CompactRawSegs[s, 6] * sz;
+                double az = CompactRawSegs[s, 2] >= 10.4 ? Math.Min(hwFlange - ra - 0.3, Math.Max(azRaw, rClearCompact + ra * 0.88)) : azRaw;
+                double bz = CompactRawSegs[s, 6] >= 10.4 ? Math.Min(hwFlange - rb - 0.3, Math.Max(bzRaw, rClearCompact + rb * 0.88)) : bzRaw;
+                double ax = CompactRawSegs[s, 0] * sx, ay = CompactRawSegs[s, 1] * sy;
+                double bx = CompactRawSegs[s, 4] * sx, by = CompactRawSegs[s, 5] * sy;
+                double pad = Math.Max(ra, rb) + kNode + kRoot + 2.0;
+                int grp = s < 5 ? 0 : (s == 5 ? 1 : (s < 8 ? 2 : 3));
+                segs[s] = new TopoSeg
+                {
+                    Grp = grp,
+                    Ax = ax, Ay = ay, Az = az, Ra = ra,
+                    Bx = bx, By = by, Bz = bz, Rb = rb,
+                    MinX = Math.Min(ax, bx) - pad, MaxX = Math.Max(ax, bx) + pad,
+                    MinY = Math.Min(ay, by) - pad, MaxY = Math.Max(ay, by) + pad
+                };
+            }
+
+            int nxL = nx, nyL = ny, nzL = nz;
+            double minXL = minX, minYL = minY, minZL = minZ;
+            int n2D = nx * ny;
+            float[] sail2D = new float[n2D];
+            ushort[] segMask = new ushort[n2D];
+            double sailMaskMargin = 2.6 * rScale + kNode + kRoot + 2.0;
+
+            Parallel.For(0, nyL, iy =>
+            {
+                double y = minYL + iy * step;
+                int row = iy * nxL;
+                for (int ix = 0; ix < nxL; ix++)
+                {
+                    double x = minXL + ix * step;
+                    double ds2 = SignedDistPolygon2D(x, y, sailPolyX, sailPolyY);
+                    sail2D[row + ix] = (float)ds2;
+                    ushort m = ds2 <= sailMaskMargin ? (ushort)(1 << 12) : (ushort)0;
+                    for (int s = 0; s < nSeg; s++)
+                    {
+                        if (x >= segs[s].MinX && x <= segs[s].MaxX && y >= segs[s].MinY && y <= segs[s].MaxY)
+                            m |= (ushort)(1 << s);
+                    }
+                    segMask[row + ix] = m;
+                }
+            });
+
+            double rWallShaft = (p.WallScrewD + 0.4) * 0.5, rWallHead = (p.WallScrewD * 2.0 + 0.8) * 0.5;
+            double rShelfShaft = (p.ShelfScrewD + 0.4) * 0.5, rShelfHead = (p.ShelfScrewD * 2.0 + 0.8) * 0.5;
+
+            double shelfStartX = 23.0 * sx;
+            double shelfMidX = (shelfStartX + L) * 0.5;
+            double shelfHalfX = (L - shelfStartX) * 0.5;
+            double wallTopY = 102.0 * sy;
+
+            double zEdgeW = Math.Max(7.2, rWallHead + 2.2);
+            double yTopW = Math.Min(wallTopY - Math.Max(7.5, rWallHead + 2.2), 93.0 * sy);
+            double yBotW = Math.Max(8.5 * sy, rWallHead + 2.2);
+            double[] wallHolesY = { yTopW, yTopW, yBotW };
+            double[] wallHolesZ = { zEdgeW, BFlange - zEdgeW, hwFlange };
+
+            double zEdgeS = Math.Max(7.2, rShelfHead + 2.2);
+            double xRearS = shelfStartX + Math.Max(8.5, rShelfHead + 2.2);
+            double xFrontS = Math.Min(L - (rShelfHead + 2.2), L - 8.5 * sx);
+            double[] shelfHolesX = { xRearS, xRearS, xFrontS };
+            double[] shelfHolesZ = { zEdgeS, BFlange - zEdgeS, hwFlange };
+
+            double maxSafeSailZ = Math.Max(
+                4.5,
+                hwFlange - Math.Max(zEdgeW + rWallHead + 1.4, zEdgeS + rShelfHead + 1.4)
+            );
+
+            float[] grid = new float[nx * ny * nz];
+            int strideZ = nx * ny;
+
+            Parallel.For(0, nzL, iz =>
+            {
+                double zShift = minZL + iz * step;
+                double zLocal = mirrorZ ? (BFlange - zShift) : zShift;
+                double absZFlange = Math.Abs(zLocal - hwFlange);
+
+                for (int iy = 0; iy < nyL; iy++)
+                {
+                    double y = minYL + iy * step;
+                    double dWallYZ = SdRoundedBox2D(y - 51.0 * sy, absZFlange, 51.0 * sy, hwFlange, rCorner);
+                    double dShelfY = Math.Max((H - p.TPlate) - y, y - H);
+                    int row2 = iy * nxL;
+                    int row3 = iz * strideZ + row2;
+
+                    for (int ix = 0; ix < nxL; ix++)
+                    {
+                        double x = minXL + ix * step;
+                        int i2 = row2 + ix;
+
+                        double dWallX = Math.Max(-x, x - p.TPlate);
+                        double qw1 = dWallX + rEdge, qw2 = dWallYZ + rEdge;
+                        double dWallPlate = Math.Sqrt(Math.Max(qw1, 0.0) * Math.Max(qw1, 0.0) + Math.Max(qw2, 0.0) * Math.Max(qw2, 0.0))
+                                          + Math.Min(Math.Max(qw1, qw2), 0.0) - rEdge;
+
+                        double dShelfXZ = SdRoundedBox2D(x - shelfMidX, absZFlange, shelfHalfX, hwFlange, rCorner);
+                        double qs1 = dShelfY + rEdge, qs2 = dShelfXZ + rEdge;
+                        double dShelfPlate = Math.Sqrt(Math.Max(qs1, 0.0) * Math.Max(qs1, 0.0) + Math.Max(qs2, 0.0) * Math.Max(qs2, 0.0))
+                                           + Math.Min(Math.Max(qs1, qs2), 0.0) - rEdge;
+
+                        double dFlanges = dWallPlate < dShelfPlate ? dWallPlate : dShelfPlate;
+
+                        ushort mask = segMask[i2];
+                        double dSolid = dFlanges;
+                        if (mask != 0)
+                        {
+                            double dSail = 1e6, g0p = 1e6, g0m = 1e6, g1 = 1e6, g2 = 1e6, g3 = 1e6;
+
+                            if ((mask & (1 << 12)) != 0)
+                            {
+                                double ds2 = sail2D[i2];
+                                double dIn = ds2 < 0.0 ? -ds2 : 0.0;
+                                double rimRidge = 1.45 * Math.Exp(-Math.Pow((dIn - 3.2 * sx) / (6.0 * sx), 2.0));
+                                double uWallFlare = Math.Exp(-Math.Pow(Math.Max(0.0, x - p.TPlate) / (15.0 * sx), 2.0))
+                                                  * Math.Exp(-Math.Pow((y - 90.0 * sy) / (14.0 * sy), 2.0));
+                                double uShelfFlare = Math.Exp(-Math.Pow(Math.Max(0.0, (H - p.TPlate) - y) / (15.0 * sy), 2.0))
+                                                   * Math.Exp(-Math.Pow((x - 45.0 * sx) / (18.0 * sx), 2.0));
+                                double hSail = Math.Min(maxSafeSailZ, (2.25 + rimRidge + 3.2 * uWallFlare + 2.8 * uShelfFlare) * rScale);
+                                double rSail = Math.Min(hSail * 0.78, 2.1 * rScale);
+                                double qsa1 = ds2 + rSail, qsa2 = absZFlange - (hSail - rSail);
+                                dSail = Math.Sqrt(Math.Max(qsa1, 0.0) * Math.Max(qsa1, 0.0) + Math.Max(qsa2, 0.0) * Math.Max(qsa2, 0.0))
+                                      + Math.Min(Math.Max(qsa1, qsa2), 0.0) - rSail;
+                            }
+
+                            for (int s = 0; s < nSeg; s++)
+                            {
+                                if ((mask & (1 << s)) == 0) continue;
+                                double dp = SdTaperedCapsule3D(x, y, absZFlange, segs[s].Ax, segs[s].Ay, segs[s].Az, segs[s].Ra, segs[s].Bx, segs[s].By, segs[s].Bz, segs[s].Rb);
+                                double dm = SdTaperedCapsule3D(x, y, -absZFlange, segs[s].Ax, segs[s].Ay, segs[s].Az, segs[s].Ra, segs[s].Bx, segs[s].By, segs[s].Bz, segs[s].Rb);
+                                if (segs[s].Grp == 0)
+                                {
+                                    if (dp < g0p) g0p = dp;
+                                    if (dm < g0m) g0m = dm;
+                                }
+                                else
+                                {
+                                    double ds = dp < dm ? dp : dm;
+                                    if (segs[s].Grp == 1) { if (ds < g1) g1 = ds; }
+                                    else if (segs[s].Grp == 2) { if (ds < g2) g2 = ds; }
+                                    else { if (ds < g3) g3 = ds; }
+                                }
+                            }
+
+                            double dTruss = g0p < 1e5 ? SMinCubic(g0p, g0m, kSym) : 1e6;
+                            if (dSail < 1e5) dTruss = dTruss > 1e5 ? dSail : SMinCubic(dTruss, dSail, kNode);
+                            if (g1 < 1e5) dTruss = dTruss > 1e5 ? g1 : SMinCubic(dTruss, g1, kNode);
+                            if (g2 < 1e5) dTruss = dTruss > 1e5 ? g2 : SMinCubic(dTruss, g2, kNode);
+                            if (g3 < 1e5) dTruss = dTruss > 1e5 ? g3 : SMinCubic(dTruss, g3, kNode);
+                            dSolid = SMinCubic(dFlanges, dTruss, kRoot);
+                        }
+
+                        dSolid = Math.Max(dSolid, Math.Max(-x, Math.Max(y - H, absZFlange - hwFlange)));
+
+                        if (x < p.TPlate + 16.0 && y <= wallTopY + 2.0)
+                        {
+                            double coneStartW = Math.Max(1.6, p.TPlate - (rWallHead - rWallShaft));
+                            for (int h = 0; h < 3; h++)
+                            {
+                                double dy = y - wallHolesY[h];
+                                if (Math.Abs(dy) > rWallHead + 1.5) continue;
+                                double dz = zLocal - wallHolesZ[h];
+                                if (Math.Abs(dz) > rWallHead + 1.5) continue;
+                                double r = Math.Sqrt(dy * dy + dz * dz);
+                                double rProf = (x < coneStartW) ? rWallShaft
+                                    : ((x < p.TPlate + 0.1) ? (rWallShaft + (x - coneStartW)) : (rWallHead + 0.4));
+                                double dHole = Math.Max(r - rProf, x - (p.TPlate + 14.0));
+                                dSolid = Math.Max(dSolid, -dHole);
+                            }
+                        }
+
+                        if (y > H - p.TPlate - 16.0 && x >= shelfStartX - 2.0)
+                        {
+                            double depth = H - y;
+                            double coneStartS = Math.Max(1.6, p.TPlate - (rShelfHead - rShelfShaft));
+                            for (int h = 0; h < 3; h++)
+                            {
+                                double dx = x - shelfHolesX[h];
+                                if (Math.Abs(dx) > rShelfHead + 1.5) continue;
+                                double dz = zLocal - shelfHolesZ[h];
+                                if (Math.Abs(dz) > rShelfHead + 1.5) continue;
+                                double r = Math.Sqrt(dx * dx + dz * dz);
+                                double rProf = (depth < coneStartS) ? rShelfShaft
+                                    : ((depth < p.TPlate + 0.1) ? (rShelfShaft + (depth - coneStartS)) : (rShelfHead + 0.4));
+                                double dHole = Math.Max(r - rProf, depth - (p.TPlate + 14.0));
+                                dSolid = Math.Max(dSolid, -dHole);
+                            }
+                        }
+
+                        grid[row3 + ix] = (float)dSolid;
+                    }
+                }
+            });
+
+            return grid;
+        }
+
         public const long MaxVoxels = 65000000L;
 
         public float[] BuildSymmetric3DGrid(double step, out int nx, out int ny, out int nz,
             out double minX, out double minY, out double minZ)
         {
+            if (p.IsCompact())
+                return BuildCompactGrid(step, out nx, out ny, out nz, out minX, out minY, out minZ);
             if (p.IsTopology())
                 return BuildTopologyGrid(step, out nx, out ny, out nz, out minX, out minY, out minZ);
             if (double.IsNaN(step) || double.IsInfinity(step) || step < 0.20 || step > 5.0)

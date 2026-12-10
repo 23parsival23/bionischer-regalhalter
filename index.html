@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v2.8 • Offline PWA • 2 Designs • L / R / Paar
+            v3.0 • Offline PWA • 3 Designs • 3D-FEM
           </span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -78,6 +78,9 @@
       <button type="button" data-preset="350,1500,80,3,28,beech" id="t_pre4" class="preset-btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
         Schwerlast (350 mm • 80 kg • 3×)
       </button>
+      <button type="button" data-preset="125,600,15,2,18,oak,compact" id="t_pre5" class="preset-btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+        Kompakt 125×125 (15 kg)
+      </button>
     </div>
 
     <!-- Main Top Grid: Left Configurator + Right 3D WebGL Viewport -->
@@ -90,23 +93,28 @@
           <span id="boardWeightBadge" class="text-xs font-mono text-[var(--muted-foreground)]">Platte: 5.2 kg</span>
         </div>
 
-        <!-- Design Variant Switcher (Design A: Bionic Web vs Design B: 3D Topology Truss) -->
+        <!-- Design Variant Switcher (A: Bionic, B: 3D Topology Truss, C: Compact 125x125 Open-Corner) -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-xs">
             <span id="t_designLbl" class="font-medium">Design-Variante</span>
             <select id="selDesign" class="rounded-md bg-[var(--background)] border border-[var(--border)] px-2 py-0.5 text-xs font-medium text-[var(--foreground)] cursor-pointer">
               <option value="bionic" selected id="t_optDesignA">Design A: Organisch (Rundstreben)</option>
               <option value="topology" id="t_optDesignB">Design B: Topologie-Fachwerk (3D-Gabel)</option>
+              <option value="compact" id="t_optDesignC">Design C: Kompakt 125×125 (Offene Ecke)</option>
             </select>
           </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
             <button type="button" data-design="bionic" id="btnDesignBionic" class="design-btn design-card is-active cursor-pointer">
-              <div id="t_desATitle" class="font-semibold text-[var(--foreground)]">A: Organische Rundstreben</div>
-              <div id="t_desASub" class="text-[var(--muted-foreground)] truncate">42 mm Offset • 3+2 Löcher</div>
+              <div id="t_desATitle" class="font-semibold text-[var(--foreground)] truncate">A: Organisch</div>
+              <div id="t_desASub" class="text-[var(--muted-foreground)] truncate">42 mm • 3+2</div>
             </button>
             <button type="button" data-design="topology" id="btnDesignTopo" class="design-btn design-card cursor-pointer">
-              <div id="t_desBTitle" class="font-semibold text-[var(--foreground)]">B: Topologie-Fachwerk</div>
-              <div id="t_desBSub" class="text-[var(--muted-foreground)] truncate">3D-Gabelstreben • 2+2 Kanal</div>
+              <div id="t_desBTitle" class="font-semibold text-[var(--foreground)] truncate">B: Topologie 3D</div>
+              <div id="t_desBSub" class="text-[var(--muted-foreground)] truncate">3D-Gabel • 2+2</div>
+            </button>
+            <button type="button" data-design="compact" id="btnDesignCompact" class="design-btn design-card cursor-pointer">
+              <div id="t_desCTitle" class="font-semibold text-[var(--foreground)] truncate">C: Kompakt 1:1</div>
+              <div id="t_desCSub" class="text-[var(--muted-foreground)] truncate">Offene Ecke • 3+3</div>
             </button>
           </div>
         </div>
@@ -117,7 +125,7 @@
             <label for="inpDepth" id="t_lblDepth" class="font-medium">Regalbodentiefe</label>
             <span id="valDepth" class="font-mono tabular-nums font-semibold">300 mm</span>
           </div>
-          <input id="inpDepth" type="range" min="140" max="420" step="5" value="300" class="w-full accent-[var(--primary)] cursor-pointer" />
+          <input id="inpDepth" type="range" min="120" max="420" step="5" value="300" class="w-full accent-[var(--primary)] cursor-pointer" />
         </div>
 
         <!-- Shelf Length -->
@@ -148,6 +156,12 @@
               <option value="6">6×</option>
             </select>
           </div>
+        </div>
+
+        <!-- Top-Level Bracket Filament Material Selector (Synced with Section 3 & FEM Solver) -->
+        <div class="space-y-1">
+          <label for="selFilament" id="t_lblFilament" class="block text-xs font-medium">Halter-Material (Filament für FEM &amp; Slicer)</label>
+          <select id="selFilament" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] cursor-pointer"></select>
         </div>
 
         <!-- Separate Thickness Dropdown + Separate Board Material Dropdown -->
@@ -271,9 +285,53 @@
             <button type="button" data-view="assembly" id="t_tabAssembly" class="view-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">
               Regal-Montage
             </button>
+            <button type="button" data-view="stress" id="t_tabStress" class="view-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">
+              Stress-Analyse (FEM)
+            </button>
             <button type="button" data-view="printbed" id="t_tabBed" class="view-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">
               FDM-Drucklage
             </button>
+          </div>
+        </div>
+
+        <!-- FEM Simulation Controls (visible in Stress-Analyse tab) -->
+        <div id="femControlsBar" class="hidden rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-2 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          <div class="space-y-0.5">
+            <label for="selFemLoadPos" id="t_femLoadLbl" class="block text-[var(--muted-foreground)] truncate">Last-Position</label>
+            <select id="selFemLoadPos" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+              <option value="uniform" selected id="t_femLoadUniform">Flächenlast (50 %)</option>
+              <option value="front" id="t_femLoadFront">Vorderlast (75 %)</option>
+              <option value="edge" id="t_femLoadEdge">Vorderkante (90 %)</option>
+            </select>
+          </div>
+          <div class="space-y-0.5">
+            <label for="selFemInfill" id="t_femInfillLbl" class="block text-[var(--muted-foreground)] truncate">FDM-Füllung</label>
+            <select id="selFemInfill" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+              <option value="std" selected id="t_femInfillStd">Standard (4W / 35%)</option>
+              <option value="strong" id="t_femInfillStrong">Stark (6W / 50%)</option>
+              <option value="solid" id="t_femInfillSolid">Massiv (100 %)</option>
+            </select>
+          </div>
+          <div class="space-y-0.5">
+            <label for="selFemOrient" id="t_femOrientLbl" class="block text-[var(--muted-foreground)] truncate">Druckrichtung</label>
+            <select id="selFemOrient" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+              <option value="flat" selected id="t_femOrientFlat">Liegend (X/Y)</option>
+              <option value="upright" id="t_femOrientUp">Stehend (Z-Layer)</option>
+            </select>
+          </div>
+          <div class="space-y-0.5">
+            <label for="selFemDuration" id="t_femDurLbl" class="block text-[var(--muted-foreground)] truncate">Belastungsdauer</label>
+            <select id="selFemDuration" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+              <option value="long" selected id="t_femDurLong">Dauerlast (Creep)</option>
+              <option value="short" id="t_femDurShort">Kurzzeitlast</option>
+            </select>
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[var(--muted-foreground)]">
+              <label for="inpFemExag" id="t_femExagLbl" class="truncate">Verformung</label>
+              <span id="valFemExag" class="font-mono font-semibold text-[var(--foreground)]">8×</span>
+            </div>
+            <input id="inpFemExag" type="range" min="0" max="20" step="1" value="8" class="w-full accent-[var(--primary)] cursor-pointer" />
           </div>
         </div>
 
@@ -295,6 +353,28 @@
           <div class="absolute top-2.5 left-2.5 pointer-events-none bg-[var(--card)]/90 border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs space-y-0.5">
             <div id="specDims" class="font-mono font-semibold">300 × 205 × 30 mm</div>
             <div id="specScrews" class="text-[var(--muted-foreground)]">3× Wandbohrung • 2× Regalbohrung</div>
+          </div>
+          <div id="stressLegend" class="hidden stress-legend">
+            <div id="t_femLegTitle" class="font-semibold text-[var(--foreground)]">Von-Mises</div>
+            <div class="stress-legend-body">
+              <div class="stress-colorbar"></div>
+              <div class="stress-legend-ticks text-[var(--foreground)]">
+                <span id="legHigh">High</span>
+                <span id="legMid">Ideal</span>
+                <span id="legLow">0 MPa</span>
+              </div>
+            </div>
+          </div>
+          <div id="femSummaryOverlay" class="hidden stress-summary text-[var(--foreground)]">
+            <div class="font-mono font-semibold flex items-center gap-2 flex-wrap">
+              <span id="femMaxMpa">σ_max — MPa</span>
+              <span id="femLimMpa" class="text-[var(--muted-foreground)]">Zul. — MPa</span>
+              <span id="femSfPill" class="status-pill tone-success">SF —</span>
+            </div>
+            <div class="font-mono text-[var(--muted-foreground)] flex items-center gap-2 flex-wrap mt-0.5">
+              <span id="femDeflText">Δmax — mm</span>
+              <span id="femHotspotText">Hotspot: —</span>
+            </div>
           </div>
           <button type="button" id="btnResetCam" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md text-xs bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
             Kamera zentrieren

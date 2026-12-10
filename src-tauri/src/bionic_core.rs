@@ -142,6 +142,10 @@ impl BracketParams {
         self.design_type.trim().eq_ignore_ascii_case("topology")
     }
 
+    pub fn is_compact(&self) -> bool {
+        self.design_type.trim().eq_ignore_ascii_case("compact")
+    }
+
     pub fn compute_adaptive(&mut self) {
         self.shelf_depth_mm = clamp_f64(self.shelf_depth_mm, 120.0, 600.0, 300.0);
         self.target_load_kg = clamp_f64(self.target_load_kg, 1.0, 500.0, 50.0);
@@ -163,7 +167,19 @@ impl BracketParams {
         self.load_scale =
             (moment_nm.max(6.0) / 48.0).powf(0.22).clamp(0.85, 1.45) * self.beef_scale;
 
-        if self.is_topology() {
+        if self.is_compact() {
+            self.h = self.l;
+            self.b = (30.0 * self.size_scale.powf(0.55) * self.load_scale.powf(0.45))
+                .clamp(22.0, 44.0)
+                .round();
+            let bf_raw = 40.0 * (self.l / 125.0).powf(0.35) * self.load_scale.powf(0.25);
+            self.b_flange = bf_raw.round().max(42.0);
+            self.t_plate = ((5.2 * (self.l / 125.0).powf(0.42) * self.load_scale.powf(0.30))
+                .clamp(5.0, 10.5)
+                * 10.0)
+                .round()
+                / 10.0;
+        } else if self.is_topology() {
             self.h = (self.l * 0.75).round();
             self.b = (30.0 * self.size_scale.powf(0.55) * self.load_scale.powf(0.45))
                 .clamp(22.0, 44.0)
@@ -306,6 +322,9 @@ impl True3DBionicField {
             ));
         }
 
+        if self.params.is_compact() {
+            return self.build_compact_grid(step);
+        }
         if self.params.is_topology() {
             return self.build_topology_grid(step);
         }
@@ -922,6 +941,383 @@ impl True3DBionicField {
             step,
         })
     }
+
+    fn build_compact_grid(&self, step: f64) -> Result<Grid3D, String> {
+        let p = &self.params;
+        let l = p.l;
+        let h = p.h;
+        let b_flange = p.b_flange;
+        let mirror_z = p.mirror_z;
+        let hw_flange = b_flange * 0.5;
+        let sx = l / 125.0;
+        let sy = h / 125.0;
+        let sz = hw_flange / 20.0;
+        let r_scale = sx.powf(0.60) * p.load_scale.powf(0.32);
+        let r_clear_compact = (p.wall_screw_d.max(p.shelf_screw_d) * 0.85 + 3.0).max(6.8);
+
+        let min_x = -2.2_f64;
+        let max_x = l + 2.2;
+        let min_y = -2.2_f64;
+        let max_y = h + 2.2;
+        let min_z = -2.2_f64;
+        let max_z = b_flange + 2.2;
+
+        let nx = ((max_x - min_x) / step).ceil() as usize + 1;
+        let ny = ((max_y - min_y) / step).ceil() as usize + 1;
+        let nz = ((max_z - min_z) / step).ceil() as usize + 1;
+
+        let n2d = nx
+            .checked_mul(ny)
+            .ok_or_else(|| "2D grid size overflow".to_string())?;
+        let total_voxels = n2d
+            .checked_mul(nz)
+            .ok_or_else(|| "3D voxel grid size overflow".to_string())?;
+        if total_voxels == 0 || total_voxels > MAX_VOXELS {
+            return Err(format!(
+                "Voxel grid ({total_voxels}) exceeds safe memory budget of {MAX_VOXELS} voxels."
+            ));
+        }
+
+        let k_node = 4.6 * sx;
+        let k_sym = 5.2 * r_scale;
+        let k_root = 5.4 * sx;
+        let r_edge = (p.t_plate * 0.30).min(1.4 * sx);
+        let r_corner = (hw_flange * 0.28).min((4.5 * sx).max(3.5));
+
+        let sail_poly = sample_catmull_rom(
+            &[
+                (2.5, 96.0),
+                (14.0, 99.0),
+                (26.5, 107.0),
+                (33.0, 122.0),
+                (58.0, 122.0),
+                (67.0, 104.0),
+                (72.0, 82.0),
+                (52.0, 51.0),
+                (32.0, 58.0),
+                (16.0, 70.0),
+                (2.5, 78.5),
+            ],
+            true,
+            6,
+            sx,
+            sy,
+        );
+
+        let segs: Vec<TopoSeg> = COMPACT_RAW_SEGS
+            .iter()
+            .enumerate()
+            .map(|(idx, s)| {
+                let ra = s[3] * r_scale;
+                let rb = s[7] * r_scale;
+                let az_raw = s[2] * sz;
+                let bz_raw = s[6] * sz;
+                let az = if s[2] >= 10.4 {
+                    az_raw.max(r_clear_compact + ra * 0.88).min(hw_flange - ra - 0.3)
+                } else {
+                    az_raw
+                };
+                let bz = if s[6] >= 10.4 {
+                    bz_raw.max(r_clear_compact + rb * 0.88).min(hw_flange - rb - 0.3)
+                } else {
+                    bz_raw
+                };
+                let ax = s[0] * sx;
+                let ay = s[1] * sy;
+                let bx = s[4] * sx;
+                let by = s[5] * sy;
+                let pad = ra.max(rb) + k_node + k_root + 2.0;
+                let grp = if idx < 5 {
+                    0
+                } else if idx == 5 {
+                    1
+                } else if idx < 8 {
+                    2
+                } else {
+                    3
+                };
+                TopoSeg {
+                    grp,
+                    ax,
+                    ay,
+                    az,
+                    ra,
+                    bx,
+                    by,
+                    bz,
+                    rb,
+                    min_x: ax.min(bx) - pad,
+                    max_x: ax.max(bx) + pad,
+                    min_y: ay.min(by) - pad,
+                    max_y: ay.max(by) + pad,
+                }
+            })
+            .collect();
+
+        let mut sail_2d = vec![0.0_f32; n2d];
+        let mut seg_mask = vec![0_u16; n2d];
+        let sail_mask_margin = 2.6 * r_scale + k_node + k_root + 2.0;
+        sail_2d
+            .par_chunks_mut(nx)
+            .zip(seg_mask.par_chunks_mut(nx))
+            .enumerate()
+            .for_each(|(iy, (s_row, m_row))| {
+                let y = min_y + (iy as f64) * step;
+                for ix in 0..nx {
+                    let x = min_x + (ix as f64) * step;
+                    let ds2 = signed_dist_polygon_2d(x, y, &sail_poly);
+                    s_row[ix] = ds2 as f32;
+                    let mut mask = if ds2 <= sail_mask_margin { 1_u16 << 12 } else { 0_u16 };
+                    for (s_idx, g) in segs.iter().enumerate() {
+                        if x >= g.min_x && x <= g.max_x && y >= g.min_y && y <= g.max_y {
+                            mask |= 1_u16 << s_idx;
+                        }
+                    }
+                    m_row[ix] = mask;
+                }
+            });
+
+        let r_wall_shaft = (p.wall_screw_d + 0.4) * 0.5;
+        let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
+        let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
+        let r_shelf_head = (p.shelf_screw_d * 2.0 + 0.8) * 0.5;
+
+        let shelf_start_x = 23.0 * sx;
+        let shelf_mid_x = (shelf_start_x + l) * 0.5;
+        let shelf_half_x = (l - shelf_start_x) * 0.5;
+        let wall_top_y = 102.0 * sy;
+
+        let z_edge_w = (r_wall_head + 2.2).max(7.2);
+        let y_top_w = (wall_top_y - (r_wall_head + 2.2).max(7.5)).min(93.0 * sy);
+        let y_bot_w = (8.5 * sy).max(r_wall_head + 2.2);
+        let wall_holes = [
+            (y_top_w, z_edge_w),
+            (y_top_w, b_flange - z_edge_w),
+            (y_bot_w, hw_flange),
+        ];
+
+        let z_edge_s = (r_shelf_head + 2.2).max(7.2);
+        let x_rear_s = shelf_start_x + (r_shelf_head + 2.2).max(8.5);
+        let x_front_s = (l - (r_shelf_head + 2.2)).min(l - 8.5 * sx);
+        let shelf_holes = [
+            (x_rear_s, z_edge_s),
+            (x_rear_s, b_flange - z_edge_s),
+            (x_front_s, hw_flange),
+        ];
+
+        let max_safe_sail_z = (hw_flange
+            - (z_edge_w + r_wall_head + 1.4).max(z_edge_s + r_shelf_head + 1.4))
+        .max(4.5);
+
+        let mut data = vec![0.0_f32; total_voxels];
+        data.par_chunks_mut(n2d)
+            .enumerate()
+            .for_each(|(iz, slice)| {
+                let z_shift = min_z + (iz as f64) * step;
+                let z_local = if mirror_z { b_flange - z_shift } else { z_shift };
+                let abs_z_flange = (z_local - hw_flange).abs();
+
+                for iy in 0..ny {
+                    let y = min_y + (iy as f64) * step;
+                    let d_wall_yz = sd_rounded_box_2d(
+                        y - 51.0 * sy,
+                        abs_z_flange,
+                        51.0 * sy,
+                        hw_flange,
+                        r_corner,
+                    );
+                    let d_shelf_y = ((h - p.t_plate) - y).max(y - h);
+                    let row2 = iy * nx;
+
+                    for ix in 0..nx {
+                        let x = min_x + (ix as f64) * step;
+                        let i2 = row2 + ix;
+
+                        let d_wall_x = (-x).max(x - p.t_plate);
+                        let qw1 = d_wall_x + r_edge;
+                        let qw2 = d_wall_yz + r_edge;
+                        let d_wall_plate = (qw1.max(0.0) * qw1.max(0.0)
+                            + qw2.max(0.0) * qw2.max(0.0))
+                        .sqrt()
+                            + qw1.max(qw2).min(0.0)
+                            - r_edge;
+
+                        let d_shelf_xz = sd_rounded_box_2d(
+                            x - shelf_mid_x,
+                            abs_z_flange,
+                            shelf_half_x,
+                            hw_flange,
+                            r_corner,
+                        );
+                        let qs1 = d_shelf_y + r_edge;
+                        let qs2 = d_shelf_xz + r_edge;
+                        let d_shelf_plate = (qs1.max(0.0) * qs1.max(0.0)
+                            + qs2.max(0.0) * qs2.max(0.0))
+                        .sqrt()
+                            + qs1.max(qs2).min(0.0)
+                            - r_edge;
+
+                        let d_flanges = d_wall_plate.min(d_shelf_plate);
+                        let mask = seg_mask[i2];
+                        let mut d_solid = d_flanges;
+
+                        if mask != 0 {
+                            let mut d_sail = 1e6_f64;
+                            let mut g0p = 1e6_f64;
+                            let mut g0m = 1e6_f64;
+                            let mut g1 = 1e6_f64;
+                            let mut g2 = 1e6_f64;
+                            let mut g3 = 1e6_f64;
+
+                            if (mask & (1_u16 << 12)) != 0 {
+                                let ds2 = sail_2d[i2] as f64;
+                                let d_in = if ds2 < 0.0 { -ds2 } else { 0.0 };
+                                let rim_ridge =
+                                    1.45 * (-((d_in - 3.2 * sx) / (6.0 * sx)).powi(2)).exp();
+                                let u_wall_flare = (-((x - p.t_plate).max(0.0) / (15.0 * sx))
+                                    .powi(2))
+                                .exp()
+                                    * (-((y - 90.0 * sy) / (14.0 * sy)).powi(2)).exp();
+                                let u_shelf_flare = (-(((h - p.t_plate) - y).max(0.0)
+                                    / (15.0 * sy))
+                                    .powi(2))
+                                .exp()
+                                    * (-((x - 45.0 * sx) / (18.0 * sx)).powi(2)).exp();
+                                let h_sail = ((2.25
+                                    + rim_ridge
+                                    + 3.2 * u_wall_flare
+                                    + 2.8 * u_shelf_flare)
+                                    * r_scale)
+                                    .min(max_safe_sail_z);
+                                let r_sail = (h_sail * 0.78).min(2.1 * r_scale);
+                                let qsa1 = ds2 + r_sail;
+                                let qsa2 = abs_z_flange - (h_sail - r_sail);
+                                d_sail = (qsa1.max(0.0) * qsa1.max(0.0)
+                                    + qsa2.max(0.0) * qsa2.max(0.0))
+                                .sqrt()
+                                    + qsa1.max(qsa2).min(0.0)
+                                    - r_sail;
+                            }
+
+                            for (s_idx, g) in segs.iter().enumerate() {
+                                if (mask & (1_u16 << s_idx)) == 0 {
+                                    continue;
+                                }
+                                let dp = sd_tapered_capsule_3d(
+                                    x, y, abs_z_flange, g.ax, g.ay, g.az, g.ra, g.bx, g.by, g.bz,
+                                    g.rb,
+                                );
+                                let dm = sd_tapered_capsule_3d(
+                                    x, y, -abs_z_flange, g.ax, g.ay, g.az, g.ra, g.bx, g.by, g.bz,
+                                    g.rb,
+                                );
+                                if g.grp == 0 {
+                                    if dp < g0p {
+                                        g0p = dp;
+                                    }
+                                    if dm < g0m {
+                                        g0m = dm;
+                                    }
+                                } else {
+                                    let ds = dp.min(dm);
+                                    if g.grp == 1 {
+                                        if ds < g1 {
+                                            g1 = ds;
+                                        }
+                                    } else if g.grp == 2 {
+                                        if ds < g2 {
+                                            g2 = ds;
+                                        }
+                                    } else if ds < g3 {
+                                        g3 = ds;
+                                    }
+                                }
+                            }
+
+                            let mut d_truss = if g0p < 1e5 {
+                                smin_cubic(g0p, g0m, k_sym)
+                            } else {
+                                1e6
+                            };
+                            for &g_val in &[d_sail, g1, g2, g3] {
+                                if g_val < 1e5 {
+                                    d_truss = if d_truss > 1e5 {
+                                        g_val
+                                    } else {
+                                        smin_cubic(d_truss, g_val, k_node)
+                                    };
+                                }
+                            }
+                            d_solid = smin_cubic(d_flanges, d_truss, k_root);
+                        }
+
+                        d_solid = d_solid.max((-x).max((y - h).max(abs_z_flange - hw_flange)));
+
+                        if x < p.t_plate + 16.0 && y <= wall_top_y + 2.0 {
+                            let cone_start_w = (p.t_plate - (r_wall_head - r_wall_shaft)).max(1.6);
+                            for &(hy, hz) in &wall_holes {
+                                let dy = y - hy;
+                                if dy.abs() > r_wall_head + 1.5 {
+                                    continue;
+                                }
+                                let dz = z_local - hz;
+                                if dz.abs() > r_wall_head + 1.5 {
+                                    continue;
+                                }
+                                let r = (dy * dy + dz * dz).sqrt();
+                                let r_prof = if x < cone_start_w {
+                                    r_wall_shaft
+                                } else if x < p.t_plate + 0.1 {
+                                    r_wall_shaft + (x - cone_start_w)
+                                } else {
+                                    r_wall_head + 0.4
+                                };
+                                let d_hole = (r - r_prof).max(x - (p.t_plate + 14.0));
+                                d_solid = d_solid.max(-d_hole);
+                            }
+                        }
+
+                        if y > h - p.t_plate - 16.0 && x >= shelf_start_x - 2.0 {
+                            let depth = h - y;
+                            let cone_start_s = (p.t_plate - (r_shelf_head - r_shelf_shaft)).max(1.6);
+                            for &(hx, hz) in &shelf_holes {
+                                let dx = x - hx;
+                                if dx.abs() > r_shelf_head + 1.5 {
+                                    continue;
+                                }
+                                let dz = z_local - hz;
+                                if dz.abs() > r_shelf_head + 1.5 {
+                                    continue;
+                                }
+                                let r = (dx * dx + dz * dz).sqrt();
+                                let r_prof = if depth < cone_start_s {
+                                    r_shelf_shaft
+                                } else if depth < p.t_plate + 0.1 {
+                                    r_shelf_shaft + (depth - cone_start_s)
+                                } else {
+                                    r_shelf_head + 0.4
+                                };
+                                let d_hole = (r - r_prof).max(depth - (p.t_plate + 14.0));
+                                d_solid = d_solid.max(-d_hole);
+                            }
+                        }
+
+                        slice[i2] = d_solid as f32;
+                    }
+                }
+            });
+
+        Ok(Grid3D {
+            data,
+            nx,
+            ny,
+            nz,
+            min_x,
+            min_y,
+            min_z,
+            step,
+        })
+    }
 }
 
 struct TopoSeg {
@@ -939,6 +1335,18 @@ struct TopoSeg {
     min_y: f64,
     max_y: f64,
 }
+
+const COMPACT_RAW_SEGS: [[f64; 8]; 9] = [
+    [  4.0,   8.0, 10.8, 3.6,   16.5,  19.5,  6.8, 4.5],
+    [ 16.5,  19.5,  6.8, 4.5,   39.0,  41.0,  1.2, 6.2],
+    [ 39.0,  41.0,  1.2, 6.2,   66.0,  72.0,  1.4, 6.5],
+    [ 66.0,  72.0,  1.4, 6.5,   89.0,  97.0,  7.8, 4.0],
+    [ 89.0,  97.0,  7.8, 4.0,  110.0, 121.0, 10.8, 3.8],
+    [ 66.0,  81.0,  6.2, 2.7,   77.0, 121.0,  9.2, 2.9],
+    [ 68.0,  78.0,  4.8, 3.0,   84.0, 100.0,  8.6, 2.8],
+    [ 84.0, 100.0,  8.6, 2.8,   97.0, 121.0,  9.6, 3.0],
+    [  4.0,  90.5,  4.5, 3.3,   20.0,  92.0,  2.0, 2.9],
+];
 
 const TOPO_RAW_SEGS: [[f64; 8]; 13] = [
     [  4.5,  17.5, 13.0, 4.80,   24.0,  31.0, 10.2, 4.80],

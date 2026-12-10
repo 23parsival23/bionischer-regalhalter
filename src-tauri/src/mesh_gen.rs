@@ -299,7 +299,9 @@ pub fn write_binary_stl(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result
 
     let mut hdr = [0_u8; 80];
     let side = if p.mirror_z { "R" } else { "L" };
-    let prefix = if p.is_topology() {
+    let prefix = if p.is_compact() {
+        "Kompakt-Regalhalter"
+    } else if p.is_topology() {
         "Topologie-Regalhalter"
     } else {
         "Bionischer Regalhalter"
@@ -441,7 +443,9 @@ fn write_3mf_with_objects(
 
 pub fn write_3mf(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
     let side = if p.mirror_z { "R" } else { "L" };
-    let prefix = if p.is_topology() {
+    let prefix = if p.is_compact() {
+        "Kompakt-Regalhalter"
+    } else if p.is_topology() {
         "Topologie-Regalhalter"
     } else {
         "Bionischer Regalhalter"
@@ -450,7 +454,9 @@ pub fn write_3mf(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, S
         "{} v2.7 {} ({:.0}x{:.0}x{:.0}mm)",
         prefix, side, p.l, p.h, p.b_flange
     );
-    let obj_base = if p.is_topology() {
+    let obj_base = if p.is_compact() {
+        "Kompakt_Regalhalter"
+    } else if p.is_topology() {
         "Topologie_Regalhalter"
     } else {
         "Bionik_Regalhalter"
@@ -469,7 +475,9 @@ pub fn write_3mf_pair(
     mesh_r: &Mesh3D,
     p: &BracketParams,
 ) -> Result<u64, String> {
-    let prefix = if p.is_topology() {
+    let prefix = if p.is_compact() {
+        "Kompakt-Regalhalter"
+    } else if p.is_topology() {
         "Topologie-Regalhalter"
     } else {
         "Bionischer Regalhalter"
@@ -478,7 +486,9 @@ pub fn write_3mf_pair(
         "{} v2.7 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
         prefix, p.l, p.h, p.b_flange
     );
-    let obj_base = if p.is_topology() {
+    let obj_base = if p.is_compact() {
+        "Kompakt_Regalhalter"
+    } else if p.is_topology() {
         "Topologie_Regalhalter"
     } else {
         "Bionik_Regalhalter"
@@ -567,6 +577,25 @@ mod tests {
         );
         assert!(mesh.tris.len() > 3000, "unexpectedly small triangle count: {}", mesh.tris.len());
         assert!(mesh.vol_cm3 > 80.0 && mesh.vol_cm3 < 260.0);
+    }
+
+    #[test]
+    fn test_compact_design_watertight() {
+        let mut p = BracketParams::default();
+        p.design_type = "compact".to_string();
+        p.shelf_depth_mm = 125.0;
+        p.target_load_kg = 20.0;
+        p.compute_adaptive();
+        assert_eq!(p.h, 125.0);
+
+        let mesh = generate_mesh(p, 1.5, 5).expect("compact mesh should succeed");
+        assert!(
+            mesh.watertight,
+            "compact mesh must be watertight (bnd={}, nm={})",
+            mesh.boundary_edges,
+            mesh.non_manifold_edges
+        );
+        assert!(mesh.tris.len() > 2500, "unexpectedly small triangle count: {}", mesh.tris.len());
     }
 
     #[test]

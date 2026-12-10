@@ -325,6 +325,63 @@ details[open] .group-open\:rotate-180 { transform: rotate(180deg); }
   color: var(--foreground);
 }
 
+.stress-legend {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.55rem;
+  border-radius: 0.5rem;
+  background-color: var(--card-90);
+  border: 1px solid var(--border);
+  font-size: 0.6875rem;
+  line-height: 1.15;
+  pointer-events: none;
+}
+.stress-legend.hidden {
+  display: none;
+}
+.stress-legend-body {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+.stress-colorbar {
+  width: 0.75rem;
+  height: 8.5rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--border);
+  background: linear-gradient(to top, #1580d8 0%, #0ea5e9 18%, #16a34a 42%, #eab308 72%, #ef4444 100%);
+}
+.stress-legend-ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.stress-summary {
+  position: absolute;
+  bottom: 0.625rem;
+  left: 0.625rem;
+  max-width: calc(100% - 10rem);
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.5rem;
+  background-color: var(--card-90);
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.stress-summary.hidden {
+  display: none;
+}
+.hidden {
+  display: none;
+}
+
 /* Responsive Breakpoints (sm >= 640px, lg >= 1024px) */
 @media (min-width: 640px) {
   .sm\:p-5 { padding: 1.25rem; }
@@ -332,6 +389,7 @@ details[open] .group-open\:rotate-180 { transform: rotate(180deg); }
   .sm\:h-\[365px\] { height: 365px; }
   .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .sm\:col-span-4 { grid-column: span 4 / span 4; }
   .sm\:col-span-5 { grid-column: span 5 / span 5; }

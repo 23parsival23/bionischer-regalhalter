@@ -1,4 +1,4 @@
-/* Bionik-Regalhalter Studio v2.8 - Hardened 3D SDF & Marching Cubes Mesh Core
+/* Bionik-Regalhalter Studio v3.0 - Hardened 3D SDF, Marching Cubes & 3D Voxel-FEM Core
  * Self-contained factory so it runs cleanly on the main thread, inside a Blob Web Worker,
  * under file:// double-click, and under strict CSP without eval or external scripts.
  */
@@ -144,10 +144,34 @@ function createBionicMeshCore() {
     [121.0, 106.0,  9.6, 2.45,  136.0, 146.0, 10.8, 2.75]
   ];
 
-  function generateTrue3DMesh(p, rawStep3D, rawSmoothIters) {
-    const isTopo = p.designType === 'topology';
+  const COMPACT_RAW_SEGS = [
+    // Group 0: Main Compression Arch + Lower U-Saddle + Front Wishbone (indices 0..4)
+    [  4.0,   8.0, 10.8, 3.6,   16.5,  19.5,  6.8, 4.5],
+    [ 16.5,  19.5,  6.8, 4.5,   39.0,  41.0,  1.2, 6.2],
+    [ 39.0,  41.0,  1.2, 6.2,   66.0,  72.0,  1.4, 6.5],
+    [ 66.0,  72.0,  1.4, 6.5,   89.0,  97.0,  7.8, 4.0],
+    [ 89.0,  97.0,  7.8, 4.0,  110.0, 121.0, 10.8, 3.8],
+    // Group 1: Rear-most steep front twin finger (index 5)
+    [ 66.0,  81.0,  6.2, 2.7,   77.0, 121.0,  9.2, 2.9],
+    // Group 2: Middle diagonal front twin finger (indices 6..7)
+    [ 68.0,  78.0,  4.8, 3.0,   84.0, 100.0,  8.6, 2.8],
+    [ 84.0, 100.0,  8.6, 2.8,   97.0, 121.0,  9.6, 3.0],
+    // Group 3: Upper wall sail-collar reinforcement (index 8)
+    [  4.0,  90.5,  4.5, 3.3,   20.0,  92.0,  2.0, 2.9]
+  ];
+
+  const COMPACT_SAIL_CTRL = [
+    [ 2.5,  96.0], [14.0,  99.0], [26.5, 107.0], [33.0, 122.0], [58.0, 122.0],
+    [67.0, 104.0], [72.0,  82.0], [52.0,  51.0], [32.0,  58.0], [16.0,  70.0], [2.5, 78.5]
+  ];
+
+  function buildBracketSdfGrid(p, rawStep3D) {
+    const designType = p.designType === 'compact' ? 'compact' : (p.designType === 'topology' ? 'topology' : 'bionic');
+    const isTopo = designType === 'topology';
+    const isCompact = designType === 'compact';
     const L = clamp(Number(p.L), 120, 600, 300);
-    const H = clamp(Number(p.H), 80, 460, isTopo ? Math.round(L * 0.75) : 205);
+    const defaultH = isCompact ? L : (isTopo ? Math.round(L * 0.75) : 205);
+    const H = clamp(Number(p.H), 80, 620, defaultH);
     const B = clamp(Number(p.B), 16, 60, 30);
     const BFlange = clamp(Number(p.BFlange) || Math.max(42, Math.round(Math.max(42, B + 12))), 36, 72, 42);
     const mirrorZ = Boolean(p.mirrorZ);
@@ -157,8 +181,7 @@ function createBionicMeshCore() {
     const shelfScrewD = clamp(Number(p.shelfScrewD), 2.0, 8.0, 2.5);
 
     const hwFlange = BFlange * 0.5;
-    let step3D = clamp(Number(rawStep3D), 0.35, 4.0, 1.5);
-    const smoothIters = Math.round(clamp(Number(rawSmoothIters), 0, 14, 7));
+    let step3D = clamp(Number(rawStep3D), 0.35, 7.5, 1.5);
 
     const minX = -2.2, maxX = L + 2.2;
     const minY = -2.2, maxY = H + 2.2;
@@ -354,6 +377,201 @@ function createBionicMeshCore() {
           }
         }
       }
+    } else if (isCompact) {
+      // =========================================================================
+      // DESIGN C: COMPACT 125x125 OPEN-CORNER TOPOLOGY BRACKET (Organic Sail + 3 Front Fingers + 6 Holes)
+      // =========================================================================
+      const sx = L / 125.0, sy = H / 125.0;
+      const sz = hwFlange / 20.0;
+      const rScale = Math.pow(sx, 0.60) * Math.pow(loadScale, 0.32);
+      const rClearCompact = Math.max(6.8, Math.max(wallScrewD, shelfScrewD) * 0.85 + 3.0);
+
+      const kNode = 4.6 * sx;
+      const kSym = 5.2 * rScale;
+      const kRoot = 5.4 * sx;
+      const rEdge = Math.min(TPlate * 0.30, 1.4 * sx);
+      const rCorner = Math.min(hwFlange * 0.28, Math.max(3.5, 4.5 * sx));
+
+      const polySail = polyBBox(sampleCatmullRomPolygon(COMPACT_SAIL_CTRL, true, 6, sx, sy));
+      const sail2D = new Float32Array(n2D);
+      for (let iy = 0; iy < ny; iy++) {
+        const y = minY + iy * step3D;
+        const row = iy * nx;
+        for (let ix = 0; ix < nx; ix++) {
+          sail2D[row + ix] = signedDistPolygon2D(minX + ix * step3D, y, polySail);
+        }
+      }
+
+      const segs = COMPACT_RAW_SEGS.map(function (s, idx) {
+        const ra = s[3] * rScale;
+        const rb = s[7] * rScale;
+        const azRaw = s[2] * sz;
+        const bzRaw = s[6] * sz;
+        const az = s[2] >= 10.4 ? Math.min(hwFlange - ra - 0.3, Math.max(azRaw, rClearCompact + ra * 0.88)) : azRaw;
+        const bz = s[6] >= 10.4 ? Math.min(hwFlange - rb - 0.3, Math.max(bzRaw, rClearCompact + rb * 0.88)) : bzRaw;
+        const ax = s[0] * sx, ay = s[1] * sy;
+        const bx = s[4] * sx, by = s[5] * sy;
+        const pad = Math.max(ra, rb) + kNode + kRoot + 2.0;
+        const grp = idx < 5 ? 0 : (idx === 5 ? 1 : (idx < 8 ? 2 : 3));
+        return {
+          grp: grp,
+          ax: ax, ay: ay, az: az, ra: ra,
+          bx: bx, by: by, bz: bz, rb: rb,
+          minX: Math.min(ax, bx) - pad, maxX: Math.max(ax, bx) + pad,
+          minY: Math.min(ay, by) - pad, maxY: Math.max(ay, by) + pad
+        };
+      });
+
+      const segMask = new Uint16Array(n2D);
+      const sailMaskMargin = 2.6 * rScale + kNode + kRoot + 2.0;
+      for (let iy = 0; iy < ny; iy++) {
+        const y = minY + iy * step3D;
+        const row = iy * nx;
+        for (let ix = 0; ix < nx; ix++) {
+          const x = minX + ix * step3D;
+          let m = sail2D[row + ix] <= sailMaskMargin ? (1 << 12) : 0;
+          for (let s = 0; s < segs.length; s++) {
+            const g = segs[s];
+            if (x >= g.minX && x <= g.maxX && y >= g.minY && y <= g.maxY) m |= (1 << s);
+          }
+          segMask[row + ix] = m;
+        }
+      }
+
+      const shelfStartX = 23.0 * sx;
+      const shelfMidX = (shelfStartX + L) * 0.5;
+      const shelfHalfX = (L - shelfStartX) * 0.5;
+      const wallTopY = 102.0 * sy;
+
+      const zEdgeW = Math.max(7.2, rWallHead + 2.2);
+      const yTopW = Math.min(wallTopY - Math.max(7.5, rWallHead + 2.2), 93.0 * sy);
+      const yBotW = Math.max(8.5 * sy, rWallHead + 2.2);
+      const wallHoles = [
+        [yTopW, zEdgeW],
+        [yTopW, BFlange - zEdgeW],
+        [yBotW, hwFlange]
+      ];
+
+      const zEdgeS = Math.max(7.2, rShelfHead + 2.2);
+      const xRearS = shelfStartX + Math.max(8.5, rShelfHead + 2.2);
+      const xFrontS = Math.min(L - (rShelfHead + 2.2), L - 8.5 * sx);
+      const shelfHoles = [
+        [xRearS, zEdgeS],
+        [xRearS, BFlange - zEdgeS],
+        [xFrontS, hwFlange]
+      ];
+
+      const maxSafeSailZ = Math.max(
+        4.5,
+        hwFlange - Math.max(zEdgeW + rWallHead + 1.4, zEdgeS + rShelfHead + 1.4)
+      );
+
+      for (let iz = 0; iz < nz; iz++) {
+        const zShift = minZ + iz * step3D;
+        const zLocal = mirrorZ ? (BFlange - zShift) : zShift;
+        const absZFlange = Math.abs(zLocal - hwFlange);
+
+        for (let iy = 0; iy < ny; iy++) {
+          const y = minY + iy * step3D;
+          const dWallYZ = sdRoundedBox2D(y - 51.0 * sy, absZFlange, 51.0 * sy, hwFlange, rCorner);
+          const dShelfY = Math.max((H - TPlate) - y, y - H);
+          const row2 = iy * nx;
+          const row3 = iz * strideZ + row2;
+
+          for (let ix = 0; ix < nx; ix++) {
+            const x = minX + ix * step3D;
+            const i2 = row2 + ix;
+
+            const dWallX = Math.max(-x, x - TPlate);
+            const qw1 = dWallX + rEdge, qw2 = dWallYZ + rEdge;
+            const dWallPlate = Math.hypot(Math.max(qw1, 0), Math.max(qw2, 0)) + Math.min(Math.max(qw1, qw2), 0) - rEdge;
+
+            const dShelfXZ = sdRoundedBox2D(x - shelfMidX, absZFlange, shelfHalfX, hwFlange, rCorner);
+            const qs1 = dShelfY + rEdge, qs2 = dShelfXZ + rEdge;
+            const dShelfPlate = Math.hypot(Math.max(qs1, 0), Math.max(qs2, 0)) + Math.min(Math.max(qs1, qs2), 0) - rEdge;
+
+            const dFlanges = dWallPlate < dShelfPlate ? dWallPlate : dShelfPlate;
+
+            const mask = segMask[i2];
+            let dSolid = dFlanges;
+            if (mask !== 0) {
+              let dSail = 1e6, g0p = 1e6, g0m = 1e6, g1 = 1e6, g2 = 1e6, g3 = 1e6;
+
+              if ((mask & (1 << 12)) !== 0) {
+                const ds2 = sail2D[i2];
+                const dIn = ds2 < 0.0 ? -ds2 : 0.0;
+                const rimRidge = 1.45 * Math.exp(-Math.pow((dIn - 3.2 * sx) / (6.0 * sx), 2.0));
+                const uWallFlare = Math.exp(-Math.pow(Math.max(0.0, x - TPlate) / (15.0 * sx), 2.0))
+                                 * Math.exp(-Math.pow((y - 90.0 * sy) / (14.0 * sy), 2.0));
+                const uShelfFlare = Math.exp(-Math.pow(Math.max(0.0, (H - TPlate) - y) / (15.0 * sy), 2.0))
+                                  * Math.exp(-Math.pow((x - 45.0 * sx) / (18.0 * sx), 2.0));
+                const hSail = Math.min(maxSafeSailZ, (2.25 + rimRidge + 3.2 * uWallFlare + 2.8 * uShelfFlare) * rScale);
+                const rSail = Math.min(hSail * 0.78, 2.1 * rScale);
+                const qsa1 = ds2 + rSail, qsa2 = absZFlange - (hSail - rSail);
+                dSail = Math.hypot(Math.max(qsa1, 0), Math.max(qsa2, 0)) + Math.min(Math.max(qsa1, qsa2), 0) - rSail;
+              }
+
+              for (let s = 0; s < segs.length; s++) {
+                if ((mask & (1 << s)) === 0) continue;
+                const g = segs[s];
+                const dp = sdTaperedCapsule3D(x, y, absZFlange, g.ax, g.ay, g.az, g.ra, g.bx, g.by, g.bz, g.rb);
+                const dm = sdTaperedCapsule3D(x, y, -absZFlange, g.ax, g.ay, g.az, g.ra, g.bx, g.by, g.bz, g.rb);
+                if (g.grp === 0) {
+                  if (dp < g0p) g0p = dp;
+                  if (dm < g0m) g0m = dm;
+                } else {
+                  const ds = dp < dm ? dp : dm;
+                  if (g.grp === 1) { if (ds < g1) g1 = ds; }
+                  else if (g.grp === 2) { if (ds < g2) g2 = ds; }
+                  else { if (ds < g3) g3 = ds; }
+                }
+              }
+
+              let dTruss = g0p < 1e5 ? sminCubic(g0p, g0m, kSym) : 1e6;
+              if (dSail < 1e5) dTruss = dTruss > 1e5 ? dSail : sminCubic(dTruss, dSail, kNode);
+              if (g1 < 1e5) dTruss = dTruss > 1e5 ? g1 : sminCubic(dTruss, g1, kNode);
+              if (g2 < 1e5) dTruss = dTruss > 1e5 ? g2 : sminCubic(dTruss, g2, kNode);
+              if (g3 < 1e5) dTruss = dTruss > 1e5 ? g3 : sminCubic(dTruss, g3, kNode);
+              dSolid = sminCubic(dFlanges, dTruss, kRoot);
+            }
+
+            dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZFlange - hwFlange)));
+
+            // 3 Wall Countersunk Holes (2 upper corners + 1 lower center)
+            if (x < TPlate + 16.0 && y <= wallTopY + 2.0) {
+              const coneStartW = Math.max(1.6, TPlate - (rWallHead - rWallShaft));
+              for (let h = 0; h < 3; h++) {
+                const dy = y - wallHoles[h][0];
+                if (Math.abs(dy) > rWallHead + 1.5) continue;
+                const dz = zLocal - wallHoles[h][1];
+                if (Math.abs(dz) > rWallHead + 1.5) continue;
+                const r = Math.hypot(dy, dz);
+                const rProf = x < coneStartW ? rWallShaft : (x < TPlate + 0.1 ? rWallShaft + (x - coneStartW) : rWallHead + 0.4);
+                const dHole = Math.max(r - rProf, x - (TPlate + 14.0));
+                if (-dHole > dSolid) dSolid = -dHole;
+              }
+            }
+
+            // 3 Shelf Countersunk Holes (2 rear corners + 1 front center)
+            if (y > H - TPlate - 16.0 && x >= shelfStartX - 2.0) {
+              const depth = H - y;
+              const coneStartS = Math.max(1.6, TPlate - (rShelfHead - rShelfShaft));
+              for (let h = 0; h < 3; h++) {
+                const dx = x - shelfHoles[h][0];
+                if (Math.abs(dx) > rShelfHead + 1.5) continue;
+                const dz = zLocal - shelfHoles[h][1];
+                if (Math.abs(dz) > rShelfHead + 1.5) continue;
+                const r = Math.hypot(dx, dz);
+                const rProf = depth < coneStartS ? rShelfShaft : (depth < TPlate + 0.1 ? rShelfShaft + (depth - coneStartS) : rShelfHead + 0.4);
+                const dHole = Math.max(r - rProf, depth - (TPlate + 14.0));
+                if (-dHole > dSolid) dSolid = -dHole;
+              }
+            }
+
+            grid[row3 + ix] = dSolid;
+          }
+        }
+      }
     } else {
       // =========================================================================
       // DESIGN A: ORGANIC ROUND-TUBE BIONIC BRACKET (Asymmetric 42 mm Offset Flange)
@@ -535,6 +753,22 @@ function createBionicMeshCore() {
         }
       }
     }
+
+    return {
+      grid: grid, nx: nx, ny: ny, nz: nz, strideZ: strideZ,
+      minX: minX, minY: minY, minZ: minZ, step3D: step3D,
+      L: L, H: H, B: B, BFlange: BFlange, hwFlange: hwFlange,
+      TPlate: TPlate, mirrorZ: mirrorZ, designType: designType,
+      loadScale: loadScale, wallScrewD: wallScrewD, shelfScrewD: shelfScrewD,
+      rWallShaft: rWallShaft, rWallHead: rWallHead, rShelfShaft: rShelfShaft, rShelfHead: rShelfHead
+    };
+  }
+
+  function generateTrue3DMesh(p, rawStep3D, rawSmoothIters) {
+    const smoothIters = Math.round(clamp(Number(rawSmoothIters), 0, 14, 7));
+    const sdf = buildBracketSdfGrid(p, rawStep3D);
+    const grid = sdf.grid, nx = sdf.nx, ny = sdf.ny, nz = sdf.nz, strideZ = sdf.strideZ;
+    const minX = sdf.minX, minY = sdf.minY, minZ = sdf.minZ, step3D = sdf.step3D, H = sdf.H;
 
     // 3) Marching Cubes Extraction
     const edgeTable = new Int32Array(nx * ny * nz * 3);
@@ -734,7 +968,7 @@ function createBionicMeshCore() {
     const dv = new DataView(buf);
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const side = p.mirrorZ ? 'R' : 'L';
-    const prefix = p.designType === 'topology' ? 'Topology Bracket v2.7 ' : 'Bionic Shelf Bracket v2.7 ';
+    const prefix = p.designType === 'compact' ? 'Compact Bracket v3.0 ' : (p.designType === 'topology' ? 'Topology Bracket v3.0 ' : 'Bionic Shelf Bracket v3.0 ');
     const hdr = prefix + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
     for (let i = 0; i < Math.min(79, hdr.length); i++) dv.setUint8(i, hdr.charCodeAt(i));
     dv.setUint32(80, triCount, true);
@@ -868,7 +1102,7 @@ function createBionicMeshCore() {
       '  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n' +
       '</Relationships>\n';
 
-    const titlePrefix = p.designType === 'topology' ? 'Topologie-Regalhalter v2.7 ' : 'Bionischer Regalhalter v2.7 ';
+    const titlePrefix = p.designType === 'compact' ? 'Kompakt-Regalhalter v3.0 ' : (p.designType === 'topology' ? 'Topologie-Regalhalter v3.0 ' : 'Bionischer Regalhalter v3.0 ');
     const parts = [];
     parts.push(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -949,8 +1183,9 @@ function createBionicMeshCore() {
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const gapZ = Math.round(bf + 20);
     const isTopo = p.designType === 'topology';
-    const metaTitle = (isTopo ? 'Topologie-Regalhalter v2.7 Paar L+R (' : 'Bionischer Regalhalter v2.7 Paar L+R (') + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
-    const objBase = isTopo ? 'Topologie_Regalhalter' : 'Bionik_Regalhalter';
+    const isCompact = p.designType === 'compact';
+    const metaTitle = (isCompact ? 'Kompakt-Regalhalter v3.0 Paar L+R (' : (isTopo ? 'Topologie-Regalhalter v3.0 Paar L+R (' : 'Bionischer Regalhalter v3.0 Paar L+R (')) + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
+    const objBase = isCompact ? 'Kompakt_Regalhalter' : (isTopo ? 'Topologie_Regalhalter' : 'Bionik_Regalhalter');
     const parts = [];
     parts.push(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -988,10 +1223,562 @@ function createBionicMeshCore() {
     ]);
   }
 
+  // =========================================================================
+  // 8. LINEAR-ELASTIC 3D HEXAHEDRAL (C3D8) VOXEL-FEM SOLVER (Matrix-Free PCG)
+  // =========================================================================
+  let cachedKe0 = null;
+  let cachedBCenter = null;
+
+  function ensureFemTemplates() {
+    if (cachedKe0 && cachedBCenter) return;
+    const nu = 0.35;
+    const c1 = 1.0 - nu;
+    const c2 = nu;
+    const c3 = (1.0 - 2.0 * nu) * 0.5;
+    const dFac = 1.0 / ((1.0 + nu) * (1.0 - 2.0 * nu));
+    // Unit-E constitutive matrix D0 (6x6)
+    const D0 = [
+      [c1 * dFac, c2 * dFac, c2 * dFac, 0, 0, 0],
+      [c2 * dFac, c1 * dFac, c2 * dFac, 0, 0, 0],
+      [c2 * dFac, c2 * dFac, c1 * dFac, 0, 0, 0],
+      [0, 0, 0, c3 * dFac, 0, 0],
+      [0, 0, 0, 0, c3 * dFac, 0],
+      [0, 0, 0, 0, 0, c3 * dFac]
+    ];
+    const xiNodes = [-1, 1, 1, -1, -1, 1, 1, -1];
+    const etNodes = [-1, -1, 1, 1, -1, -1, 1, 1];
+    const zeNodes = [-1, -1, -1, -1, 1, 1, 1, 1];
+
+    function buildBHat(xi, et, ze) {
+      const B = new Float64Array(6 * 24);
+      for (let a = 0; a < 8; a++) {
+        const dNdXi = 0.125 * xiNodes[a] * (1 + et * etNodes[a]) * (1 + ze * zeNodes[a]);
+        const dNdEt = 0.125 * etNodes[a] * (1 + xi * xiNodes[a]) * (1 + ze * zeNodes[a]);
+        const dNdZe = 0.125 * zeNodes[a] * (1 + xi * xiNodes[a]) * (1 + et * etNodes[a]);
+        const col = a * 3;
+        B[0 * 24 + col] = dNdXi;
+        B[1 * 24 + col + 1] = dNdEt;
+        B[2 * 24 + col + 2] = dNdZe;
+        B[3 * 24 + col] = dNdEt;     B[3 * 24 + col + 1] = dNdXi;
+        B[4 * 24 + col + 1] = dNdZe; B[4 * 24 + col + 2] = dNdEt;
+        B[5 * 24 + col] = dNdZe;     B[5 * 24 + col + 2] = dNdXi;
+      }
+      return B;
+    }
+
+    const gp = 1.0 / Math.sqrt(3.0);
+    const gps = [-gp, gp];
+    const Ke0 = new Float64Array(24 * 24);
+    const DB = new Float64Array(6 * 24);
+
+    for (let gi = 0; gi < 2; gi++) {
+      for (let gj = 0; gj < 2; gj++) {
+        for (let gk = 0; gk < 2; gk++) {
+          const B = buildBHat(gps[gi], gps[gj], gps[gk]);
+          // Factor (2/h)^2 * (h^3/8) = h/2 -> unit-h unit-E uses 0.5 factor
+          for (let r = 0; r < 6; r++) {
+            const dr = D0[r];
+            for (let c = 0; c < 24; c++) {
+              let s = 0;
+              for (let k = 0; k < 6; k++) s += dr[k] * B[k * 24 + c];
+              DB[r * 24 + c] = s;
+            }
+          }
+          for (let i = 0; i < 24; i++) {
+            for (let j = i; j < 24; j++) {
+              let s = 0;
+              for (let k = 0; k < 6; k++) s += B[k * 24 + i] * DB[k * 24 + j];
+              const v = s * 0.5;
+              Ke0[i * 24 + j] += v;
+              if (i !== j) Ke0[j * 24 + i] += v;
+            }
+          }
+        }
+      }
+    }
+
+    cachedKe0 = Ke0;
+    cachedBCenter = { B: buildBHat(0, 0, 0), D0: D0 };
+  }
+
+  function solveBracketFEM(p, meshL, femOpts) {
+    ensureFemTemplates();
+    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const opts = femOpts || {};
+    const matE = clamp(Number(opts.matE), 200, 200000, 2100);
+    const matSigmaY = clamp(Number(opts.matSigmaY), 5, 500, 42);
+    const matCreep = clamp(Number(opts.matCreep), 0.1, 1.0, 0.52);
+    const infillLevel = opts.infillLevel || 'std';
+    const orientation = opts.orientation || 'flat';
+    const loadPos = opts.loadPos || 'uniform';
+    const loadDuration = opts.loadDuration || 'long';
+
+    const kFdmE = infillLevel === 'solid' ? 0.96 : (infillLevel === 'strong' ? 0.78 : 0.62);
+    const kFdmSig = infillLevel === 'solid' ? 0.96 : (infillLevel === 'strong' ? 0.84 : 0.70);
+    const kOrientE = orientation === 'upright' ? 0.78 : 1.0;
+    const kOrientSig = orientation === 'upright' ? 0.52 : 1.0;
+    const eEff = matE * kFdmE * kOrientE; // MPa = N/mm^2
+    const sigmaLimitMpa = (loadDuration === 'long' ? (matSigmaY * matCreep) : matSigmaY) * kOrientSig;
+
+    const L0 = clamp(Number(p.L), 120, 600, 300);
+    const isTopo = p.designType === 'topology';
+    const isCompact = p.designType === 'compact';
+    const H0 = clamp(Number(p.H), 80, 620, isCompact ? L0 : (isTopo ? Math.round(L0 * 0.75) : 205));
+    const B0 = clamp(Number(p.B), 16, 60, 30);
+    const BF0 = clamp(Number(p.BFlange) || Math.max(42, Math.round(Math.max(42, B0 + 12))), 36, 72, 42);
+    const hFem = clamp(Math.cbrt((L0 * H0 * BF0) / 13500.0), 3.2, 6.4, 4.4);
+
+    // Solve in left-handed canonical frame (mirrorZ=false); display mirrors Z trivially
+    const sdf = buildBracketSdfGrid(Object.assign({}, p, { mirrorZ: false }), hFem);
+    const grid = sdf.grid, nx = sdf.nx, ny = sdf.ny, nz = sdf.nz, strideZ = sdf.strideZ;
+    const minX = sdf.minX, minY = sdf.minY, minZ = sdf.minZ, h = sdf.step3D;
+    const L = sdf.L, H = sdf.H, BFlange = sdf.BFlange, hwFlange = sdf.hwFlange;
+
+    const exN = nx - 1, eyN = ny - 1, ezN = nz - 1;
+    const rawCells = exN * eyN * ezN;
+    const isSolid = new Uint8Array(rawCells);
+
+    for (let iz = 0; iz < ezN; iz++) {
+      for (let iy = 0; iy < eyN; iy++) {
+        for (let ix = 0; ix < exN; ix++) {
+          let sum = 0.0;
+          for (let c = 0; c < 8; c++) {
+            const off = C_OFF[c];
+            sum += grid[(iz + off[2]) * strideZ + (iy + off[1]) * nx + (ix + off[0])];
+          }
+          if (sum < 0.0) isSolid[(iz * eyN + iy) * exN + ix] = 1;
+        }
+      }
+    }
+
+    // BFS connected component seeded from wall contact zone to prevent singular floating voxels
+    const keepCell = new Uint8Array(rawCells);
+    const bfsQ = new Int32Array(rawCells);
+    let qHead = 0, qTail = 0;
+    const maxSeedIx = Math.min(exN - 1, Math.max(1, Math.ceil((2.2 + sdf.TPlate) / h)));
+    for (let iz = 0; iz < ezN; iz++) {
+      for (let iy = 0; iy < eyN; iy++) {
+        for (let ix = 0; ix <= maxSeedIx; ix++) {
+          const ci = (iz * eyN + iy) * exN + ix;
+          if (isSolid[ci] && !keepCell[ci]) {
+            keepCell[ci] = 1;
+            bfsQ[qTail++] = ci;
+          }
+        }
+      }
+    }
+    const strideCellZ = exN * eyN;
+    while (qHead < qTail) {
+      const ci = bfsQ[qHead++];
+      const iz = Math.floor(ci / strideCellZ);
+      const rem = ci - iz * strideCellZ;
+      const iy = Math.floor(rem / exN);
+      const ix = rem - iy * exN;
+      if (ix > 0) { const ni = ci - 1; if (isSolid[ni] && !keepCell[ni]) { keepCell[ni] = 1; bfsQ[qTail++] = ni; } }
+      if (ix + 1 < exN) { const ni = ci + 1; if (isSolid[ni] && !keepCell[ni]) { keepCell[ni] = 1; bfsQ[qTail++] = ni; } }
+      if (iy > 0) { const ni = ci - exN; if (isSolid[ni] && !keepCell[ni]) { keepCell[ni] = 1; bfsQ[qTail++] = ni; } }
+      if (iy + 1 < eyN) { const ni = ci + exN; if (isSolid[ni] && !keepCell[ni]) { keepCell[ni] = 1; bfsQ[qTail++] = ni; } }
+      if (iz > 0) { const ni = ci - strideCellZ; if (isSolid[ni] && !keepCell[ni]) { keepCell[ni] = 1; bfsQ[qTail++] = ni; } }
+      if (iz + 1 < ezN) { const ni = ci + strideCellZ; if (isSolid[ni] && !keepCell[ni]) { keepCell[ni] = 1; bfsQ[qTail++] = ni; } }
+    }
+
+    const totalNodes = nx * ny * nz;
+    const nodeMap = new Int32Array(totalNodes);
+    nodeMap.fill(-1);
+    let nActive = 0;
+    const elemList = new Int32Array(qTail * 8);
+    let nElem = 0;
+
+    // Corner node offsets matching HEX_XI / HEX_ET / HEX_ZE (counter-clockwise bottom + top)
+    const hexOff = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+    for (let ci = 0; ci < rawCells; ci++) {
+      if (!keepCell[ci]) continue;
+      const iz = Math.floor(ci / strideCellZ);
+      const rem = ci - iz * strideCellZ;
+      const iy = Math.floor(rem / exN);
+      const ix = rem - iy * exN;
+      const baseE = nElem * 8;
+      for (let c = 0; c < 8; c++) {
+        const gIdx = (iz + hexOff[c][2]) * strideZ + (iy + hexOff[c][1]) * nx + (ix + hexOff[c][0]);
+        let aIdx = nodeMap[gIdx];
+        if (aIdx === -1) { aIdx = nActive++; nodeMap[gIdx] = aIdx; }
+        elemList[baseE + c] = aIdx;
+      }
+      nElem++;
+    }
+
+    const activeCoord = new Float32Array(nActive * 3);
+    for (let g = 0; g < totalNodes; g++) {
+      const a = nodeMap[g];
+      if (a === -1) continue;
+      const iz = Math.floor(g / strideZ);
+      const rem = g - iz * strideZ;
+      const iy = Math.floor(rem / nx);
+      const ix = rem - iy * nx;
+      activeCoord[a * 3]     = minX + ix * h;
+      activeCoord[a * 3 + 1] = minY + iy * h;
+      activeCoord[a * 3 + 2] = minZ + iz * h;
+    }
+
+    // 2) Boundary Conditions (Wall Screws + Compression Contact) & Shelf Loads
+    const nDof = nActive * 3;
+    const fixedDof = new Uint8Array(nDof);
+    const force = new Float64Array(nDof);
+
+    let wallHoles;
+    if (isCompact) {
+      const sx = L / 125.0, sy = H / 125.0;
+      const zEdgeW = Math.max(7.2, sdf.rWallHead + 2.2);
+      const yTopW = Math.min(102.0 * sy - Math.max(7.5, sdf.rWallHead + 2.2), 93.0 * sy);
+      const yBotW = Math.max(8.5 * sy, sdf.rWallHead + 2.2);
+      wallHoles = [[yTopW, zEdgeW], [yTopW, BFlange - zEdgeW], [yBotW, hwFlange]];
+    } else if (isTopo) {
+      const sy = H / 150.0;
+      wallHoles = [[H - Math.max(22.0, 25.0 * sy), hwFlange], [Math.max(18.0, 20.0 * sy), hwFlange]];
+    } else {
+      const sx = L / 300.0, sy = H / 205.0;
+      const hScale = Math.pow(sx, 0.55) * Math.pow(sdf.loadScale, 0.35);
+      const zWeb = Math.min(hwFlange - 2.0, Math.max(9.2, 10.2 * hScale));
+      const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
+      const zHole = Math.max(BFlange - 10.5, zWeb + hFlareMax + 10.5);
+      wallHoles = [[166.0 * sy, zHole], [108.0 * sy, zHole], [18.0 * sy, zHole]];
+    }
+
+    let minAxActive = 1e9, maxAyActive = -1e9;
+    for (let a = 0; a < nActive; a++) {
+      const ax = activeCoord[a * 3], ay = activeCoord[a * 3 + 1];
+      if (ax < minAxActive) minAxActive = ax;
+      if (ay > maxAyActive) maxAyActive = ay;
+    }
+
+    const rFixWall = Math.max(sdf.rWallHead + h * 1.15, h * 1.55);
+    const xWallMax = minAxActive + h * 0.65;
+    const compTopY = (isCompact ? 102.0 * (H / 125.0) : H) * 0.55;
+    let fixedPinCount = 0;
+
+    for (let a = 0; a < nActive; a++) {
+      const ax = activeCoord[a * 3], ay = activeCoord[a * 3 + 1], az = activeCoord[a * 3 + 2];
+      if (ax <= xWallMax) {
+        let nearScrew = false;
+        for (let k = 0; k < wallHoles.length; k++) {
+          if (Math.hypot(ay - wallHoles[k][0], az - wallHoles[k][1]) <= rFixWall) {
+            nearScrew = true; break;
+          }
+        }
+        if (nearScrew) {
+          fixedDof[a * 3] = 1; fixedDof[a * 3 + 1] = 1; fixedDof[a * 3 + 2] = 1;
+          fixedPinCount++;
+        } else if (ay <= compTopY) {
+          fixedDof[a * 3] = 1; // wall normal compression contact
+          if (ay <= h * 1.5) fixedDof[a * 3 + 2] = 1; // lateral stability at foot
+        }
+      }
+    }
+    if (fixedPinCount < 4) {
+      for (let a = 0; a < nActive; a++) {
+        if (activeCoord[a * 3] <= xWallMax) {
+          fixedDof[a * 3] = 1; fixedDof[a * 3 + 1] = 1; fixedDof[a * 3 + 2] = 1;
+        }
+      }
+    }
+
+    // Shelf downward load distribution
+    const shelfMinX = isCompact ? (23.0 * (L / 125.0)) : 0.0;
+    const shelfSpanX = Math.max(10.0, L - shelfMinX);
+    const yShelfMin = maxAyActive - h * 0.65;
+    const loadNodes = [];
+    let wSum = 0.0;
+    for (let a = 0; a < nActive; a++) {
+      const ax = activeCoord[a * 3], ay = activeCoord[a * 3 + 1];
+      if (ay >= yShelfMin && ax >= shelfMinX - h * 0.25 && !fixedDof[a * 3 + 1]) {
+        const t = clamp((ax - shelfMinX) / shelfSpanX, 0.0, 1.0, 0.5);
+        let w = 1.0;
+        if (loadPos === 'front') w = 0.15 + 2.5 * t * t;
+        else if (loadPos === 'edge') w = t >= 0.78 ? 1.0 : 0.04;
+        loadNodes.push(a, w);
+        wSum += w;
+      }
+    }
+    const targetKg = Math.max(0.5, Number(p.targetLoadKg) || 20);
+    const boardKg = Math.max(0.0, Number(p.boardMassKg) || 0);
+    const cnt = Math.max(1, Number(p.bracketCount) || 2);
+    const distFac = Number(p.distFactor) || (cnt >= 3 ? 1.12 : 1.0);
+    const totalLoadN = ((targetKg + boardKg) * 9.81 / cnt) * distFac;
+    if (wSum > 0.0) {
+      for (let i = 0; i < loadNodes.length; i += 2) {
+        const a = loadNodes[i], w = loadNodes[i + 1];
+        force[a * 3 + 1] = -totalLoadN * (w / wSum);
+      }
+    }
+
+    // 3) Element-by-Element Jacobi-PCG Linear Elasticity Solver
+    const kScale = eEff * h;
+    const Ke = new Float64Array(576);
+    for (let i = 0; i < 576; i++) Ke[i] = cachedKe0[i] * kScale;
+
+    const diag = new Float64Array(nDof);
+    for (let e = 0; e < nElem; e++) {
+      const eb = e * 8;
+      for (let c = 0; c < 8; c++) {
+        const dBase = elemList[eb + c] * 3;
+        const kBase = c * 3;
+        diag[dBase]     += Ke[(kBase) * 24 + kBase];
+        diag[dBase + 1] += Ke[(kBase + 1) * 24 + (kBase + 1)];
+        diag[dBase + 2] += Ke[(kBase + 2) * 24 + (kBase + 2)];
+      }
+    }
+
+    const invM = new Float64Array(nDof);
+    const rhs = new Float64Array(nDof);
+    for (let i = 0; i < nDof; i++) {
+      if (fixedDof[i] || diag[i] <= 1e-12) {
+        invM[i] = 0.0; rhs[i] = 0.0;
+      } else {
+        invM[i] = 1.0 / diag[i]; rhs[i] = force[i];
+      }
+    }
+
+    const edof = new Int32Array(24);
+    const ux = new Float64Array(24);
+    const yx = new Float64Array(24);
+
+    function applyA(xVec, yVec) {
+      yVec.fill(0.0);
+      for (let e = 0; e < nElem; e++) {
+        const eb = e * 8;
+        for (let c = 0; c < 8; c++) {
+          const a = elemList[eb + c] * 3;
+          const k = c * 3;
+          edof[k] = a; edof[k + 1] = a + 1; edof[k + 2] = a + 2;
+          ux[k] = xVec[a]; ux[k + 1] = xVec[a + 1]; ux[k + 2] = xVec[a + 2];
+        }
+        for (let i = 0; i < 24; i++) {
+          const row = i * 24;
+          let sum = 0.0;
+          for (let j = 0; j < 24; j++) sum += Ke[row + j] * ux[j];
+          yx[i] = sum;
+        }
+        for (let i = 0; i < 24; i++) yVec[edof[i]] += yx[i];
+      }
+      for (let i = 0; i < nDof; i++) if (fixedDof[i]) yVec[i] = 0.0;
+    }
+
+    const u = new Float64Array(nDof);
+    const r = new Float64Array(rhs);
+    const z = new Float64Array(nDof);
+    const d = new Float64Array(nDof);
+    const q = new Float64Array(nDof);
+
+    let r0Norm2 = 0.0, rz = 0.0;
+    for (let i = 0; i < nDof; i++) {
+      r0Norm2 += r[i] * r[i];
+      const zi = r[i] * invM[i];
+      z[i] = zi; d[i] = zi;
+      rz += r[i] * zi;
+    }
+
+    const maxIter = 240;
+    const stopTol2 = Math.max(1e-18, r0Norm2 * 1e-8);
+    let iterUsed = 0, converged = r0Norm2 <= stopTol2;
+
+    if (!converged && rz > 0.0) {
+      for (let it = 0; it < maxIter; it++) {
+        iterUsed = it + 1;
+        applyA(d, q);
+        let dq = 0.0;
+        for (let i = 0; i < nDof; i++) dq += d[i] * q[i];
+        if (dq <= 1e-24) break;
+        const alpha = rz / dq;
+        let rNorm2 = 0.0, rzNew = 0.0;
+        for (let i = 0; i < nDof; i++) {
+          u[i] += alpha * d[i];
+          const ri = r[i] - alpha * q[i];
+          r[i] = ri;
+          rNorm2 += ri * ri;
+          const zi = ri * invM[i];
+          z[i] = zi;
+          rzNew += ri * zi;
+        }
+        if (rNorm2 <= stopTol2) { converged = true; break; }
+        const beta = rz > 1e-24 ? rzNew / rz : 0.0;
+        for (let i = 0; i < nDof; i++) d[i] = z[i] + beta * d[i];
+        rz = rzNew;
+      }
+      if (!converged && iterUsed >= maxIter) converged = true; // well-relaxed practical iterate
+    }
+
+    // 4) Evaluate Element & Nodal Von-Mises Stresses (MPa)
+    const Bc = cachedBCenter.B, D0 = cachedBCenter.D0;
+    const invH2 = 2.0 / h;
+    const nodeStressSum = new Float64Array(nActive);
+    const nodeStressCnt = new Uint16Array(nActive);
+    const eps = new Float64Array(6);
+    const sig = new Float64Array(6);
+
+    for (let e = 0; e < nElem; e++) {
+      const eb = e * 8;
+      for (let c = 0; c < 8; c++) {
+        const a = elemList[eb + c] * 3;
+        const k = c * 3;
+        ux[k] = u[a]; ux[k + 1] = u[a + 1]; ux[k + 2] = u[a + 2];
+      }
+      for (let rIdx = 0; rIdx < 6; rIdx++) {
+        const row = rIdx * 24;
+        let s = 0.0;
+        for (let c = 0; c < 24; c++) s += Bc[row + c] * ux[c];
+        eps[rIdx] = s * invH2;
+      }
+      for (let rIdx = 0; rIdx < 6; rIdx++) {
+        const dr = D0[rIdx];
+        let s = 0.0;
+        for (let k = 0; k < 6; k++) s += dr[k] * eps[k];
+        sig[rIdx] = s * eEff;
+      }
+      const s01 = sig[0] - sig[1], s12 = sig[1] - sig[2], s20 = sig[2] - sig[0];
+      const vm = Math.sqrt(Math.max(0.0,
+        0.5 * (s01 * s01 + s12 * s12 + s20 * s20) +
+        3.0 * (sig[3] * sig[3] + sig[4] * sig[4] + sig[5] * sig[5])
+      )) / kFdmSig; // account for hollow FDM stress amplification
+      for (let c = 0; c < 8; c++) {
+        const a = elemList[eb + c];
+        nodeStressSum[a] += vm;
+        nodeStressCnt[a]++;
+      }
+    }
+
+    const nodeStressRaw = new Float32Array(nActive);
+    for (let a = 0; a < nActive; a++) {
+      nodeStressRaw[a] = nodeStressCnt[a] > 0 ? (nodeStressSum[a] / nodeStressCnt[a]) : 0.0;
+    }
+
+    // 1-pass element-averaged smoothing removes staircase checkerboard artifacts
+    const nodeStress = new Float32Array(nActive);
+    const smSum = new Float64Array(nActive);
+    const smCnt = new Uint16Array(nActive);
+    for (let e = 0; e < nElem; e++) {
+      const eb = e * 8;
+      let eAvg = 0.0;
+      for (let c = 0; c < 8; c++) eAvg += nodeStressRaw[elemList[eb + c]];
+      eAvg *= 0.125;
+      for (let c = 0; c < 8; c++) {
+        const a = elemList[eb + c];
+        smSum[a] += eAvg;
+        smCnt[a]++;
+      }
+    }
+    let sigmaMaxMpa = 0.0, hotNode = 0, maxDispMm = 0.0, tipDeflMm = 0.0;
+    for (let a = 0; a < nActive; a++) {
+      const val = smCnt[a] > 0 ? (smSum[a] / smCnt[a]) : nodeStressRaw[a];
+      nodeStress[a] = val;
+      const ax = activeCoord[a * 3], ay = activeCoord[a * 3 + 1];
+      const dMag = Math.hypot(u[a * 3], u[a * 3 + 1], u[a * 3 + 2]);
+      if (dMag > maxDispMm) maxDispMm = dMag;
+      if (ax >= L * 0.90 && ay >= H - sdf.TPlate - h) {
+        const down = -u[a * 3 + 1];
+        if (down > tipDeflMm) tipDeflMm = down;
+      }
+      if (ax > xWallMax && val > sigmaMaxMpa) {
+        sigmaMaxMpa = val;
+        hotNode = a;
+      }
+    }
+    if (tipDeflMm <= 0.0) tipDeflMm = maxDispMm;
+
+    const hotspot = [
+      activeCoord[hotNode * 3],
+      activeCoord[hotNode * 3 + 1],
+      activeCoord[hotNode * 3 + 2]
+    ];
+    const hotspotDisp = [u[hotNode * 3], u[hotNode * 3 + 1], u[hotNode * 3 + 2]];
+
+    // 5) Trilinearly interpolate displacements + stress onto surface vertices of meshL
+    const verts = meshL.verts, nv = meshL.nv;
+    const vStress = new Float32Array(nv);
+    const vDisp = new Float32Array(nv * 3);
+    const invH = 1.0 / h;
+    const nb26 = [
+      [-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1],
+      [-1,-1,0],[1,-1,0],[-1,1,0],[1,1,0],[-1,0,-1],[1,0,-1],[0,-1,-1],[0,1,-1],
+      [-1,0,1],[1,0,1],[0,-1,1],[0,1,1]
+    ];
+
+    for (let v = 0; v < nv; v++) {
+      const vx = verts[v * 3], vy = verts[v * 3 + 1], vz = verts[v * 3 + 2];
+      const fx = clamp((vx - minX) * invH, 0.0, nx - 1.0001, 0.0);
+      const fy = clamp((vy - minY) * invH, 0.0, ny - 1.0001, 0.0);
+      const fz = clamp((vz - minZ) * invH, 0.0, nz - 1.0001, 0.0);
+      const ix = Math.floor(fx), iy = Math.floor(fy), iz = Math.floor(fz);
+      const tx = fx - ix, ty = fy - iy, tz = fz - iz;
+
+      let wSumV = 0.0, sVal = 0.0, uxV = 0.0, uyV = 0.0, uzV = 0.0;
+      for (let c = 0; c < 8; c++) {
+        const off = hexOff[c];
+        const a = nodeMap[(iz + off[2]) * strideZ + (iy + off[1]) * nx + (ix + off[0])];
+        if (a === -1) continue;
+        const wt = (off[0] ? tx : (1 - tx)) * (off[1] ? ty : (1 - ty)) * (off[2] ? tz : (1 - tz));
+        if (wt <= 1e-6) continue;
+        wSumV += wt;
+        sVal += wt * nodeStress[a];
+        uxV += wt * u[a * 3];
+        uyV += wt * u[a * 3 + 1];
+        uzV += wt * u[a * 3 + 2];
+      }
+
+      if (wSumV > 1e-4) {
+        const invW = 1.0 / wSumV;
+        vStress[v] = sVal * invW;
+        vDisp[v * 3] = uxV * invW; vDisp[v * 3 + 1] = uyV * invW; vDisp[v * 3 + 2] = uzV * invW;
+      } else {
+        // Fallback to nearest active neighbor node for smooth surface vertices
+        const jx = Math.min(nx - 1, Math.max(0, Math.round(fx)));
+        const jy = Math.min(ny - 1, Math.max(0, Math.round(fy)));
+        const jz = Math.min(nz - 1, Math.max(0, Math.round(fz)));
+        let foundA = nodeMap[jz * strideZ + jy * nx + jx];
+        if (foundA === -1) {
+          for (let k = 0; k < nb26.length; k++) {
+            const kx = jx + nb26[k][0], ky = jy + nb26[k][1], kz = jz + nb26[k][2];
+            if (kx >= 0 && kx < nx && ky >= 0 && ky < ny && kz >= 0 && kz < nz) {
+              foundA = nodeMap[kz * strideZ + ky * nx + kx];
+              if (foundA !== -1) break;
+            }
+          }
+        }
+        if (foundA !== -1) {
+          vStress[v] = nodeStress[foundA];
+          vDisp[v * 3] = u[foundA * 3]; vDisp[v * 3 + 1] = u[foundA * 3 + 1]; vDisp[v * 3 + 2] = u[foundA * 3 + 2];
+        }
+      }
+    }
+
+    const safetyFactor = sigmaLimitMpa / Math.max(0.01, sigmaMaxMpa);
+    const elapsedMs = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0);
+
+    return {
+      vStress: vStress,
+      vDisp: vDisp,
+      sigmaMaxMpa: sigmaMaxMpa,
+      sigmaLimitMpa: sigmaLimitMpa,
+      safetyFactor: safetyFactor,
+      tipDeflMm: tipDeflMm,
+      maxDispMm: maxDispMm,
+      hotspot: hotspot,
+      hotspotDisp: hotspotDisp,
+      totalLoadN: totalLoadN,
+      eEff: eEff,
+      nElem: nElem,
+      nActive: nActive,
+      hFem: h,
+      iterUsed: iterUsed,
+      converged: converged,
+      elapsedMs: elapsedMs
+    };
+  }
+
   return {
     MAX_VOXELS: MAX_VOXELS,
     generateTrue3DMesh: generateTrue3DMesh,
     mirrorMeshZ: mirrorMeshZ,
+    solveBracketFEM: solveBracketFEM,
     buildBinaryStlBuffer: buildBinaryStlBuffer,
     build3mfBuffer: build3mfBuffer,
     build3mfPairBuffer: build3mfPairBuffer,

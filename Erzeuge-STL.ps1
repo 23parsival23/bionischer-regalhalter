@@ -9,7 +9,7 @@ param(
     [double]$WandSchraubeMm = 4.0,
     [ValidateRange(2.0, 8.0)]
     [double]$RegalSchraubeMm = 2.5,
-    [ValidateSet("bionic", "topology")]
+    [ValidateSet("bionic", "topology", "compact")]
     [string]$Design = "bionic",
     [switch]$SpiegelnRechts,
     [switch]$BeideSeiten,
@@ -38,7 +38,7 @@ $p.WallScrewD = $WandSchraubeMm
 $p.ShelfScrewD = $RegalSchraubeMm
 $p.ComputeAdaptive()
 
-$designPrefix = if ($p.IsTopology()) { "topologie_regalhalter" } else { "bionischer_regalhalter" }
+$designPrefix = if ($p.IsCompact()) { "kompakt_topologie_regalhalter" } elseif ($p.IsTopology()) { "topologie_regalhalter" } else { "bionischer_regalhalter" }
 
 if ($BeideSeiten.IsPresent) {
     $baseStl = if ([string]::IsNullOrWhiteSpace($AusgabeDatei)) {
@@ -69,7 +69,7 @@ if ([string]::IsNullOrWhiteSpace($AusgabeDatei)) {
     $AusgabeDatei = Join-Path $scriptDir ("{0}_{1}mm_{2}_{3}kg.stl" -f $designPrefix, [int]$RegaltiefeMm, $side, [int]$TraglastKg)
 }
 
-Write-Host ("Konstruiere Regalhalter v2.7 ({0}, {1}, L={2}mm, H={3}mm, Flansch={4}mm, Wand={5}mm, Regal={6}mm, Voxel={7}mm)..." -f $Design, $(if ($p.MirrorZ) { "Rechts" } else { "Links" }), $p.L, $p.H, $p.BFlange, $p.WallScrewD, $p.ShelfScrewD, $StepMm) -ForegroundColor Cyan
+Write-Host ("Konstruiere Regalhalter v3.0 ({0}, {1}, L={2}mm, H={3}mm, Flansch={4}mm, Wand={5}mm, Regal={6}mm, Voxel={7}mm)..." -f $Design, $(if ($p.MirrorZ) { "Rechts" } else { "Links" }), $p.L, $p.H, $p.BFlange, $p.WallScrewD, $p.ShelfScrewD, $StepMm) -ForegroundColor Cyan
 [BionicShelfGenerator.MeshGenerator3D]::GenerateAll($p, $StepMm, $AusgabeDatei, $Ausgabe3mf, $PreviewPng, $Control4ViewPng)
 Write-Host ("Fertig! STL gespeichert unter: {0}" -f $AusgabeDatei) -ForegroundColor Green
 if (-not [string]::IsNullOrWhiteSpace($Ausgabe3mf)) { Write-Host ("3MF gespeichert unter: {0}" -f $Ausgabe3mf) -ForegroundColor Green }

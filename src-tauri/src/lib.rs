@@ -78,7 +78,9 @@ async fn export_bracket_file(
     } else {
         "L"
     };
-    let design_prefix = if params.is_topology() {
+    let design_prefix = if params.is_compact() {
+        "kompakt_topologie_regalhalter"
+    } else if params.is_topology() {
         "topologie_regalhalter"
     } else {
         "bionischer_regalhalter"

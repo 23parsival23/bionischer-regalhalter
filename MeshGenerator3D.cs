@@ -309,9 +309,10 @@ namespace BionicShelfGenerator
                 if (!dEdges.ContainsKey(tw)) bnd++;
             }
 
+            string tag = p.IsCompact() ? "compact" : (p.IsTopology() ? "topology" : "bionic");
             Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
-                "[v2.7:{0}] L={1}xH={2}xBFlange={3}mm ({4}) (BBox [{5:F2}..{6:F2}] x [{7:F2}..{8:F2}] x [{9:F2}..{10:F2}]) | Tris={11} | Watertight={12} (bnd={13},nm={14}) | Vol={15:F1}cm3",
-                p.IsTopology() ? "topology" : "bionic", p.L, p.H, p.BFlange, p.MirrorZ ? "R" : "L", bMinX, bMaxX, bMinY, bMaxY, bMinZ, bMaxZ, tris.Count / 3, (bnd == 0 && nonMan == 0), bnd, nonMan, vol / 1000.0));
+                "[v3.0:{0}] L={1}xH={2}xBFlange={3}mm ({4}) (BBox [{5:F2}..{6:F2}] x [{7:F2}..{8:F2}] x [{9:F2}..{10:F2}]) | Tris={11} | Watertight={12} (bnd={13},nm={14}) | Vol={15:F1}cm3",
+                tag, p.L, p.H, p.BFlange, p.MirrorZ ? "R" : "L", bMinX, bMaxX, bMinY, bMaxY, bMinZ, bMaxZ, tris.Count / 3, (bnd == 0 && nonMan == 0), bnd, nonMan, vol / 1000.0));
 
             if (!string.IsNullOrWhiteSpace(heroPng) || !string.IsNullOrWhiteSpace(fourViewPng))
             {
@@ -345,8 +346,9 @@ namespace BionicShelfGenerator
             using (var bw = new BinaryWriter(fs))
             {
                 byte[] hdr = new byte[80];
+                string prefix = p.IsCompact() ? "Kompakt-Regalhalter" : (p.IsTopology() ? "Topologie-Regalhalter" : "Bionischer Regalhalter");
                 byte[] txt = Encoding.ASCII.GetBytes(string.Format(CultureInfo.InvariantCulture,
-                    "{0} v2.7 {1:F0}x{2:F0}x{3:F0}mm ({4} Side)", p.IsTopology() ? "Topologie-Regalhalter" : "Bionischer Regalhalter", p.L, p.H, p.BFlange, p.MirrorZ ? "R" : "L"));
+                    "{0} v3.0 {1:F0}x{2:F0}x{3:F0}mm ({4} Side)", prefix, p.L, p.H, p.BFlange, p.MirrorZ ? "R" : "L"));
                 Array.Copy(txt, hdr, Math.Min(txt.Length, 80));
                 bw.Write(hdr);
                 bw.Write((uint)(tris.Count / 3));
