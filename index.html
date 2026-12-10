@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v3.0 • Offline PWA • 3 Designs • 3D-FEM
+            v3.1 • Offline PWA • 3 Designs • 3D-FEM
           </span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -295,43 +295,96 @@
         </div>
 
         <!-- FEM Simulation Controls (visible in Stress-Analyse tab) -->
-        <div id="femControlsBar" class="hidden rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-2 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-          <div class="space-y-0.5">
-            <label for="selFemLoadPos" id="t_femLoadLbl" class="block text-[var(--muted-foreground)] truncate">Last-Position</label>
-            <select id="selFemLoadPos" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
-              <option value="uniform" selected id="t_femLoadUniform">Flächenlast (50 %)</option>
-              <option value="front" id="t_femLoadFront">Vorderlast (75 %)</option>
-              <option value="edge" id="t_femLoadEdge">Vorderkante (90 %)</option>
-            </select>
-          </div>
-          <div class="space-y-0.5">
-            <label for="selFemInfill" id="t_femInfillLbl" class="block text-[var(--muted-foreground)] truncate">FDM-Füllung</label>
-            <select id="selFemInfill" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
-              <option value="std" selected id="t_femInfillStd">Standard (4W / 35%)</option>
-              <option value="strong" id="t_femInfillStrong">Stark (6W / 50%)</option>
-              <option value="solid" id="t_femInfillSolid">Massiv (100 %)</option>
-            </select>
-          </div>
-          <div class="space-y-0.5">
-            <label for="selFemOrient" id="t_femOrientLbl" class="block text-[var(--muted-foreground)] truncate">Druckrichtung</label>
-            <select id="selFemOrient" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
-              <option value="flat" selected id="t_femOrientFlat">Liegend (X/Y)</option>
-              <option value="upright" id="t_femOrientUp">Stehend (Z-Layer)</option>
-            </select>
-          </div>
-          <div class="space-y-0.5">
-            <label for="selFemDuration" id="t_femDurLbl" class="block text-[var(--muted-foreground)] truncate">Belastungsdauer</label>
-            <select id="selFemDuration" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
-              <option value="long" selected id="t_femDurLong">Dauerlast (Creep)</option>
-              <option value="short" id="t_femDurShort">Kurzzeitlast</option>
-            </select>
-          </div>
-          <div class="space-y-0.5">
-            <div class="flex justify-between text-[var(--muted-foreground)]">
-              <label for="inpFemExag" id="t_femExagLbl" class="truncate">Verformung</label>
-              <span id="valFemExag" class="font-mono font-semibold text-[var(--foreground)]">8×</span>
+        <div id="femControlsBar" class="hidden rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-2 space-y-2 text-xs">
+          <!-- Row 1: Field, Colorbar Mode, Load Pos, Infill, Orientation, Duration -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <div class="space-y-0.5">
+              <label for="selFemField" id="t_femFieldLbl" class="block text-[var(--muted-foreground)] truncate">FEM-Darstellung</label>
+              <select id="selFemField" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="tsai_wu" selected id="t_femF_tw">Tsai-Wu / FDM-Index</option>
+                <option value="sigma1" id="t_femF_s1">1. Hauptspannung σ₁ (Zug)</option>
+                <option value="sigma_z" id="t_femF_sz">Schicht-Zug σ_Layer</option>
+                <option value="eps1" id="t_femF_e1">1. Hauptdehnung ε₁ (%)</option>
+                <option value="vm" id="t_femF_vm">Von-Mises σ_v</option>
+                <option value="disp" id="t_femF_u">Verschiebung u (mm)</option>
+                <option value="sf" id="t_femF_sf">Sicherheitsfaktor SF</option>
+              </select>
             </div>
-            <input id="inpFemExag" type="range" min="0" max="20" step="1" value="8" class="w-full accent-[var(--primary)] cursor-pointer" />
+            <div class="space-y-0.5">
+              <label for="selFemScale" id="t_femScaleLbl" class="block text-[var(--muted-foreground)] truncate">Farbskala</label>
+              <select id="selFemScale" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="limit" selected id="t_femScLimit">Grenzwert (Gekappt)</option>
+                <option value="auto" id="t_femScAuto">Auto-Skala (Kraftfluss)</option>
+              </select>
+            </div>
+            <div class="space-y-0.5">
+              <label for="selFemLoadPos" id="t_femLoadLbl" class="block text-[var(--muted-foreground)] truncate">Last-Position</label>
+              <select id="selFemLoadPos" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="uniform" selected id="t_femLoadUniform">Flächenlast (50 %)</option>
+                <option value="front" id="t_femLoadFront">Vorderlast (75 %)</option>
+                <option value="edge" id="t_femLoadEdge">Vorderkante (90 %)</option>
+              </select>
+            </div>
+            <div class="space-y-0.5">
+              <label for="selFemInfill" id="t_femInfillLbl" class="block text-[var(--muted-foreground)] truncate">FDM-Füllung</label>
+              <select id="selFemInfill" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="std" selected id="t_femInfillStd">Standard (4W / 35%)</option>
+                <option value="strong" id="t_femInfillStrong">Stark (6W / 50%)</option>
+                <option value="solid" id="t_femInfillSolid">Massiv (100 %)</option>
+              </select>
+            </div>
+            <div class="space-y-0.5">
+              <label for="selFemOrient" id="t_femOrientLbl" class="block text-[var(--muted-foreground)] truncate">Druckrichtung</label>
+              <select id="selFemOrient" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="flat" selected id="t_femOrientFlat">Liegend (X/Y)</option>
+                <option value="upright" id="t_femOrientUp">Stehend (Z-Layer)</option>
+              </select>
+            </div>
+            <div class="space-y-0.5">
+              <label for="selFemDuration" id="t_femDurLbl" class="block text-[var(--muted-foreground)] truncate">Belastungsdauer</label>
+              <select id="selFemDuration" class="w-full rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="long" selected id="t_femDurLong">Dauerlast (Creep)</option>
+                <option value="short" id="t_femDurShort">Kurzzeitlast</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 2: Temperature (Winter/Summer), Deformation Scaling & FEM Toggles -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1.5 border-t border-[var(--card-border)]">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5">
+                <label for="inpFemTemp" id="t_femTempLbl" class="text-[var(--muted-foreground)] whitespace-nowrap">Temperatur:</label>
+                <span id="valFemTemp" class="font-mono font-semibold text-[var(--primary)] w-11 text-right">23 °C</span>
+                <input id="inpFemTemp" type="range" min="-10" max="60" step="1" value="23" class="w-24 accent-[var(--primary)] cursor-pointer" />
+              </div>
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-temp="0" id="t_femTempW" class="fem-temp-btn cursor-pointer">Winter 0°C</button>
+                <button type="button" data-temp="23" id="t_femTempR" class="fem-temp-btn is-active cursor-pointer">Raum 23°C</button>
+                <button type="button" data-temp="40" id="t_femTempS" class="fem-temp-btn cursor-pointer">Sommer 40°C</button>
+                <button type="button" data-temp="50" id="t_femTempH" class="fem-temp-btn cursor-pointer">Sonne 50°C</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center gap-1.5">
+                <label for="inpFemExag" id="t_femExagLbl" class="text-[var(--muted-foreground)] whitespace-nowrap">Verformung:</label>
+                <span id="valFemExag" class="font-mono font-semibold text-[var(--foreground)] w-7">5×</span>
+                <input id="inpFemExag" type="range" min="1" max="20" step="1" value="5" class="w-16 accent-[var(--primary)] cursor-pointer" />
+                <button type="button" id="btnFem1to1" class="fem-temp-btn cursor-pointer" title="1:1 Maßstab">1:1</button>
+              </div>
+              <label class="fem-check-label cursor-pointer">
+                <input id="chkFemSymbols" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+                <span id="t_femSymChk">Lager &amp; Kräfte</span>
+              </label>
+              <label class="fem-check-label cursor-pointer">
+                <input id="chkFemNoSing" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+                <span id="t_femSingChk">Singularitäten filtern</span>
+              </label>
+              <label class="fem-check-label cursor-pointer">
+                <input id="chkFemGhost" type="checkbox" class="accent-[var(--primary)] cursor-pointer" />
+                <span id="t_femGhostChk">1:1 Ghost</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -350,35 +403,62 @@
         <!-- 3D Viewport -->
         <div class="relative w-full h-[330px] sm:h-[365px] rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
           <canvas id="glCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <canvas id="femOverlayCanvas" class="fem-overlay-canvas pointer-events-none hidden"></canvas>
           <div class="absolute top-2.5 left-2.5 pointer-events-none bg-[var(--card)]/90 border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs space-y-0.5">
             <div id="specDims" class="font-mono font-semibold">300 × 205 × 30 mm</div>
             <div id="specScrews" class="text-[var(--muted-foreground)]">3× Wandbohrung • 2× Regalbohrung</div>
           </div>
           <div id="stressLegend" class="hidden stress-legend">
-            <div id="t_femLegTitle" class="font-semibold text-[var(--foreground)]">Von-Mises</div>
+            <div id="t_femLegTitle" class="font-semibold text-[var(--foreground)]">Tsai-Wu Index</div>
+            <div id="femLegSub" class="text-[var(--muted-foreground)]">Gekappt @ Limit</div>
             <div class="stress-legend-body">
-              <div class="stress-colorbar"></div>
+              <div class="stress-colorbar-wrap">
+                <div id="femOverflowCap" class="stress-overflow-cap"></div>
+                <div id="femColorbarGrad" class="stress-colorbar"></div>
+              </div>
               <div class="stress-legend-ticks text-[var(--foreground)]">
-                <span id="legHigh">High</span>
-                <span id="legMid">Ideal</span>
-                <span id="legLow">0 MPa</span>
+                <span id="legOverflow">&gt;100%</span>
+                <span id="legT100">1.00</span>
+                <span id="legT80">0.80</span>
+                <span id="legT60">0.60</span>
+                <span id="legT40">0.40</span>
+                <span id="legT20">0.20</span>
+                <span id="legT0">0.00</span>
               </div>
             </div>
           </div>
           <div id="femSummaryOverlay" class="hidden stress-summary text-[var(--foreground)]">
-            <div class="font-mono font-semibold flex items-center gap-2 flex-wrap">
-              <span id="femMaxMpa">σ_max — MPa</span>
+            <div class="font-mono font-semibold flex items-center gap-1.5 flex-wrap">
+              <span id="femMaxMpa">σ₁ — MPa</span>
               <span id="femLimMpa" class="text-[var(--muted-foreground)]">Zul. — MPa</span>
               <span id="femSfPill" class="status-pill tone-success">SF —</span>
+              <span id="femFailBadge" class="fem-fail-pill hidden">⚠ VERSAGEN</span>
+              <span id="femSingBadge" class="fem-sing-pill hidden">Sing. gefiltert</span>
             </div>
             <div class="font-mono text-[var(--muted-foreground)] flex items-center gap-2 flex-wrap mt-0.5">
               <span id="femDeflText">Δmax — mm</span>
-              <span id="femHotspotText">Hotspot: —</span>
+              <span id="femStrainText">ε₁ — % / — %</span>
+              <span id="femLayerText">σ_Layer — MPa</span>
+            </div>
+            <div id="femSeasonStrip" class="fem-season-strip mt-1">
+              <span id="femSeasonWinter" class="fem-season-chip">Winter 0°C: —</span>
+              <span id="femSeasonRoom" class="fem-season-chip">Raum 23°C: —</span>
+              <span id="femSeasonSummer" class="fem-season-chip">Sommer 40°C: —</span>
             </div>
           </div>
           <button type="button" id="btnResetCam" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md text-xs bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
             Kamera zentrieren
           </button>
+        </div>
+
+        <!-- FEM Boundary-Condition & Thermal Warning Strip (visible in Stress tab) -->
+        <div id="femSymbolBar" class="hidden fem-symbol-bar text-xs">
+          <span class="fem-sym-item"><span class="sym-dot sym-fix"></span><span id="t_symFix">Festlager (Schrauben u=0)</span></span>
+          <span class="fem-sym-item"><span class="sym-dot sym-roll"></span><span id="t_symRoll">Loslager (Wand-Druck u_x=0)</span></span>
+          <span class="fem-sym-item"><span class="sym-dot sym-force"></span><span id="t_symForce">Lastpfeile F</span></span>
+          <span class="fem-sym-item"><span class="sym-dot sym-z"></span><span id="t_symZ">Z-Druckrichtung</span></span>
+          <span class="fem-sym-item"><span class="sym-dot sym-fail"></span><span id="t_symFail">Magenta = Versagen (&gt; Limit)</span></span>
+          <span id="femBoltNote" class="hidden text-[var(--warning)] font-mono"></span>
         </div>
 
         <!-- 4 Engineering KPI Cards -->

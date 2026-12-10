@@ -1,4 +1,4 @@
-/* Bionik-Regalhalter Studio v3.0 - Hardened UI, WebGL FEM Stress & Web Worker Export */
+/* Bionik-Regalhalter Studio v3.1 - Hardened UI, 3D-FEM Symbols, Thermal Creep & Singularities */
 (() => {
   'use strict';
   if (typeof document === 'undefined' || !window.BionicMeshCore) return;
@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.0 • Offline PWA • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.0 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.1 • Offline PWA • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.1 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -94,7 +94,40 @@
       femDurLong: "Dauerlast (Creep)",
       femDurShort: "Kurzzeitlast",
       femExagLbl: "Verformung",
-      femLegTitle: "Von-Mises",
+      femFieldLbl: "FEM-Darstellung",
+      femF_tw: "Tsai-Wu / FDM-Index",
+      femF_s1: "1. Hauptspannung σ₁ (Zug)",
+      femF_sz: "Schicht-Zug σ_Layer",
+      femF_e1: "1. Hauptdehnung ε₁ (%)",
+      femF_vm: "Von-Mises σ_v",
+      femF_u: "Verschiebung u (mm)",
+      femF_sf: "Sicherheitsfaktor SF",
+      femScaleLbl: "Farbskala",
+      femScLimit: "Grenzwert (Gekappt)",
+      femScAuto: "Auto-Skala (Kraftfluss)",
+      femTempLbl: "Temperatur:",
+      femTempW: "Winter 0°C",
+      femTempR: "Raum 23°C",
+      femTempS: "Sommer 40°C",
+      femTempH: "Sonne 50°C",
+      femSymChk: "Lager & Kräfte",
+      femSingChk: "Singularitäten filtern",
+      femGhostChk: "1:1 Ghost",
+      symFix: "Festlager (Schrauben u=0)",
+      symRoll: "Loslager (Wand-Druck u_x=0)",
+      symForce: "Lastpfeile F",
+      symZ: "Z-Druckrichtung",
+      symFail: "Magenta = Versagen (> Limit)",
+      failTitle: "⚠ VERSAGEN",
+      failStrainBreak: "Bruchdehnung ε₁ > Limit",
+      failStrainCreep: "Kriechdehnung ε₁ > zul.",
+      failDelam: "Schicht-Delamination (σ_Layer)",
+      failTensile: "Zugfestigkeit σ₁ überschritten",
+      failThermal: "Wärme-Kriechen / Erweichung",
+      failTsaiWu: "Tsai-Wu Kombi-Versagen (>1,0)",
+      singTag: "Sing. gefiltert",
+      boltWarn: "Schraubenkopf-Pressung hoch: DIN-9021 U-Scheibe empfohlen!",
+      femLegTitle: "Tsai-Wu Index",
       resetCam: "Kamera zentrieren",
       screwOverlay: "3× Wand (Ø {w}, seitl. +{off} mm) • 2× Brett (Ø {s})",
       screwOverlayTopo: "2× Wand (Ø {w}, Kanal frei) • 2× Brett (Ø {s})",
@@ -146,8 +179,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.0 • Offline PWA • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.0 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.1 • Offline PWA • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.1 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -224,7 +257,40 @@
       femDurLong: "Sustained (Creep)",
       femDurShort: "Short-Term",
       femExagLbl: "Deformation",
-      femLegTitle: "Von Mises",
+      femFieldLbl: "FEM Result Field",
+      femF_tw: "Tsai-Wu / FDM Index",
+      femF_s1: "1st Principal Stress σ₁",
+      femF_sz: "Layer Tension σ_Layer",
+      femF_e1: "1st Principal Strain ε₁ (%)",
+      femF_vm: "Von Mises σ_v",
+      femF_u: "Displacement u (mm)",
+      femF_sf: "Safety Factor SF",
+      femScaleLbl: "Color Scale",
+      femScLimit: "Capped @ Limit",
+      femScAuto: "Auto-Scale (Flow)",
+      femTempLbl: "Temperature:",
+      femTempW: "Winter 0°C",
+      femTempR: "Room 23°C",
+      femTempS: "Summer 40°C",
+      femTempH: "Sun 50°C",
+      femSymChk: "BCs & Loads",
+      femSingChk: "Filter Singularities",
+      femGhostChk: "1:1 Ghost",
+      symFix: "Fixed Support (Screws u=0)",
+      symRoll: "Roller Bearing (Wall u_x=0)",
+      symForce: "Force Arrows F",
+      symZ: "Print Z-Direction",
+      symFail: "Magenta = Failure (> Limit)",
+      failTitle: "⚠ FAILURE",
+      failStrainBreak: "Elongation at Break Exceeded",
+      failStrainCreep: "Creep Strain > Allowable",
+      failDelam: "Layer Delamination (σ_Layer)",
+      failTensile: "Tensile Strength σ₁ Exceeded",
+      failThermal: "Thermal Creep Softening",
+      failTsaiWu: "Tsai-Wu Combined Failure",
+      singTag: "Sing. filtered",
+      boltWarn: "High bolt-head bearing stress: use DIN 9021 fender washer!",
+      femLegTitle: "Tsai-Wu Index",
       resetCam: "Center Camera",
       screwOverlay: "3× Wall (Ø {w}, side +{off} mm) • 2× Shelf (Ø {s})",
       screwOverlayTopo: "2× Wall (Ø {w}, clear channel) • 2× Shelf (Ø {s})",
@@ -276,8 +342,8 @@
     },
     es: {
       appTitle: "Estudio de Soporte Biónico",
-      appBadge: "v3.0 • PWA Offline • 3 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.0 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.1 • PWA Offline • 3 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.1 Escritorio • Rust 3D • 3D-FEM",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar .STL",
       dlStlPair: "Par .STL (I+D ZIP)",
@@ -406,8 +472,8 @@
     },
     fr: {
       appTitle: "Studio d'Équerre Bionique",
-      appBadge: "v3.0 • PWA Hors-ligne • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.0 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.1 • PWA Hors-ligne • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.1 Bureau • Rust 3D • 3D-FEM",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger .STL",
       dlStlPair: "Paire .STL (G+D ZIP)",
@@ -536,8 +602,8 @@
     },
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
-      appBadge: "v3.0 • PWA Offline • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.0 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.1 • PWA Offline • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.1 Desktop • Rust 3D • 3D-FEM",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar .STL",
       dlStlPair: "Par .STL (E+D ZIP)",
@@ -666,8 +732,8 @@
     },
     zh: {
       appTitle: "仿生层板托架设计工作室",
-      appBadge: "v3.0 • 离线PWA • 3套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.0 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.1 • 离线PWA • 3套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.1 桌面版 • Rust 3D • 3D-FEM",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载 .STL",
       dlStlPair: "下载 .STL 成对 (L+R ZIP)",
@@ -796,8 +862,8 @@
     },
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
-      appBadge: "v3.0 • オフラインPWA • 3デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.0 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.1 • オフラインPWA • 3デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.1 デスクトップ • Rust 3D • 3D-FEM",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: ".STL を保存",
       dlStlPair: ".STL ペア保存 (L+R ZIP)",
@@ -982,13 +1048,13 @@
   }
 
   const FILAMENTS = [
-    { id: 'pla',     name: 'PLA',              sigmaY: 54, E: 3100, creep: 0.40, rho: 1.24, color: [0.28, 0.52, 0.43], temp: '210 °C / 60 °C',  fan: '100 %',   nozzle: '0.4 / 0.6 mm Standard' },
-    { id: 'plaplus', name: 'PLA+ / Tough PLA', sigmaY: 52, E: 2850, creep: 0.52, rho: 1.24, color: [0.26, 0.46, 0.64], temp: '215 °C / 60 °C',  fan: '90 %',    nozzle: '0.4 / 0.6 mm Standard' },
-    { id: 'petg',    name: 'PETG ★',           sigmaY: 50, E: 2150, creep: 0.74, rho: 1.27, color: [0.17, 0.18, 0.20], temp: '240 °C / 80 °C',  fan: '25–35 %', nozzle: '0.4 / 0.6 mm Brass/Steel' },
-    { id: 'asa',     name: 'ASA / ABS',        sigmaY: 46, E: 2250, creep: 0.79, rho: 1.07, color: [0.30, 0.31, 0.34], temp: '255 °C / 100 °C', fan: '10–25 %', nozzle: 'Enclosed Printer' },
-    { id: 'petgcf',  name: 'PETG-CF (Carbon)', sigmaY: 66, E: 4800, creep: 0.86, rho: 1.30, color: [0.13, 0.14, 0.15], temp: '250 °C / 80 °C',  fan: '20–30 %', nozzle: 'Hardened Nozzle ≥ 0.4 mm' },
-    { id: 'pc',      name: 'Polycarbonat (PC)',sigmaY: 70, E: 2450, creep: 0.89, rho: 1.20, color: [0.38, 0.41, 0.46], temp: '275 °C / 110 °C', fan: '0–15 %',  nozzle: 'All-Metal + Enclosure' },
-    { id: 'pacf',    name: 'PA6-CF / PA12-CF', sigmaY: 86, E: 6200, creep: 0.87, rho: 1.22, color: [0.11, 0.12, 0.13], temp: '285 °C / 90 °C',  fan: '0–10 %',  nozzle: 'Hardened Nozzle + Dry!' }
+    { id: 'pla',     name: 'PLA',              sigmaY: 54, E: 3100, creep: 0.40, rho: 1.24, hdt: 52,  ecFrac: 0.28, sigLongFrac: 0.18, epsBreak23: 2.5, epsCreepLim: 0.50, zFactor: 0.46, coldDrop: 0.28, color: [0.28, 0.52, 0.43], temp: '210 °C / 60 °C',  fan: '100 %',   nozzle: '0.4 / 0.6 mm Standard' },
+    { id: 'plaplus', name: 'PLA+ / Tough PLA', sigmaY: 52, E: 2850, creep: 0.52, rho: 1.24, hdt: 56,  ecFrac: 0.36, sigLongFrac: 0.24, epsBreak23: 4.2, epsCreepLim: 0.65, zFactor: 0.50, coldDrop: 0.24, color: [0.26, 0.46, 0.64], temp: '215 °C / 60 °C',  fan: '90 %',    nozzle: '0.4 / 0.6 mm Standard' },
+    { id: 'petg',    name: 'PETG ★',           sigmaY: 50, E: 2150, creep: 0.74, rho: 1.27, hdt: 72,  ecFrac: 0.48, sigLongFrac: 0.32, epsBreak23: 6.5, epsCreepLim: 0.90, zFactor: 0.62, coldDrop: 0.26, color: [0.17, 0.18, 0.20], temp: '240 °C / 80 °C',  fan: '25–35 %', nozzle: '0.4 / 0.6 mm Brass/Steel' },
+    { id: 'asa',     name: 'ASA / ABS',        sigmaY: 46, E: 2250, creep: 0.79, rho: 1.07, hdt: 94,  ecFrac: 0.58, sigLongFrac: 0.38, epsBreak23: 6.0, epsCreepLim: 1.20, zFactor: 0.56, coldDrop: 0.12, color: [0.30, 0.31, 0.34], temp: '255 °C / 100 °C', fan: '10–25 %', nozzle: 'Enclosed Printer' },
+    { id: 'petgcf',  name: 'PETG-CF (Carbon)', sigmaY: 66, E: 4800, creep: 0.86, rho: 1.30, hdt: 78,  ecFrac: 0.62, sigLongFrac: 0.42, epsBreak23: 2.0, epsCreepLim: 0.60, zFactor: 0.44, coldDrop: 0.22, color: [0.13, 0.14, 0.15], temp: '250 °C / 80 °C',  fan: '20–30 %', nozzle: 'Hardened Nozzle ≥ 0.4 mm' },
+    { id: 'pc',      name: 'Polycarbonat (PC)',sigmaY: 70, E: 2450, creep: 0.89, rho: 1.20, hdt: 128, ecFrac: 0.72, sigLongFrac: 0.46, epsBreak23: 8.0, epsCreepLim: 1.20, zFactor: 0.58, coldDrop: 0.08, color: [0.38, 0.41, 0.46], temp: '275 °C / 110 °C', fan: '0–15 %',  nozzle: 'All-Metal + Enclosure' },
+    { id: 'pacf',    name: 'PA6-CF / PA12-CF', sigmaY: 86, E: 6200, creep: 0.87, rho: 1.22, hdt: 145, ecFrac: 0.68, sigLongFrac: 0.48, epsBreak23: 2.6, epsCreepLim: 0.75, zFactor: 0.46, coldDrop: 0.15, color: [0.11, 0.12, 0.13], temp: '285 °C / 90 °C',  fan: '0–10 %',  nozzle: 'Hardened Nozzle + Dry!' }
   ];
 
   let selectedMatId = 'petg';
@@ -1204,11 +1270,13 @@
       gl_Position = uProj * uView * wp;
     }
   `;
+  const overlayCanvas = document.getElementById('femOverlayCanvas');
+  const overlayCtx = overlayCanvas ? overlayCanvas.getContext('2d') : null;
   const fsSrc = `
     precision mediump float;
     varying vec3 vNrm, vWorldPos, vColor;
     uniform vec3 uColor, uCamPos;
-    uniform float uUseVCol;
+    uniform float uUseVCol, uAlpha;
     void main() {
       vec3 N = normalize(vNrm);
       vec3 V = normalize(uCamPos - vWorldPos);
@@ -1225,7 +1293,7 @@
       float rim = pow(1.0 - max(dot(N, V), 0.0), 2.8) * 0.16;
       vec3 baseCol = mix(uColor, vColor, uUseVCol);
       vec3 col = baseCol * (0.24 + 0.54 * d1 + 0.24 * d2 + 0.14 * d3) + vec3(0.24) * spec + vec3(rim);
-      gl_FragColor = vec4(col, 1.0);
+      gl_FragColor = vec4(col, uAlpha);
     }
   `;
 
@@ -1236,9 +1304,10 @@
     return s;
   }
 
-  let prog = null, locPos = -1, locNrm = -1, locCol = -1, uProj = null, uView = null, uModel = null, uColor = null, uCamPos = null, uUseVCol = null;
+  let prog = null, locPos = -1, locNrm = -1, locCol = -1, uProj = null, uView = null, uModel = null, uColor = null, uCamPos = null, uUseVCol = null, uAlpha = null;
   let bracketVboL = null, bracketVboR = null, stressVboL = null, stressVboR = null, boxVbo = null;
-  let bracketVertCount = 0, stressVertCount = 0;
+  let coneVbo = null, cylVbo = null, octaVbo = null;
+  let bracketVertCount = 0, stressVertCount = 0, coneVertCount = 0, cylVertCount = 0, octaVertCount = 0;
 
   if (gl) {
     prog = gl.createProgram();
@@ -1256,12 +1325,16 @@
     uColor = gl.getUniformLocation(prog, 'uColor');
     uCamPos = gl.getUniformLocation(prog, 'uCamPos');
     uUseVCol = gl.getUniformLocation(prog, 'uUseVCol');
+    uAlpha = gl.getUniformLocation(prog, 'uAlpha');
 
     bracketVboL = gl.createBuffer();
     bracketVboR = gl.createBuffer();
     stressVboL = gl.createBuffer();
     stressVboR = gl.createBuffer();
     boxVbo = gl.createBuffer();
+    coneVbo = gl.createBuffer();
+    cylVbo = gl.createBuffer();
+    octaVbo = gl.createBuffer();
 
     (function initUnitCube() {
       const faces = [
@@ -1278,6 +1351,55 @@
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, boxVbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    })();
+
+    (function initFemPrimitives() {
+      const pushTri = (out, a, b, c) => {
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+        const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const l = Math.hypot(nx, ny, nz) || 1;
+        nx /= l; ny /= l; nz /= l;
+        out.push(
+          a[0], a[1], a[2], nx, ny, nz, 1, 1, 1,
+          b[0], b[1], b[2], nx, ny, nz, 1, 1, 1,
+          c[0], c[1], c[2], nx, ny, nz, 1, 1, 1
+        );
+      };
+      const SEGS = 12, R = 0.5;
+      const coneData = [], cylData = [];
+      for (let i = 0; i < SEGS; i++) {
+        const a0 = (i / SEGS) * Math.PI * 2;
+        const a1 = ((i + 1) / SEGS) * Math.PI * 2;
+        const x0 = Math.cos(a0) * R, z0 = Math.sin(a0) * R;
+        const x1 = Math.cos(a1) * R, z1 = Math.sin(a1) * R;
+        pushTri(coneData, [x0, 0, z0], [x1, 0, z1], [0, 1, 0]);
+        pushTri(coneData, [0, 0, 0], [x1, 0, z1], [x0, 0, z0]);
+
+        pushTri(cylData, [x0, 0, z0], [x1, 0, z1], [x1, 1, z1]);
+        pushTri(cylData, [x0, 0, z0], [x1, 1, z1], [x0, 1, z0]);
+        pushTri(cylData, [0, 1, 0], [x0, 1, z0], [x1, 1, z1]);
+        pushTri(cylData, [0, 0, 0], [x1, 0, z1], [x0, 0, z0]);
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, coneVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(coneData), gl.STATIC_DRAW);
+      coneVertCount = coneData.length / 9;
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, cylVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cylData), gl.STATIC_DRAW);
+      cylVertCount = cylData.length / 9;
+
+      const octData = [];
+      const top = [0, R, 0], bot = [0, -R, 0];
+      const eq = [[R, 0, 0], [0, 0, R], [-R, 0, 0], [0, 0, -R]];
+      for (let i = 0; i < 4; i++) {
+        const p0 = eq[i], p1 = eq[(i + 1) % 4];
+        pushTri(octData, p0, p1, top);
+        pushTri(octData, p1, p0, bot);
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, octaVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(octData), gl.STATIC_DRAW);
+      octaVertCount = octData.length / 9;
     })();
   }
 
@@ -1302,14 +1424,40 @@
     bracketVertCount = meshL.nt * 3;
   }
 
-  function stressToRgb(valMpa, sigmaLimitMpa) {
-    const t = Math.max(0.0, Math.min(1.08, valMpa / Math.max(1.0, sigmaLimitMpa)));
+  function scalarToRgb(val, limitVal, scaleMax, isSfMode) {
+    if (isSfMode) {
+      if (val < 1.0) return [0.92, 0.08, 0.62]; // Magenta overload SF < 1.0
+      const t = Math.max(0.0, Math.min(1.0, (val - 1.0) / Math.max(0.5, scaleMax - 1.0)));
+      const sfStops = [
+        [0.00, 0.86, 0.15, 0.15], // SF 1.0 Red
+        [0.15, 0.98, 0.45, 0.09], // Orange
+        [0.32, 0.92, 0.70, 0.03], // Yellow
+        [0.50, 0.52, 0.80, 0.09], // Lime
+        [0.68, 0.06, 0.73, 0.51], // Emerald
+        [0.84, 0.02, 0.71, 0.83], // Cyan
+        [1.00, 0.05, 0.18, 0.51]  // Deep Blue
+      ];
+      for (let s = 0; s < sfStops.length - 1; s++) {
+        const a = sfStops[s], b = sfStops[s + 1];
+        if (t <= b[0]) {
+          const f = (t - a[0]) / (b[0] - a[0]);
+          return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
+        }
+      }
+      return [0.05, 0.18, 0.51];
+    }
+
+    if (limitVal > 0 && val > limitVal) return [0.92, 0.08, 0.62]; // Magenta > 100% Limit!
+    const t = Math.max(0.0, Math.min(1.0, val / Math.max(1e-4, scaleMax)));
     const stops = [
-      [0.00, 0.08, 0.50, 0.85], // Deep CAD Blue (#1580d8)
-      [0.18, 0.05, 0.65, 0.91], // Bright Cyan-Blue (#0ea5e9)
-      [0.42, 0.09, 0.64, 0.29], // Ideal Green (#16a34a)
-      [0.72, 0.92, 0.70, 0.03], // Amber Warning (#eab308)
-      [1.00, 0.94, 0.27, 0.27]  // Hot Red Limit (#ef4444)
+      [0.00, 0.05, 0.18, 0.51], // Deep Navy Blue (#0c2d83)
+      [0.15, 0.11, 0.42, 0.88], // Royal Blue (#1d6ce0)
+      [0.30, 0.02, 0.71, 0.83], // Cyan (#06b6d4)
+      [0.45, 0.06, 0.73, 0.51], // Emerald Green (#10b981)
+      [0.60, 0.52, 0.80, 0.09], // Lime (#84cc16)
+      [0.75, 0.92, 0.70, 0.03], // Yellow (#eab308)
+      [0.88, 0.98, 0.45, 0.09], // Orange (#f97316)
+      [1.00, 0.86, 0.15, 0.15]  // Red (#dc2626)
     ];
     for (let s = 0; s < stops.length - 1; s++) {
       const a = stops[s], b = stops[s + 1];
@@ -1318,26 +1466,102 @@
         return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
       }
     }
-    return [0.94, 0.27, 0.27];
+    return [0.86, 0.15, 0.15];
   }
 
-  function getFemDisplayScale(res) {
-    if (!res) return 40.0;
-    const lim = Math.max(1.0, res.sigmaLimitMpa);
-    const sig = Math.max(0.2, res.sigmaMaxMpa);
-    return sig >= lim * 0.78 ? lim : Math.max(sig * 1.15, lim * 0.04);
+  function getActiveFemFieldData(res, p) {
+    const field = (document.getElementById('selFemField') || {}).value || 'tsai_wu';
+    const scaleMode = (document.getElementById('selFemScale') || {}).value || 'limit';
+    const noSingEl = document.getElementById('chkFemNoSing');
+    const noSing = noSingEl ? noSingEl.checked : true;
+    const lim = res.limits || { xtAllow: res.sigmaLimitMpa || 16, ztAllow: 10, epsAllowPct: 0.9, epsBreakPct: 6.0 };
+    const pk = noSing ? (res.peaksStruct || {}) : (res.peaksRaw || {});
+    const vDisp = res.vDisp;
+    const nv = vDisp ? (vDisp.length / 3) : 0;
+
+    let rawArr, limitVal, peakVal, unit, title, isSf = false, dec = 1;
+    if (field === 'sigma1') {
+      rawArr = res.vSig1 || res.vStress;
+      limitVal = lim.xtAllow;
+      peakVal = pk.sig1 !== undefined ? pk.sig1 : res.sigmaMaxMpa;
+      unit = ' MPa';
+      title = '1. Hauptspannung σ₁';
+    } else if (field === 'sigma_z') {
+      rawArr = res.vSigLayer || res.vStress;
+      limitVal = lim.ztAllow;
+      peakVal = pk.sigLayer !== undefined ? pk.sigLayer : res.sigmaMaxMpa * 0.5;
+      unit = ' MPa';
+      title = 'Schicht-Zug σ_Layer';
+    } else if (field === 'eps1') {
+      rawArr = res.vEps1Pct || res.vStress;
+      limitVal = lim.epsAllowPct;
+      peakVal = pk.eps1Pct !== undefined ? pk.eps1Pct : 0.2;
+      unit = ' %';
+      title = '1. Hauptdehnung ε₁';
+      dec = 2;
+    } else if (field === 'vm') {
+      rawArr = res.vVm || res.vStress;
+      limitVal = lim.xtAllow;
+      peakVal = pk.vm !== undefined ? pk.vm : res.sigmaMaxMpa;
+      unit = ' MPa';
+      title = 'Von-Mises σ_v';
+    } else if (field === 'disp') {
+      rawArr = new Float32Array(nv);
+      for (let v = 0; v < nv; v++) {
+        rawArr[v] = Math.hypot(vDisp[v * 3], vDisp[v * 3 + 1], vDisp[v * 3 + 2]);
+      }
+      limitVal = Math.max(1.5, ((p && p.L) || 300) / 100.0);
+      peakVal = res.maxDispMm || 0.2;
+      unit = ' mm';
+      title = 'Verschiebung u';
+      dec = 2;
+    } else if (field === 'sf') {
+      rawArr = new Float32Array(nv);
+      const vTw = res.vTw, vS1 = res.vSig1, vLy = res.vSigLayer, vEp = res.vEps1Pct;
+      for (let v = 0; v < nv; v++) {
+        const sTw = 1.0 / Math.max(0.05, vTw ? vTw[v] : 0.1);
+        const s1 = lim.xtAllow / Math.max(0.05, vS1 ? vS1[v] : 0.1);
+        const sL = lim.ztAllow / Math.max(0.05, vLy ? vLy[v] : 0.1);
+        const sE = lim.epsAllowPct / Math.max(0.01, vEp ? vEp[v] : 0.01);
+        rawArr[v] = Math.min(10.0, Math.min(sTw, s1, sL, sE));
+      }
+      const fs = noSing ? (res.failStruct || {}) : (res.failRaw || {});
+      limitVal = 1.0;
+      peakVal = fs.sf !== undefined ? fs.sf : res.safetyFactor;
+      unit = '';
+      title = 'Sicherheitsfaktor SF';
+      isSf = true;
+      dec = 2;
+    } else {
+      rawArr = res.vTw || res.vStress;
+      limitVal = 1.0;
+      peakVal = pk.tw !== undefined ? pk.tw : 0.5;
+      unit = '';
+      title = 'Tsai-Wu / FDM-Index';
+      dec = 2;
+    }
+
+    const scaleMax = isSf
+      ? 4.0
+      : (scaleMode === 'auto' ? Math.max(peakVal * 1.12, limitVal * 0.06) : limitVal);
+
+    return { arr: rawArr, limitVal, peakVal, scaleMax, unit, title, isSf, noSing, scaleMode, dec };
   }
 
   function rebuildStressVbos() {
     if (!gl || !lastMeshL || !lastMeshR || !lastFemResult || !currentParams) return;
-    const exag = clampNum(document.getElementById('inpFemExag').value, 0, 20, 8);
-    const { vStress, vDisp } = lastFemResult;
-    const scaleMax = getFemDisplayScale(lastFemResult);
+    const exag = clampNum(document.getElementById('inpFemExag').value, 1, 20, 5);
+    const { vDisp, vBcRing } = lastFemResult;
+    const fd = getActiveFemFieldData(lastFemResult, currentParams);
     const bf = currentParams.BFlange || currentParams.B || 42;
 
     const vCol = new Float32Array(lastMeshL.nv * 3);
     for (let v = 0; v < lastMeshL.nv; v++) {
-      const rgb = stressToRgb(vStress[v], scaleMax);
+      let val = fd.arr[v];
+      if (fd.noSing && vBcRing && vBcRing[v]) {
+        val = fd.isSf ? Math.max(val, fd.peakVal) : Math.min(val, fd.peakVal);
+      }
+      const rgb = scalarToRgb(val, fd.limitVal, fd.scaleMax, fd.isSf);
       vCol[v * 3] = rgb[0]; vCol[v * 3 + 1] = rgb[1]; vCol[v * 3 + 2] = rgb[2];
     }
 
@@ -1427,12 +1651,13 @@
     const p = currentParams || { L: 300, shelfLength: 1000, sideMode: 'left' };
     camPan = [0, 0, 0];
     if (viewMode === 'single' || viewMode === 'stress') {
+      const distMult = viewMode === 'stress' ? 1.72 : 1.48;
       if (p.sideMode === 'right') {
-        camYaw = Math.PI - 0.54; camPitch = -0.12; camDist = Math.max(240, p.L * 1.48);
+        camYaw = Math.PI - 0.54; camPitch = -0.14; camDist = Math.max(255, p.L * distMult);
       } else if (p.sideMode === 'pair') {
-        camYaw = 0.96; camPitch = -0.11; camDist = Math.max(320, p.L * 1.72);
+        camYaw = 0.96; camPitch = -0.13; camDist = Math.max(340, p.L * (distMult + 0.24));
       } else {
-        camYaw = 0.54; camPitch = -0.12; camDist = Math.max(240, p.L * 1.48);
+        camYaw = 0.54; camPitch = -0.14; camDist = Math.max(255, p.L * distMult);
       }
     } else if (viewMode === 'assembly') {
       camYaw = 0.58; camPitch = -0.16; camDist = Math.max(580, p.shelfLength * 0.98);
@@ -1514,6 +1739,290 @@
   function mat4ST(sx, sy, sz, tx, ty, tz) {
     return new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0, tx,ty,tz,1]);
   }
+  function mat4Orient(p0, p1, r) {
+    const vx = p1[0] - p0[0], vy = p1[1] - p0[1], vz = p1[2] - p0[2];
+    const len = Math.hypot(vx, vy, vz) || 1;
+    const dx = vx / len, dy = vy / len, dz = vz / len;
+    const ux = Math.abs(dy) < 0.9 ? 0 : 1, uy = Math.abs(dy) < 0.9 ? 1 : 0, uz = 0;
+    let rx = uy * dz - uz * dy, ry = uz * dx - ux * dz, rz = ux * dy - uy * dx;
+    const rl = Math.hypot(rx, ry, rz) || 1;
+    rx /= rl; ry /= rl; rz /= rl;
+    const fx = dy * rz - dz * ry, fy = dz * rx - dx * rz, fz = dx * ry - dy * rx;
+    return new Float32Array([
+      rx * r, ry * r, rz * r, 0,
+      dx * len, dy * len, dz * len, 0,
+      fx * r, fy * r, fz * r, 0,
+      p0[0], p0[1], p0[2], 1
+    ]);
+  }
+  function project3D(x, y, z, proj, view, cw, ch) {
+    const vx = view[0] * x + view[4] * y + view[8] * z + view[12];
+    const vy = view[1] * x + view[5] * y + view[9] * z + view[13];
+    const vz = view[2] * x + view[6] * y + view[10] * z + view[14];
+    const vw = view[3] * x + view[7] * y + view[11] * z + view[15];
+    const cx = proj[0] * vx + proj[4] * vy + proj[8] * vz + proj[12] * vw;
+    const cy = proj[1] * vx + proj[5] * vy + proj[9] * vz + proj[13] * vw;
+    const cwClip = proj[3] * vx + proj[7] * vy + proj[11] * vz + proj[15] * vw;
+    if (cwClip <= 0.1) return { sx: 0, sy: 0, visible: false };
+    const ndcX = cx / cwClip, ndcY = cy / cwClip;
+    return {
+      sx: (ndcX * 0.5 + 0.5) * cw,
+      sy: (0.5 - ndcY * 0.5) * ch,
+      visible: ndcX >= -1.15 && ndcX <= 1.15 && ndcY >= -1.15 && ndcY <= 1.15
+    };
+  }
+  function getFailModeLabel(res, noSing) {
+    const fs = noSing ? (res.failStruct || {}) : (res.failRaw || {});
+    const mode = fs.mode || 'none';
+    if (mode === 'strain_break') return tr('failStrainBreak');
+    if (mode === 'delamination') return tr('failDelam');
+    if (mode === 'tensile') return tr('failTensile');
+    if (mode === 'thermal_creep') return tr('failThermal');
+    if (mode === 'strain_creep') return tr('failStrainCreep');
+    return tr('failTsaiWu');
+  }
+  function drawFemSymbols(p, res, zOffset, mirrorZ, showBCs, noSing) {
+    const sym = res.symbols || {};
+    const L = sym.L || p.L;
+    const H = sym.H || p.H;
+    const bf = sym.BFlange || p.BFlange || p.B || 42;
+    const compTopY = sym.compTopY || H * 0.55;
+    const holes = sym.wallHoles || [[H * 0.8, bf * 0.5], [H * 0.12, bf * 0.5]];
+    const sc = Math.max(0.65, Math.min(1.4, L / 260.0));
+    const mapZ = z => (mirrorZ ? (bf - z) : z) + zOffset;
+
+    gl.uniform1f(uUseVCol, 0.0);
+    gl.uniform1f(uAlpha, 1.0);
+
+    const anchors = {};
+    if (showBCs) {
+      const fixCol = [0.06, 0.73, 0.50];
+      const darkGreen = [0.03, 0.45, 0.30];
+      for (let i = 0; i < holes.length; i++) {
+        const yh = holes[i][0], zh = mapZ(holes[i][1]);
+        bindVbo(coneVbo);
+        gl.uniform3fv(uColor, fixCol);
+        gl.uniformMatrix4fv(uModel, false, mat4Orient([-13 * sc, yh, zh], [0.5, yh, zh], 11.5 * sc));
+        gl.drawArrays(gl.TRIANGLES, 0, coneVertCount);
+
+        bindVbo(boxVbo);
+        gl.uniform3fv(uColor, darkGreen);
+        gl.uniformMatrix4fv(uModel, false, mat4ST(2.4 * sc, 13 * sc, 13 * sc, -15.4 * sc, yh - 6.5 * sc, zh - 6.5 * sc));
+        gl.drawArrays(gl.TRIANGLES, 0, 36);
+
+        bindVbo(cylVbo);
+        gl.uniform3fv(uColor, fixCol);
+        gl.uniformMatrix4fv(uModel, false, mat4Orient([-1.2 * sc, yh, zh], [1.2 * sc, yh, zh], 8.5 * sc));
+        gl.drawArrays(gl.TRIANGLES, 0, cylVertCount);
+      }
+      anchors.fest = [-15 * sc, holes[0][0], mapZ(holes[0][1])];
+
+      const rollCol = [0.15, 0.44, 0.94];
+      const rollPts = [
+        [compTopY * 0.34, mapZ(bf * 0.28)],
+        [compTopY * 0.50, mapZ(bf * 0.68)]
+      ];
+      for (let i = 0; i < rollPts.length; i++) {
+        const yr = rollPts[i][0], zr = rollPts[i][1];
+        bindVbo(coneVbo);
+        gl.uniform3fv(uColor, rollCol);
+        gl.uniformMatrix4fv(uModel, false, mat4Orient([-9.5 * sc, yr, zr], [0.2, yr, zr], 9.0 * sc));
+        gl.drawArrays(gl.TRIANGLES, 0, coneVertCount);
+
+        bindVbo(cylVbo);
+        for (const dyOff of [-2.8 * sc, 2.8 * sc]) {
+          gl.uniformMatrix4fv(uModel, false, mat4Orient([-11.5 * sc, yr + dyOff, zr - 5 * sc], [-11.5 * sc, yr + dyOff, zr + 5 * sc], 2.5 * sc));
+          gl.drawArrays(gl.TRIANGLES, 0, cylVertCount);
+        }
+        bindVbo(boxVbo);
+        gl.uniform3fv(uColor, [0.09, 0.26, 0.65]);
+        gl.uniformMatrix4fv(uModel, false, mat4ST(1.8 * sc, 11 * sc, 11 * sc, -14.8 * sc, yr - 5.5 * sc, zr - 5.5 * sc));
+        gl.drawArrays(gl.TRIANGLES, 0, 36);
+      }
+      anchors.los = [-14 * sc, rollPts[0][0], rollPts[0][1]];
+
+      const loadPos = sym.loadPos || 'uniform';
+      const sMinX = sym.shelfMinX || 0;
+      const sSpan = Math.max(20, L - sMinX);
+      const zArrow = mapZ(bf * 0.5);
+      for (let i = 0; i < 5; i++) {
+        const t = 0.08 + 0.84 * (i / 4.0);
+        const ax = sMinX + t * sSpan;
+        let fac = 1.0;
+        if (loadPos === 'front') fac = 0.45 + 1.05 * t * t;
+        else if (loadPos === 'edge') fac = t >= 0.72 ? 1.55 : 0.30;
+        const hArr = (20.0 + 18.0 * fac) * sc;
+        const headLen = 9.0 * sc;
+        gl.uniform3fv(uColor, [0.96, 0.34, 0.10]);
+        bindVbo(cylVbo);
+        gl.uniformMatrix4fv(uModel, false, mat4Orient([ax, H + hArr, zArrow], [ax, H + headLen, zArrow], 3.2 * sc));
+        gl.drawArrays(gl.TRIANGLES, 0, cylVertCount);
+        bindVbo(coneVbo);
+        gl.uniformMatrix4fv(uModel, false, mat4Orient([ax, H + headLen, zArrow], [ax, H + 0.8, zArrow], 7.8 * sc));
+        gl.drawArrays(gl.TRIANGLES, 0, coneVertCount);
+      }
+      const xMainArr = sMinX + (loadPos === 'edge' ? 0.88 : (loadPos === 'front' ? 0.72 : 0.50)) * sSpan;
+      anchors.force = [xMainArr, H + 34 * sc, zArrow];
+
+      const isUp = (sym.orientation || 'flat') === 'upright';
+      const zx0 = L * 0.56, zy0 = H * 0.38, zz0 = zOffset + bf + 12 * sc;
+      const zLen = 28 * sc;
+      const zp1 = isUp ? [zx0, zy0 + zLen, zz0] : [zx0, zy0, zz0 + zLen];
+      const zpTip = isUp ? [zx0, zy0 + zLen + 9 * sc, zz0] : [zx0, zy0, zz0 + zLen + 9 * sc];
+      gl.uniform3fv(uColor, [0.55, 0.36, 0.96]);
+      bindVbo(cylVbo);
+      gl.uniformMatrix4fv(uModel, false, mat4Orient([zx0, zy0, zz0], zp1, 3.0 * sc));
+      gl.drawArrays(gl.TRIANGLES, 0, cylVertCount);
+      for (const frac of [0.15, 0.35, 0.55]) {
+        const pa = [zx0 + (zp1[0] - zx0) * frac, zy0 + (zp1[1] - zy0) * frac, zz0 + (zp1[2] - zz0) * frac];
+        const pb = [zx0 + (zp1[0] - zx0) * (frac + 0.07), zy0 + (zp1[1] - zy0) * (frac + 0.07), zz0 + (zp1[2] - zz0) * (frac + 0.07)];
+        gl.uniformMatrix4fv(uModel, false, mat4Orient(pa, pb, 7.2 * sc));
+        gl.drawArrays(gl.TRIANGLES, 0, cylVertCount);
+      }
+      bindVbo(coneVbo);
+      gl.uniformMatrix4fv(uModel, false, mat4Orient(zp1, zpTip, 7.5 * sc));
+      gl.drawArrays(gl.TRIANGLES, 0, coneVertCount);
+      anchors.printZ = zpTip;
+    }
+
+    const exag = clampNum(document.getElementById('inpFemExag').value, 1, 20, 5);
+    const fs = noSing ? (res.failStruct || {}) : (res.failRaw || {});
+    const hs = noSing ? res.hotspot : (res.hotspotRaw || res.hotspot);
+    const hd = noSing ? res.hotspotDisp : (res.hotspotRawDisp || res.hotspotDisp);
+    const hx = hs[0] + exag * hd[0], hy = hs[1] + exag * hd[1], hz = mapZ(hs[2] + exag * hd[2]);
+    const mSz = Math.max(8.0, L * 0.044);
+
+    if (fs.failed) {
+      bindVbo(octaVbo);
+      gl.uniform3fv(uColor, [0.98, 0.06, 0.56]);
+      gl.uniformMatrix4fv(uModel, false, mat4ST(mSz * 1.45, mSz * 1.45, mSz * 1.45, hx, hy, hz));
+      gl.drawArrays(gl.TRIANGLES, 0, octaVertCount);
+      bindVbo(cylVbo);
+      gl.uniform3fv(uColor, [1.0, 0.12, 0.25]);
+      gl.uniformMatrix4fv(uModel, false, mat4Orient([hx - mSz * 1.2, hy, hz], [hx + mSz * 1.2, hy, hz], mSz * 0.14));
+      gl.drawArrays(gl.TRIANGLES, 0, cylVertCount);
+      gl.uniformMatrix4fv(uModel, false, mat4Orient([hx, hy - mSz * 1.2, hz], [hx, hy + mSz * 1.2, hz], mSz * 0.14));
+      gl.drawArrays(gl.TRIANGLES, 0, cylVertCount);
+    } else {
+      bindVbo(octaVbo);
+      gl.uniform3fv(uColor, [1.0, 0.22, 0.18]);
+      gl.uniformMatrix4fv(uModel, false, mat4ST(mSz, mSz, mSz, hx, hy, hz));
+      gl.drawArrays(gl.TRIANGLES, 0, octaVertCount);
+    }
+    anchors.hot = [hx, hy, hz];
+    anchors.failed = Boolean(fs.failed);
+    anchors.totalLoadN = sym.totalLoadN || res.totalLoadN || 0;
+    return anchors;
+  }
+
+  function drawFemOverlay2D(projMat, viewMat, res, anchors) {
+    if (!overlayCanvas || !overlayCtx) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = Math.max(10, canvas.clientWidth);
+    const ch = Math.max(10, canvas.clientHeight);
+    const pw = Math.floor(cw * dpr), ph = Math.floor(ch * dpr);
+    if (overlayCanvas.width !== pw || overlayCanvas.height !== ph) {
+      overlayCanvas.width = pw;
+      overlayCanvas.height = ph;
+    }
+    overlayCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    overlayCtx.clearRect(0, 0, cw, ch);
+    if (!res || !anchors) return;
+
+    const rRect = (x, y, rw, rh, rad) => {
+      if (typeof overlayCtx.roundRect === 'function') {
+        overlayCtx.roundRect(x, y, rw, rh, rad);
+      } else {
+        overlayCtx.rect(x, y, rw, rh);
+      }
+    };
+
+    const drawTag = (pt, text, bg, borderCol, offX, offY) => {
+      if (!pt) return;
+      const pr = project3D(pt[0], pt[1], pt[2], projMat, viewMat, cw, ch);
+      if (!pr.visible) return;
+      overlayCtx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      const padX = 6, bw = overlayCtx.measureText(text).width + padX * 2, bh = 18;
+      const maxBx = cw - bw - 118;
+      const maxBy = ch - bh - 92;
+      const minBy = (pr.sx + offX - bw * 0.5) < 265 ? 58 : 8;
+      const bx = Math.max(8, Math.min(maxBx, pr.sx + offX - bw * 0.5));
+      const by = Math.max(minBy, Math.min(maxBy, pr.sy + offY - bh * 0.5));
+      overlayCtx.strokeStyle = borderCol;
+      overlayCtx.lineWidth = 1.3;
+      overlayCtx.beginPath();
+      overlayCtx.moveTo(pr.sx, pr.sy);
+      overlayCtx.lineTo(bx + bw * 0.5, by + bh * 0.5);
+      overlayCtx.stroke();
+
+      overlayCtx.fillStyle = bg;
+      overlayCtx.beginPath();
+      rRect(bx, by, bw, bh, 4);
+      overlayCtx.fill();
+      overlayCtx.stroke();
+      overlayCtx.fillStyle = '#ffffff';
+      overlayCtx.textBaseline = 'middle';
+      overlayCtx.fillText(text, bx + padX, by + bh * 0.5 + 0.5);
+    };
+
+    if (anchors.fest) drawTag(anchors.fest, 'Festlager u=0', 'rgba(6, 95, 70, 0.92)', '#10b981', -18, -24);
+    if (anchors.los) drawTag(anchors.los, 'Loslager u_x=0', 'rgba(30, 58, 138, 0.92)', '#3b82f6', -14, -22);
+    if (anchors.force) drawTag(anchors.force, 'F = ' + Math.round(anchors.totalLoadN) + ' N', 'rgba(154, 52, 18, 0.92)', '#f97316', 10, -24);
+    if (anchors.printZ) drawTag(anchors.printZ, 'Z-Druck', 'rgba(91, 33, 182, 0.92)', '#8b5cf6', 28, -10);
+
+    if (anchors.hot) {
+      const prH = project3D(anchors.hot[0], anchors.hot[1], anchors.hot[2], projMat, viewMat, cw, ch);
+      if (prH.visible) {
+        const noSing = (document.getElementById('chkFemNoSing') || {}).checked !== false;
+        if (anchors.failed) {
+          const reason = getFailModeLabel(res, noSing);
+          const lbl = tr('failTitle').replace(/^⚠\s*/, '') + ' • ' + reason;
+          overlayCtx.font = '700 11px system-ui, -apple-system, Segoe UI, sans-serif';
+          const tw = overlayCtx.measureText(lbl).width + 32;
+          const bx = Math.max(8, Math.min(cw - tw - 118, prH.sx - tw * 0.35));
+          const by = Math.max(58, Math.min(ch - 116, prH.sy - 46));
+          overlayCtx.strokeStyle = '#f43f5e';
+          overlayCtx.lineWidth = 2.0;
+          overlayCtx.beginPath();
+          overlayCtx.moveTo(prH.sx, prH.sy);
+          overlayCtx.lineTo(bx + tw * 0.4, by + 12);
+          overlayCtx.stroke();
+
+          overlayCtx.beginPath();
+          overlayCtx.arc(prH.sx, prH.sy, 7, 0, Math.PI * 2);
+          overlayCtx.strokeStyle = '#ff1493';
+          overlayCtx.stroke();
+
+          overlayCtx.fillStyle = 'rgba(159, 18, 57, 0.95)';
+          overlayCtx.beginPath();
+          rRect(bx, by, tw, 24, 5);
+          overlayCtx.fill();
+          overlayCtx.strokeStyle = '#fb7185';
+          overlayCtx.lineWidth = 1.5;
+          overlayCtx.stroke();
+
+          overlayCtx.fillStyle = '#fde047';
+          overlayCtx.beginPath();
+          overlayCtx.moveTo(bx + 12, by + 5);
+          overlayCtx.lineTo(bx + 19, by + 18);
+          overlayCtx.lineTo(bx + 5, by + 18);
+          overlayCtx.closePath();
+          overlayCtx.fill();
+          overlayCtx.fillStyle = '#111827';
+          overlayCtx.font = '900 10px sans-serif';
+          overlayCtx.textBaseline = 'middle';
+          overlayCtx.fillText('!', bx + 10.5, by + 13.5);
+
+          overlayCtx.fillStyle = '#ffffff';
+          overlayCtx.font = '700 11px system-ui, -apple-system, Segoe UI, sans-serif';
+          overlayCtx.fillText(lbl, bx + 23, by + 12.5);
+        } else {
+          drawTag(anchors.hot, 'Max Hotspot', 'rgba(127, 29, 29, 0.88)', '#ef4444', 26, -24);
+        }
+      }
+    }
+  }
+
   function mat4PrintBed(tx, ty, tz) {
     return new Float32Array([1,0,0,0, 0,0,-1,0, 0,1,0,0, tx,ty,tz,1]);
   }
@@ -1557,20 +2066,21 @@
     const cam = getCameraState(w / h);
     const tgt = cam.tgt;
     const eye = cam.eye;
+    const projMat = mat4Persp(CAM_FOV, w / h, 1.5, 7000);
+    const viewMat = mat4Look(eye, tgt, [0, 1, 0]);
 
     gl.useProgram(prog);
-    gl.uniformMatrix4fv(uProj, false, mat4Persp(CAM_FOV, w / h, 1.5, 7000));
-    gl.uniformMatrix4fv(uView, false, mat4Look(eye, tgt, [0, 1, 0]));
+    gl.uniformMatrix4fv(uProj, false, projMat);
+    gl.uniformMatrix4fv(uView, false, viewMat);
     gl.uniform3fv(uCamPos, eye);
     gl.uniform1f(uUseVCol, 0.0);
+    gl.uniform1f(uAlpha, 1.0);
 
     if (viewMode === 'stress') {
       if (lastFemResult && stressVertCount > 0) {
-        const exag = clampNum(document.getElementById('inpFemExag').value, 0, 20, 8);
-        const hs = lastFemResult.hotspot, hd = lastFemResult.hotspotDisp;
-        const hx = hs[0] + exag * hd[0], hy = hs[1] + exag * hd[1], hz = hs[2] + exag * hd[2];
-        const mSz = Math.max(4.5, p.L * 0.026);
-        const bf = p.BFlange || p.B || 42;
+        const showGhost = (document.getElementById('chkFemGhost') || {}).checked === true;
+        const showSymbols = (document.getElementById('chkFemSymbols') || {}).checked !== false;
+        const noSing = (document.getElementById('chkFemNoSing') || {}).checked !== false;
 
         gl.uniform1f(uUseVCol, 1.0);
         if (isPair) {
@@ -1581,32 +2091,51 @@
           bindVbo(stressVboR);
           gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, pairGap));
           gl.drawArrays(gl.TRIANGLES, 0, stressVertCount);
-
-          gl.uniform1f(uUseVCol, 0.0);
-          bindVbo(boxVbo);
-          gl.uniform3fv(uColor, [1.0, 0.14, 0.14]);
-          gl.uniformMatrix4fv(uModel, false, mat4ST(mSz, mSz, mSz, hx - mSz * 0.5, hy - mSz * 0.5, hz - mSz * 0.5));
-          gl.drawArrays(gl.TRIANGLES, 0, 36);
-          gl.uniformMatrix4fv(uModel, false, mat4ST(mSz, mSz, mSz, hx - mSz * 0.5, hy - mSz * 0.5, (bf - hz) + pairGap - mSz * 0.5));
-          gl.drawArrays(gl.TRIANGLES, 0, 36);
         } else {
           const useR = p.sideMode === 'right';
           bindVbo(useR ? stressVboR : stressVboL);
           gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, 0));
           gl.drawArrays(gl.TRIANGLES, 0, stressVertCount);
-
-          gl.uniform1f(uUseVCol, 0.0);
-          bindVbo(boxVbo);
-          gl.uniform3fv(uColor, [1.0, 0.14, 0.14]);
-          const hzShow = useR ? (bf - hz) : hz;
-          gl.uniformMatrix4fv(uModel, false, mat4ST(mSz, mSz, mSz, hx - mSz * 0.5, hy - mSz * 0.5, hzShow - mSz * 0.5));
-          gl.drawArrays(gl.TRIANGLES, 0, 36);
         }
+
+        if (showGhost && bracketVertCount > 0) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          gl.uniform1f(uUseVCol, 0.0);
+          gl.uniform1f(uAlpha, 0.22);
+          gl.uniform3fv(uColor, [0.45, 0.55, 0.68]);
+          if (isPair) {
+            bindVbo(bracketVboL);
+            gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, 0));
+            gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+            bindVbo(bracketVboR);
+            gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, pairGap));
+            gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+          } else {
+            bindVbo(p.sideMode === 'right' ? bracketVboR : bracketVboL);
+            gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, 0));
+            gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+          }
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+          gl.uniform1f(uAlpha, 1.0);
+        }
+
+        let anchors = null;
+        if (isPair) {
+          anchors = drawFemSymbols(p, lastFemResult, 0, false, showSymbols, noSing);
+          drawFemSymbols(p, lastFemResult, pairGap, true, showSymbols, noSing);
+        } else {
+          anchors = drawFemSymbols(p, lastFemResult, 0, p.sideMode === 'right', showSymbols, noSing);
+        }
+        drawFemOverlay2D(projMat, viewMat, lastFemResult, anchors);
       } else {
         gl.uniform3fv(uColor, fil.color);
         bindVbo(p.sideMode === 'right' ? bracketVboR : bracketVboL);
         gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, 0));
         gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+        drawFemOverlay2D(projMat, viewMat, null, null);
       }
     } else if (viewMode === 'single') {
       gl.uniform3fv(uColor, fil.color);
@@ -1694,6 +2223,12 @@
       ['t_femOrientLbl','femOrientLbl'],['t_femOrientFlat','femOrientFlat'],['t_femOrientUp','femOrientUp'],
       ['t_femDurLbl','femDurLbl'],['t_femDurLong','femDurLong'],['t_femDurShort','femDurShort'],
       ['t_femExagLbl','femExagLbl'],['t_femLegTitle','femLegTitle'],
+      ['t_femFieldLbl','femFieldLbl'],['t_femF_tw','femF_tw'],['t_femF_s1','femF_s1'],['t_femF_sz','femF_sz'],
+      ['t_femF_e1','femF_e1'],['t_femF_vm','femF_vm'],['t_femF_u','femF_u'],['t_femF_sf','femF_sf'],
+      ['t_femScaleLbl','femScaleLbl'],['t_femScLimit','femScLimit'],['t_femScAuto','femScAuto'],
+      ['t_femTempLbl','femTempLbl'],['t_femTempW','femTempW'],['t_femTempR','femTempR'],['t_femTempS','femTempS'],['t_femTempH','femTempH'],
+      ['t_femSymChk','femSymChk'],['t_femSingChk','femSingChk'],['t_femGhostChk','femGhostChk'],
+      ['t_symFix','symFix'],['t_symRoll','symRoll'],['t_symForce','symForce'],['t_symZ','symZ'],['t_symFail','symFail'],
       ['btnResetCam','resetCam'],['t_kpi1','kpi1'],['t_kpi2','kpi2'],['t_kpi3','kpi3'],['t_kpi4','kpi4'],
       ['kpiHoles','holesVal'],['t_sec2Title','sec2Title'],['t_sec2Sub','sec2Sub'],
       ['t_sl1','sl1'],['slOrient','slOrient'],['t_sl1Sub','sl1Sub'],
@@ -1737,19 +2272,31 @@
 
   function syncViewModeUi() {
     const isStress = viewMode === 'stress';
-    for (const id of ['femControlsBar', 'stressLegend', 'femSummaryOverlay']) {
+    for (const id of ['femControlsBar', 'stressLegend', 'femSummaryOverlay', 'femOverlayCanvas', 'femSymbolBar']) {
       const el = document.getElementById(id);
       if (el) el.classList.toggle('hidden', !isStress);
+    }
+    if (!isStress && overlayCtx && overlayCanvas) {
+      overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
     }
   }
 
   function getFemOpts() {
     const fil = FILAMENTS.find(f => f.id === selectedMatId) || FILAMENTS[2];
+    const tempEl = document.getElementById('inpFemTemp');
     return {
       matId: fil.id,
       matE: fil.E,
       matSigmaY: fil.sigmaY,
       matCreep: fil.creep,
+      hdt: fil.hdt,
+      ecFrac: fil.ecFrac,
+      sigLongFrac: fil.sigLongFrac,
+      epsBreak23: fil.epsBreak23,
+      epsCreepLim: fil.epsCreepLim,
+      zFactor: fil.zFactor,
+      coldDrop: fil.coldDrop,
+      tempC: tempEl ? clampNum(tempEl.value, -10, 60, 23) : 23,
       loadPos: (document.getElementById('selFemLoadPos') || {}).value || 'uniform',
       infillLevel: (document.getElementById('selFemInfill') || {}).value || 'std',
       orientation: (document.getElementById('selFemOrient') || {}).value || 'flat',
@@ -1757,36 +2304,105 @@
     };
   }
 
-  function applyFemResult(res, p) {
-    lastFemResult = res;
+  function refreshFemPresentation() {
+    if (!lastFemResult || !currentParams) return;
+    const res = lastFemResult;
+    const p = currentParams;
     rebuildStressVbos();
-    const scaleMax = getFemDisplayScale(res);
-    const legH = document.getElementById('legHigh');
-    const legM = document.getElementById('legMid');
-    const legL = document.getElementById('legLow');
-    if (legH) legH.textContent = scaleMax.toFixed(1) + ' MPa';
-    if (legM) legM.textContent = (scaleMax * 0.42).toFixed(1) + ' MPa';
-    if (legL) legL.textContent = '0 MPa';
+
+    const fd = getActiveFemFieldData(res, p);
+    const fs = fd.noSing ? (res.failStruct || {}) : (res.failRaw || {});
+    const pk = fd.noSing ? (res.peaksStruct || {}) : (res.peaksRaw || {});
+    const lim = res.limits || {};
+
+    const legTitle = document.getElementById('t_femLegTitle');
+    const legSub = document.getElementById('femLegSub');
+    const gradEl = document.getElementById('femColorbarGrad');
+    const capEl = document.getElementById('femOverflowCap');
+    if (legTitle) legTitle.textContent = fd.title;
+    if (legSub) {
+      legSub.textContent = fd.isSf
+        ? 'SF < 1.0 = Magenta'
+        : (fd.scaleMode === 'auto' ? 'Auto-Skala (Kraftfluss)' : 'Gekappt @ ' + fd.limitVal.toFixed(fd.dec) + fd.unit);
+    }
+    if (gradEl) gradEl.classList.toggle('is-sf-scale', fd.isSf);
+    if (capEl) capEl.classList.toggle('hidden', false);
+
+    const fmtTick = v => v.toFixed(fd.dec) + fd.unit;
+    const legOverflow = document.getElementById('legOverflow');
+    if (legOverflow) legOverflow.textContent = fd.isSf ? '< 1.0!' : '> Limit';
+    const ticks = fd.isSf
+      ? [4.0, 3.4, 2.8, 2.2, 1.6, 1.0]
+      : [fd.scaleMax, fd.scaleMax * 0.8, fd.scaleMax * 0.6, fd.scaleMax * 0.4, fd.scaleMax * 0.2, 0.0];
+    const tickIds = ['legT100', 'legT80', 'legT60', 'legT40', 'legT20', 'legT0'];
+    for (let i = 0; i < tickIds.length; i++) {
+      const el = document.getElementById(tickIds[i]);
+      if (el) el.textContent = fmtTick(ticks[i]);
+    }
 
     const maxEl = document.getElementById('femMaxMpa');
     const limEl = document.getElementById('femLimMpa');
     const sfEl = document.getElementById('femSfPill');
+    const failEl = document.getElementById('femFailBadge');
+    const singEl = document.getElementById('femSingBadge');
     const deflEl = document.getElementById('femDeflText');
-    const hotEl = document.getElementById('femHotspotText');
-    if (maxEl) maxEl.textContent = 'σ_max ' + res.sigmaMaxMpa.toFixed(1) + ' MPa';
-    if (limEl) limEl.textContent = 'Zul. ' + res.sigmaLimitMpa.toFixed(1) + ' MPa';
+    const strainEl = document.getElementById('femStrainText');
+    const layerEl = document.getElementById('femLayerText');
+    const boltEl = document.getElementById('femBoltNote');
+
+    const sig1Val = pk.sig1 !== undefined ? pk.sig1 : res.sigmaMaxMpa;
+    const sfVal = fs.sf !== undefined ? fs.sf : res.safetyFactor;
+    if (maxEl) maxEl.textContent = 'σ₁ ' + sig1Val.toFixed(1) + ' MPa';
+    if (limEl) limEl.textContent = 'Zul. ' + (lim.xtAllow || res.sigmaLimitMpa).toFixed(1) + ' MPa';
     if (sfEl) {
-      sfEl.textContent = 'SF ' + res.safetyFactor.toFixed(2);
-      sfEl.className = 'status-pill ' + (res.safetyFactor >= 2.0 ? 'tone-success' : (res.safetyFactor >= 1.2 ? 'tone-warning' : 'tone-error'));
+      sfEl.textContent = 'SF ' + sfVal.toFixed(2);
+      sfEl.className = 'status-pill ' + (sfVal >= 2.0 ? 'tone-success' : (sfVal >= 1.0 ? 'tone-warning' : 'tone-error'));
     }
-    if (deflEl) deflEl.textContent = 'Δmax ' + res.tipDeflMm.toFixed(2) + ' mm';
-    if (hotEl) hotEl.textContent = 'Hotspot (' + Math.round(res.hotspot[0]) + ', ' + Math.round(res.hotspot[1]) + ', ' + Math.round(res.hotspot[2]) + ' mm)';
+    if (failEl) {
+      failEl.classList.toggle('hidden', !fs.failed);
+      if (fs.failed) failEl.textContent = tr('failTitle') + ': ' + getFailModeLabel(res, fd.noSing);
+    }
+    if (singEl) {
+      const showSing = fd.noSing && res.singularityDetected;
+      singEl.classList.toggle('hidden', !showSing);
+      if (showSing) singEl.textContent = tr('singTag') + ' (' + res.singularityRatio.toFixed(1) + '×)';
+    }
+    if (deflEl) deflEl.textContent = 'Δ ' + res.tipDeflMm.toFixed(2) + ' mm';
+    if (strainEl) {
+      const ep = pk.eps1Pct !== undefined ? pk.eps1Pct : 0.0;
+      strainEl.textContent = 'ε₁ ' + ep.toFixed(2) + ' % / Bruch ' + (lim.epsBreakPct || 6.0).toFixed(1) + ' %';
+    }
+    if (layerEl) {
+      const ly = pk.sigLayer !== undefined ? pk.sigLayer : 0.0;
+      layerEl.textContent = 'σ_Layer ' + ly.toFixed(1) + ' / ' + (lim.ztAllow || 10.0).toFixed(1) + ' MPa';
+    }
+    if (boltEl) {
+      boltEl.classList.toggle('hidden', !res.boltBearingWarn);
+      if (res.boltBearingWarn) boltEl.textContent = tr('boltWarn') + ' (' + res.boltBearingMpa.toFixed(1) + ' MPa)';
+    }
+
+    const ss = res.seasonSummary || {};
+    const setSeason = (id, prefix, data) => {
+      const el = document.getElementById(id);
+      if (!el || !data) return;
+      el.textContent = prefix + ': SF ' + data.sf.toFixed(2) + ' (' + data.safePayloadKg + ' kg)';
+      el.className = 'fem-season-chip ' + (data.sf >= 1.6 ? 'tone-success' : (data.sf >= 1.0 ? 'tone-warning' : 'tone-error'));
+    };
+    setSeason('femSeasonWinter', 'Winter 0°C', ss.winter);
+    setSeason('femSeasonRoom', 'Raum 23°C', ss.room);
+    setSeason('femSeasonSummer', 'Sommer 40°C', ss.summer);
 
     if (viewMode === 'stress') {
       const ms = document.getElementById('meshStatus');
-      if (ms) ms.textContent = '3D-FEM: ' + res.nElem.toLocaleString() + ' Hex-Elem • ' + res.elapsedMs + ' ms (' + res.iterUsed + ' It)';
+      const dispTemp = lim.tempC !== undefined ? lim.tempC : 23;
+      if (ms) ms.textContent = '3D-FEM: ' + res.nElem.toLocaleString() + ' Hex • ' + Math.round(dispTemp) + ' °C • E_eff ' + Math.round(res.eEff) + ' MPa (' + res.elapsedMs + ' ms)';
       drawScene();
     }
+  }
+
+  function applyFemResult(res, _p) {
+    lastFemResult = res;
+    refreshFemPresentation();
   }
 
   function createFemWorkerScript() {
@@ -1797,7 +2413,10 @@
       '  try {\n' +
       '    var d = e.data;\n' +
       '    var res = core.solveBracketFEM(d.params, { verts: d.verts, nv: d.nv }, d.femOpts);\n' +
-      '    self.postMessage({ ok: true, seq: d.seq, sig: d.sig, res: res }, [res.vStress.buffer, res.vDisp.buffer]);\n' +
+      '    self.postMessage({ ok: true, seq: d.seq, sig: d.sig, res: res }, [\n' +
+      '      res.vVm.buffer, res.vSig1.buffer, res.vSigLayer.buffer, res.vEps1Pct.buffer,\n' +
+      '      res.vTw.buffer, res.vDisp.buffer, res.vBcRing.buffer\n' +
+      '    ]);\n' +
       '  } catch (err) {\n' +
       '    self.postMessage({ ok: false, seq: e.data ? e.data.seq : 0, error: err && err.message ? err.message : String(err) });\n' +
       '  }\n' +
@@ -1810,7 +2429,7 @@
     const p = currentParams;
     const femOpts = getFemOpts();
     const sig = lastGeoSignature + '_' + p.targetLoadKg + '_' + p.boardMassKg.toFixed(2) + '_' + p.bracketCount + '_' +
-      femOpts.matId + '_' + femOpts.loadPos + '_' + femOpts.infillLevel + '_' + femOpts.orientation + '_' + femOpts.loadDuration;
+      femOpts.matId + '_' + femOpts.loadPos + '_' + femOpts.infillLevel + '_' + femOpts.orientation + '_' + femOpts.loadDuration + '_' + femOpts.tempC;
     if (sig === lastFemSig && lastFemResult) {
       applyFemResult(lastFemResult, p);
       return;
@@ -1819,8 +2438,8 @@
     const launch = () => {
       const mySeq = ++femSeq;
       if (femWorker) { try { femWorker.terminate(); } catch (_e) {} femWorker = null; }
-      const hotEl = document.getElementById('femHotspotText');
-      if (hotEl) hotEl.textContent = 'FEM...';
+      const deflEl = document.getElementById('femDeflText');
+      if (deflEl) deflEl.textContent = 'FEM...';
 
       if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') {
         const syncRes = meshCore.solveBracketFEM(p, lastMeshL, femOpts);
@@ -2423,8 +3042,56 @@
     if (el) el.addEventListener('change', () => scheduleFemSolve(true));
   }
 
+  for (const id of ['selFemField', 'selFemScale', 'chkFemNoSing']) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', refreshFemPresentation);
+  }
+  for (const id of ['chkFemSymbols', 'chkFemGhost']) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', drawScene);
+  }
+
+  function syncTempButtons(tempVal) {
+    const t = Math.round(clampNum(tempVal, -10, 60, 23));
+    const inpT = document.getElementById('inpFemTemp');
+    const valT = document.getElementById('valFemTemp');
+    if (inpT && Number(inpT.value) !== t) inpT.value = String(t);
+    if (valT) valT.textContent = t + ' °C';
+    document.querySelectorAll('.fem-temp-btn[data-temp]').forEach(btn => {
+      btn.classList.toggle('is-active', Number(btn.dataset.temp) === t);
+    });
+  }
+  const inpFemTemp = document.getElementById('inpFemTemp');
+  if (inpFemTemp) {
+    inpFemTemp.addEventListener('input', e => {
+      syncTempButtons(e.target.value);
+      scheduleFemSolve(false);
+    });
+    inpFemTemp.addEventListener('change', e => {
+      syncTempButtons(e.target.value);
+      scheduleFemSolve(true);
+    });
+  }
+  document.querySelectorAll('.fem-temp-btn[data-temp]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      syncTempButtons(btn.dataset.temp);
+      scheduleFemSolve(true);
+    });
+  });
+
+  const btnFem1to1 = document.getElementById('btnFem1to1');
+  if (btnFem1to1) {
+    btnFem1to1.addEventListener('click', () => {
+      const inpEx = document.getElementById('inpFemExag');
+      if (inpEx) inpEx.value = '1';
+      document.getElementById('valFemExag').textContent = '1×';
+      rebuildStressVbos();
+      drawScene();
+    });
+  }
+
   document.getElementById('inpFemExag').addEventListener('input', e => {
-    document.getElementById('valFemExag').textContent = Math.round(clampNum(e.target.value, 0, 20, 8)) + '×';
+    document.getElementById('valFemExag').textContent = Math.round(clampNum(e.target.value, 1, 20, 5)) + '×';
     rebuildStressVbos();
     drawScene();
   });

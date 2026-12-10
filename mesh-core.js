@@ -968,7 +968,7 @@ function createBionicMeshCore() {
     const dv = new DataView(buf);
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const side = p.mirrorZ ? 'R' : 'L';
-    const prefix = p.designType === 'compact' ? 'Compact Bracket v3.0 ' : (p.designType === 'topology' ? 'Topology Bracket v3.0 ' : 'Bionic Shelf Bracket v3.0 ');
+    const prefix = p.designType === 'compact' ? 'Compact Bracket v3.1 ' : (p.designType === 'topology' ? 'Topology Bracket v3.1 ' : 'Bionic Shelf Bracket v3.1 ');
     const hdr = prefix + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
     for (let i = 0; i < Math.min(79, hdr.length); i++) dv.setUint8(i, hdr.charCodeAt(i));
     dv.setUint32(80, triCount, true);
@@ -1102,7 +1102,7 @@ function createBionicMeshCore() {
       '  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n' +
       '</Relationships>\n';
 
-    const titlePrefix = p.designType === 'compact' ? 'Kompakt-Regalhalter v3.0 ' : (p.designType === 'topology' ? 'Topologie-Regalhalter v3.0 ' : 'Bionischer Regalhalter v3.0 ');
+    const titlePrefix = p.designType === 'compact' ? 'Kompakt-Regalhalter v3.1 ' : (p.designType === 'topology' ? 'Topologie-Regalhalter v3.1 ' : 'Bionischer Regalhalter v3.1 ');
     const parts = [];
     parts.push(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -1184,7 +1184,7 @@ function createBionicMeshCore() {
     const gapZ = Math.round(bf + 20);
     const isTopo = p.designType === 'topology';
     const isCompact = p.designType === 'compact';
-    const metaTitle = (isCompact ? 'Kompakt-Regalhalter v3.0 Paar L+R (' : (isTopo ? 'Topologie-Regalhalter v3.0 Paar L+R (' : 'Bionischer Regalhalter v3.0 Paar L+R (')) + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
+    const metaTitle = (isCompact ? 'Kompakt-Regalhalter v3.1 Paar L+R (' : (isTopo ? 'Topologie-Regalhalter v3.1 Paar L+R (' : 'Bionischer Regalhalter v3.1 Paar L+R (')) + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
     const objBase = isCompact ? 'Kompakt_Regalhalter' : (isTopo ? 'Topologie_Regalhalter' : 'Bionik_Regalhalter');
     const parts = [];
     parts.push(
@@ -1301,24 +1301,158 @@ function createBionicMeshCore() {
     cachedBCenter = { B: buildBHat(0, 0, 0), D0: D0 };
   }
 
-  function solveBracketFEM(p, meshL, femOpts) {
-    ensureFemTemplates();
-    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const opts = femOpts || {};
-    const matE = clamp(Number(opts.matE), 200, 200000, 2100);
-    const matSigmaY = clamp(Number(opts.matSigmaY), 5, 500, 42);
-    const matCreep = clamp(Number(opts.matCreep), 0.1, 1.0, 0.52);
+  // Exact analytical eigenvalues [e1 >= e2 >= e3] of a symmetric 3x3 matrix
+  function sym3Eigenvalues(a00, a11, a22, a01, a12, a02) {
+    const p1 = a01 * a01 + a02 * a02 + a12 * a12;
+    if (p1 < 1e-18) {
+      let x = a00, y = a11, z = a22, tmp;
+      if (x < y) { tmp = x; x = y; y = tmp; }
+      if (y < z) { tmp = y; y = z; z = tmp; }
+      if (x < y) { tmp = x; x = y; y = tmp; }
+      return [x, y, z];
+    }
+    const q = (a00 + a11 + a22) / 3.0;
+    const b00 = a00 - q, b11 = a11 - q, b22 = a22 - q;
+    const p2 = b00 * b00 + b11 * b11 + b22 * b22 + 2.0 * p1;
+    const p = Math.sqrt(p2 / 6.0);
+    const invP = 1.0 / p;
+    const d00 = b00 * invP, d11 = b11 * invP, d22 = b22 * invP;
+    const d01 = a01 * invP, d12 = a12 * invP, d02 = a02 * invP;
+    const detB = d00 * (d11 * d22 - d12 * d12)
+               - d01 * (d01 * d22 - d12 * d02)
+               + d02 * (d01 * d12 - d11 * d02);
+    const r = Math.max(-1.0, Math.min(1.0, detB * 0.5));
+    const phi = Math.acos(r) / 3.0;
+    const eig1 = q + 2.0 * p * Math.cos(phi);
+    const eig3 = q + 2.0 * p * Math.cos(phi + (2.0 * Math.PI / 3.0));
+    const eig2 = 3.0 * q - eig1 - eig3;
+    return [eig1, eig2, eig3];
+  }
+
+  function computeThermalMaterialState(opts, tempC) {
+    const matE = clamp(Number(opts.matE), 200, 200000, 2150);
+    const matSigmaY = clamp(Number(opts.matSigmaY), 5, 500, 50);
+    const hdt = clamp(Number(opts.hdt), 40, 220, 72);
+    const ecFrac = clamp(Number(opts.ecFrac), 0.12, 1.0, 0.48);
+    const sigLongFrac = clamp(Number(opts.sigLongFrac), 0.10, 0.90, 0.32);
+    const epsBreak23 = clamp(Number(opts.epsBreak23), 0.5, 40.0, 6.0);
+    const epsCreepLim = clamp(Number(opts.epsCreepLim), 0.2, 5.0, 0.9);
+    const zFactor = clamp(Number(opts.zFactor), 0.25, 0.95, 0.55);
+    const coldDrop = clamp(Number(opts.coldDrop), 0.02, 0.65, 0.20);
     const infillLevel = opts.infillLevel || 'std';
     const orientation = opts.orientation || 'flat';
-    const loadPos = opts.loadPos || 'uniform';
     const loadDuration = opts.loadDuration || 'long';
 
     const kFdmE = infillLevel === 'solid' ? 0.96 : (infillLevel === 'strong' ? 0.78 : 0.62);
     const kFdmSig = infillLevel === 'solid' ? 0.96 : (infillLevel === 'strong' ? 0.84 : 0.70);
-    const kOrientE = orientation === 'upright' ? 0.78 : 1.0;
-    const kOrientSig = orientation === 'upright' ? 0.52 : 1.0;
-    const eEff = matE * kFdmE * kOrientE; // MPa = N/mm^2
-    const sigmaLimitMpa = (loadDuration === 'long' ? (matSigmaY * matCreep) : matSigmaY) * kOrientSig;
+    const kOrientE = orientation === 'upright' ? 0.80 : 1.0;
+
+    let heatSig = 1.0, creepAcc = 1.0, uHeat = 0.0;
+    let coldE = 1.0, coldSig = 1.0, kColdNotch = 1.0, coldDuct = 1.0, warmDuct = 1.0;
+
+    if (tempC > 23.0) {
+      uHeat = (tempC - 23.0) / Math.max(12.0, hdt - 23.0);
+      const sigNorm = 1.0 / (1.0 + Math.exp(-5.2 * 0.72));
+      const rawSig = (1.0 / (1.0 + Math.exp(5.2 * (uHeat - 0.72)))) / sigNorm;
+      heatSig = clamp(rawSig, 0.06, 1.0, 1.0);
+      creepAcc = loadDuration === 'long'
+        ? (1.0 / (1.0 + 2.2 * Math.pow(uHeat, 2.2)))
+        : (1.0 / (1.0 + 0.6 * Math.pow(uHeat, 2.0)));
+      warmDuct = 1.0 + 0.45 * Math.min(1.0, uHeat);
+    } else if (tempC < 23.0) {
+      const dCold = 23.0 - tempC;
+      coldE = 1.0 + Math.min(0.16, dCold * 0.0045);
+      coldSig = 1.0 + Math.min(0.08, dCold * 0.0025);
+      kColdNotch = tempC < 5.0 ? Math.max(0.76, 1.0 - (5.0 - tempC) * 0.012) : 1.0;
+      coldDuct = tempC < 10.0 ? Math.max(0.28, 1.0 - coldDrop * ((10.0 - tempC) / 10.0)) : 1.0;
+    }
+
+    const durE = loadDuration === 'long' ? ecFrac : 0.95;
+    const eMatT = matE * durE * (tempC > 23.0 ? (heatSig * (0.45 + 0.55 * creepAcc)) : coldE);
+    const eEff = Math.max(25.0, eMatT * kFdmE * kOrientE);
+
+    const durSig = loadDuration === 'long' ? sigLongFrac : 0.85;
+    const xtAllow = Math.max(0.8, matSigmaY * durSig * (tempC > 23.0 ? (heatSig * creepAcc) : (coldSig * kColdNotch)));
+    const xcAllow = xtAllow * 1.25;
+    const ztAllow = xtAllow * zFactor;
+    const zcAllow = xtAllow * 1.15;
+    const sAllow = xtAllow * 0.58;
+
+    const epsBreakPct = Math.max(0.45, epsBreak23 * coldDuct * warmDuct);
+    const epsAllowPct = loadDuration === 'long'
+      ? Math.min(epsCreepLim * (tempC > 23.0 ? Math.max(0.45, heatSig) : 1.0), epsBreakPct * 0.65)
+      : (epsBreakPct * 0.80);
+
+    return {
+      tempC: tempC,
+      hdt: hdt,
+      eEff: eEff,
+      kFdmE: kFdmE,
+      kFdmSig: kFdmSig,
+      kOrientE: kOrientE,
+      xtAllow: xtAllow,
+      xcAllow: xcAllow,
+      ztAllow: ztAllow,
+      zcAllow: zcAllow,
+      sAllow: sAllow,
+      epsBreakPct: epsBreakPct,
+      epsAllowPct: epsAllowPct,
+      heatSig: heatSig,
+      coldDuct: coldDuct
+    };
+  }
+
+  function evalFailureState(peaks, st, tempC, hdt) {
+    const sig1Pos = Math.max(0.0, peaks.sig1);
+    const sigLayerPos = Math.max(0.0, peaks.sigLayer);
+    const eps1Pos = Math.max(0.0, peaks.eps1Pct);
+    const tw = Math.max(0.0, peaks.tw);
+
+    let mode = 'none';
+    if (eps1Pos > st.epsBreakPct) mode = 'strain_break';
+    else if (sigLayerPos > st.ztAllow) mode = 'delamination';
+    else if (sig1Pos > st.xtAllow) mode = 'tensile';
+    else if (tw > 1.0) mode = tempC >= (hdt - 12.0) ? 'thermal_creep' : 'tsai_wu';
+    else if (eps1Pos > st.epsAllowPct) mode = 'strain_creep';
+
+    const sfTw = 1.0 / Math.max(0.001, tw);
+    const sfSig1 = st.xtAllow / Math.max(0.01, sig1Pos);
+    const sfLayer = st.ztAllow / Math.max(0.01, sigLayerPos);
+    const sfStrain = st.epsAllowPct / Math.max(0.001, eps1Pos);
+    const sf = Math.min(sfTw, sfSig1, sfLayer, sfStrain);
+    const failed = (tw > 1.0) || (sig1Pos > st.xtAllow) || (sigLayerPos > st.ztAllow) || (eps1Pos > st.epsBreakPct) || (eps1Pos > st.epsAllowPct);
+
+    return {
+      failed: failed,
+      mode: mode,
+      sf: sf,
+      sfTw: sfTw,
+      sfSig1: sfSig1,
+      sfLayer: sfLayer,
+      sfStrain: sfStrain,
+      overBreak: eps1Pos > st.epsBreakPct,
+      overCreepStrain: eps1Pos > st.epsAllowPct,
+      overTensile: sig1Pos > st.xtAllow,
+      overDelam: sigLayerPos > st.ztAllow
+    };
+  }
+
+  function solveBracketFEM(p, meshL, femOpts) {
+    ensureFemTemplates();
+    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const opts = femOpts || {};
+    const infillLevel = opts.infillLevel || 'std';
+    const orientation = opts.orientation || 'flat';
+    const loadPos = opts.loadPos || 'uniform';
+    const loadDuration = opts.loadDuration || 'long';
+    const tempC = clamp(Number(opts.tempC !== undefined ? opts.tempC : 23), -10, 60, 23);
+
+    const stNow = computeThermalMaterialState(opts, tempC);
+    const eEff = stNow.eEff;
+    const kFdmSig = stNow.kFdmSig;
+    const xtAllow = stNow.xtAllow, xcAllow = stNow.xcAllow;
+    const ztAllow = stNow.ztAllow, zcAllow = stNow.zcAllow, sAllow = stNow.sAllow;
+    const sigmaLimitMpa = xtAllow;
 
     const L0 = clamp(Number(p.L), 120, 600, 300);
     const isTopo = p.designType === 'topology';
@@ -1482,6 +1616,28 @@ function createBionicMeshCore() {
       }
     }
 
+    // Tag Dirichlet BC singularity exclusion zone (Saint-Venant 1-voxel ring)
+    const isBcFixed = new Uint8Array(nActive);
+    const isBcRing = new Uint8Array(nActive);
+    for (let a = 0; a < nActive; a++) {
+      if (fixedDof[a * 3] || fixedDof[a * 3 + 1] || fixedDof[a * 3 + 2]) {
+        isBcFixed[a] = 1;
+        isBcRing[a] = 1;
+      } else if (activeCoord[a * 3] <= xWallMax + h * 1.05) {
+        isBcRing[a] = 1;
+      }
+    }
+    for (let e = 0; e < nElem; e++) {
+      const eb = e * 8;
+      let touchesBc = false;
+      for (let c = 0; c < 8; c++) {
+        if (isBcFixed[elemList[eb + c]]) { touchesBc = true; break; }
+      }
+      if (touchesBc) {
+        for (let c = 0; c < 8; c++) isBcRing[elemList[eb + c]] = 1;
+      }
+    }
+
     // Shelf downward load distribution
     const shelfMinX = isCompact ? (23.0 * (L / 125.0)) : 0.0;
     const shelfSpanX = Math.max(10.0, L - shelfMinX);
@@ -1607,13 +1763,26 @@ function createBionicMeshCore() {
       if (!converged && iterUsed >= maxIter) converged = true; // well-relaxed practical iterate
     }
 
-    // 4) Evaluate Element & Nodal Von-Mises Stresses (MPa)
+    // 4) Evaluate Full 6-Component Stress/Strain Tensors, Principal Values, Layer Tension & Tsai-Wu
     const Bc = cachedBCenter.B, D0 = cachedBCenter.D0;
     const invH2 = 2.0 / h;
-    const nodeStressSum = new Float64Array(nActive);
-    const nodeStressCnt = new Uint16Array(nActive);
+    const nodeVmSum = new Float64Array(nActive);
+    const nodeSig1Sum = new Float64Array(nActive);
+    const nodeLayerSum = new Float64Array(nActive);
+    const nodeEps1Sum = new Float64Array(nActive);
+    const nodeTwSum = new Float64Array(nActive);
+    const nodeCnt = new Uint16Array(nActive);
     const eps = new Float64Array(6);
     const sig = new Float64Array(6);
+
+    const F1 = (1.0 / xtAllow) - (1.0 / xcAllow);
+    const F11 = 1.0 / (xtAllow * xcAllow);
+    const F3 = (1.0 / ztAllow) - (1.0 / zcAllow);
+    const F33 = 1.0 / (ztAllow * zcAllow);
+    const F44 = 1.0 / (sAllow * sAllow);
+    const F12 = -0.5 * F11;
+    const F13 = -0.5 * Math.sqrt(F11 * F33);
+    const invKdmSig = 1.0 / kFdmSig;
 
     for (let e = 0; e < nElem; e++) {
       const eb = e * 8;
@@ -1632,44 +1801,101 @@ function createBionicMeshCore() {
         const dr = D0[rIdx];
         let s = 0.0;
         for (let k = 0; k < 6; k++) s += dr[k] * eps[k];
-        sig[rIdx] = s * eEff;
+        sig[rIdx] = s * eEff * invKdmSig;
       }
+
       const s01 = sig[0] - sig[1], s12 = sig[1] - sig[2], s20 = sig[2] - sig[0];
       const vm = Math.sqrt(Math.max(0.0,
         0.5 * (s01 * s01 + s12 * s12 + s20 * s20) +
         3.0 * (sig[3] * sig[3] + sig[4] * sig[4] + sig[5] * sig[5])
-      )) / kFdmSig; // account for hollow FDM stress amplification
+      ));
+
+      const pSig = sym3Eigenvalues(sig[0], sig[1], sig[2], sig[3], sig[4], sig[5]);
+      const pEps = sym3Eigenvalues(eps[0], eps[1], eps[2], 0.5 * eps[3], 0.5 * eps[4], 0.5 * eps[5]);
+      const sig1Pos = Math.max(0.0, pSig[0]);
+      const eps1Pct = Math.max(0.0, pEps[0] * invKdmSig * 100.0);
+
+      const isUp = orientation === 'upright';
+      const sa = sig[0], sb = isUp ? sig[2] : sig[1], sn = isUp ? sig[1] : sig[2];
+      const sigLayerPos = Math.max(0.0, sn);
+
+      const quad = Math.max(0.0,
+        F11 * (sa * sa + sb * sb) +
+        F33 * (sn * sn) +
+        2.0 * F12 * sa * sb +
+        2.0 * F13 * (sa + sb) * sn +
+        F44 * (sig[3] * sig[3] + sig[4] * sig[4] + sig[5] * sig[5])
+      );
+      const lin = F1 * (sa + sb) + F3 * sn;
+      const disc = Math.max(0.0, lin * lin + 4.0 * quad);
+      const tw = Math.max(0.0, 0.5 * (lin + Math.sqrt(disc)));
+
       for (let c = 0; c < 8; c++) {
         const a = elemList[eb + c];
-        nodeStressSum[a] += vm;
-        nodeStressCnt[a]++;
+        nodeVmSum[a] += vm;
+        nodeSig1Sum[a] += sig1Pos;
+        nodeLayerSum[a] += sigLayerPos;
+        nodeEps1Sum[a] += eps1Pct;
+        nodeTwSum[a] += tw;
+        nodeCnt[a]++;
       }
     }
 
-    const nodeStressRaw = new Float32Array(nActive);
+    const rVm = new Float32Array(nActive);
+    const rSig1 = new Float32Array(nActive);
+    const rLayer = new Float32Array(nActive);
+    const rEps1 = new Float32Array(nActive);
+    const rTw = new Float32Array(nActive);
     for (let a = 0; a < nActive; a++) {
-      nodeStressRaw[a] = nodeStressCnt[a] > 0 ? (nodeStressSum[a] / nodeStressCnt[a]) : 0.0;
+      const invC = nodeCnt[a] > 0 ? (1.0 / nodeCnt[a]) : 0.0;
+      rVm[a] = nodeVmSum[a] * invC;
+      rSig1[a] = nodeSig1Sum[a] * invC;
+      rLayer[a] = nodeLayerSum[a] * invC;
+      rEps1[a] = nodeEps1Sum[a] * invC;
+      rTw[a] = nodeTwSum[a] * invC;
     }
 
     // 1-pass element-averaged smoothing removes staircase checkerboard artifacts
-    const nodeStress = new Float32Array(nActive);
-    const smSum = new Float64Array(nActive);
+    const nodeVm = new Float32Array(nActive);
+    const nodeSig1 = new Float32Array(nActive);
+    const nodeLayer = new Float32Array(nActive);
+    const nodeEps1 = new Float32Array(nActive);
+    const nodeTw = new Float32Array(nActive);
+    const sVm = new Float64Array(nActive);
+    const sSig1 = new Float64Array(nActive);
+    const sLayer = new Float64Array(nActive);
+    const sEps1 = new Float64Array(nActive);
+    const sTw = new Float64Array(nActive);
     const smCnt = new Uint16Array(nActive);
+
     for (let e = 0; e < nElem; e++) {
       const eb = e * 8;
-      let eAvg = 0.0;
-      for (let c = 0; c < 8; c++) eAvg += nodeStressRaw[elemList[eb + c]];
-      eAvg *= 0.125;
+      let aVm = 0.0, aS1 = 0.0, aLy = 0.0, aEp = 0.0, aTw = 0.0;
+      for (let c = 0; c < 8; c++) {
+        const na = elemList[eb + c];
+        aVm += rVm[na]; aS1 += rSig1[na]; aLy += rLayer[na]; aEp += rEps1[na]; aTw += rTw[na];
+      }
+      aVm *= 0.125; aS1 *= 0.125; aLy *= 0.125; aEp *= 0.125; aTw *= 0.125;
       for (let c = 0; c < 8; c++) {
         const a = elemList[eb + c];
-        smSum[a] += eAvg;
+        sVm[a] += aVm; sSig1[a] += aS1; sLayer[a] += aLy; sEps1[a] += aEp; sTw[a] += aTw;
         smCnt[a]++;
       }
     }
-    let sigmaMaxMpa = 0.0, hotNode = 0, maxDispMm = 0.0, tipDeflMm = 0.0;
+
+    let rawMaxVm = 0.0, rawMaxSig1 = 0.0, rawMaxLayer = 0.0, rawMaxEps1 = 0.0, rawMaxTw = 0.0, hotRawNode = 0;
+    let stMaxVm = 0.0, stMaxSig1 = 0.0, stMaxLayer = 0.0, stMaxEps1 = 0.0, stMaxTw = 0.0, hotStNode = 0, stFound = false;
+    let maxDispMm = 0.0, tipDeflMm = 0.0;
+
     for (let a = 0; a < nActive; a++) {
-      const val = smCnt[a] > 0 ? (smSum[a] / smCnt[a]) : nodeStressRaw[a];
-      nodeStress[a] = val;
+      const invS = smCnt[a] > 0 ? (1.0 / smCnt[a]) : 1.0;
+      const vVmA = smCnt[a] > 0 ? (sVm[a] * invS) : rVm[a];
+      const vS1A = smCnt[a] > 0 ? (sSig1[a] * invS) : rSig1[a];
+      const vLyA = smCnt[a] > 0 ? (sLayer[a] * invS) : rLayer[a];
+      const vEpA = smCnt[a] > 0 ? (sEps1[a] * invS) : rEps1[a];
+      const vTwA = smCnt[a] > 0 ? (sTw[a] * invS) : rTw[a];
+      nodeVm[a] = vVmA; nodeSig1[a] = vS1A; nodeLayer[a] = vLyA; nodeEps1[a] = vEpA; nodeTw[a] = vTwA;
+
       const ax = activeCoord[a * 3], ay = activeCoord[a * 3 + 1];
       const dMag = Math.hypot(u[a * 3], u[a * 3 + 1], u[a * 3 + 2]);
       if (dMag > maxDispMm) maxDispMm = dMag;
@@ -1677,24 +1903,93 @@ function createBionicMeshCore() {
         const down = -u[a * 3 + 1];
         if (down > tipDeflMm) tipDeflMm = down;
       }
-      if (ax > xWallMax && val > sigmaMaxMpa) {
-        sigmaMaxMpa = val;
-        hotNode = a;
+
+      if (vVmA > rawMaxVm) rawMaxVm = vVmA;
+      if (vS1A > rawMaxSig1) rawMaxSig1 = vS1A;
+      if (vLyA > rawMaxLayer) rawMaxLayer = vLyA;
+      if (vEpA > rawMaxEps1) rawMaxEps1 = vEpA;
+      if (vTwA > rawMaxTw) { rawMaxTw = vTwA; hotRawNode = a; }
+
+      if (!isBcRing[a]) {
+        stFound = true;
+        if (vVmA > stMaxVm) stMaxVm = vVmA;
+        if (vS1A > stMaxSig1) stMaxSig1 = vS1A;
+        if (vLyA > stMaxLayer) stMaxLayer = vLyA;
+        if (vEpA > stMaxEps1) stMaxEps1 = vEpA;
+        if (vTwA > stMaxTw) { stMaxTw = vTwA; hotStNode = a; }
       }
+    }
+    if (!stFound) {
+      stMaxVm = rawMaxVm; stMaxSig1 = rawMaxSig1; stMaxLayer = rawMaxLayer; stMaxEps1 = rawMaxEps1; stMaxTw = rawMaxTw; hotStNode = hotRawNode;
     }
     if (tipDeflMm <= 0.0) tipDeflMm = maxDispMm;
 
-    const hotspot = [
-      activeCoord[hotNode * 3],
-      activeCoord[hotNode * 3 + 1],
-      activeCoord[hotNode * 3 + 2]
-    ];
-    const hotspotDisp = [u[hotNode * 3], u[hotNode * 3 + 1], u[hotNode * 3 + 2]];
+    const peaksStruct = { vm: stMaxVm, sig1: stMaxSig1, sigLayer: stMaxLayer, eps1Pct: stMaxEps1, tw: stMaxTw };
+    const peaksRaw = { vm: rawMaxVm, sig1: rawMaxSig1, sigLayer: rawMaxLayer, eps1Pct: rawMaxEps1, tw: rawMaxTw };
+    const singularityRatio = rawMaxVm / Math.max(0.05, stMaxVm);
+    const singularityDetected = singularityRatio > 1.32 && rawMaxVm > 1.0;
 
-    // 5) Trilinearly interpolate displacements + stress onto surface vertices of meshL
+    const failStruct = evalFailureState(peaksStruct, stNow, tempC, stNow.hdt);
+    const failRaw = evalFailureState(peaksRaw, stNow, tempC, stNow.hdt);
+
+    // Analytical bolt-head bearing pressure under upper wall screw(s)
+    const topArmMm = isCompact
+      ? (93.0 * (H / 125.0))
+      : (isTopo ? (H - Math.max(22.0, 25.0 * (H / 150.0))) : (0.757 * H));
+    const loadArmFrac = loadPos === 'edge' ? 0.86 : (loadPos === 'front' ? 0.72 : 0.52);
+    const anchorForceN = (totalLoadN * (L * loadArmFrac)) / Math.max(30.0, topArmMm);
+    const nTopScrews = isCompact ? 2 : 1;
+    const aWasherMm2 = Math.max(12.0, Math.PI * (sdf.rWallHead * sdf.rWallHead - sdf.rWallShaft * sdf.rWallShaft) * nTopScrews);
+    const boltBearingMpa = anchorForceN / aWasherMm2;
+    const boltBearingWarn = boltBearingMpa > xcAllow * 0.85;
+
+    // Instantaneous Summer / Room / Winter season comparison (linear scaling, zero extra solves)
+    const seasonTemps = [
+      { key: 'winter', tempC: 0 },
+      { key: 'room', tempC: 23 },
+      { key: 'summer', tempC: 40 },
+      { key: 'sun', tempC: 50 }
+    ];
+    const seasonSummary = {};
+    for (let si = 0; si < seasonTemps.length; si++) {
+      const sSpec = seasonTemps[si];
+      const stS = computeThermalMaterialState(opts, sSpec.tempC);
+      const eRatio = stNow.eEff / stS.eEff;
+      const twRatio = stNow.xtAllow / stS.xtAllow;
+      const peaksS = {
+        vm: peaksStruct.vm,
+        sig1: peaksStruct.sig1,
+        sigLayer: peaksStruct.sigLayer,
+        eps1Pct: peaksStruct.eps1Pct * eRatio,
+        tw: peaksStruct.tw * twRatio
+      };
+      const fS = evalFailureState(peaksS, stS, sSpec.tempC, stS.hdt);
+      seasonSummary[sSpec.key] = {
+        tempC: sSpec.tempC,
+        sf: fS.sf,
+        failed: fS.failed,
+        mode: fS.mode,
+        tipDeflMm: tipDeflMm * eRatio,
+        xtAllow: stS.xtAllow,
+        epsBreakPct: stS.epsBreakPct,
+        safePayloadKg: Math.max(0, Math.round((targetKg + boardKg) * fS.sf - boardKg))
+      };
+    }
+
+    const hotspot = [activeCoord[hotStNode * 3], activeCoord[hotStNode * 3 + 1], activeCoord[hotStNode * 3 + 2]];
+    const hotspotDisp = [u[hotStNode * 3], u[hotStNode * 3 + 1], u[hotStNode * 3 + 2]];
+    const hotspotRaw = [activeCoord[hotRawNode * 3], activeCoord[hotRawNode * 3 + 1], activeCoord[hotRawNode * 3 + 2]];
+    const hotspotRawDisp = [u[hotRawNode * 3], u[hotRawNode * 3 + 1], u[hotRawNode * 3 + 2]];
+
+    // 5) Trilinearly interpolate tensor fields + displacements onto surface vertices of meshL
     const verts = meshL.verts, nv = meshL.nv;
-    const vStress = new Float32Array(nv);
+    const vVm = new Float32Array(nv);
+    const vSig1 = new Float32Array(nv);
+    const vSigLayer = new Float32Array(nv);
+    const vEps1Pct = new Float32Array(nv);
+    const vTw = new Float32Array(nv);
     const vDisp = new Float32Array(nv * 3);
+    const vBcRing = new Uint8Array(nv);
     const invH = 1.0 / h;
     const nb26 = [
       [-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1],
@@ -1710,7 +2005,8 @@ function createBionicMeshCore() {
       const ix = Math.floor(fx), iy = Math.floor(fy), iz = Math.floor(fz);
       const tx = fx - ix, ty = fy - iy, tz = fz - iz;
 
-      let wSumV = 0.0, sVal = 0.0, uxV = 0.0, uyV = 0.0, uzV = 0.0;
+      let wSumV = 0.0, sVmV = 0.0, s1V = 0.0, sLyV = 0.0, sEpV = 0.0, sTwV = 0.0, wBcV = 0.0;
+      let uxV = 0.0, uyV = 0.0, uzV = 0.0;
       for (let c = 0; c < 8; c++) {
         const off = hexOff[c];
         const a = nodeMap[(iz + off[2]) * strideZ + (iy + off[1]) * nx + (ix + off[0])];
@@ -1718,7 +2014,12 @@ function createBionicMeshCore() {
         const wt = (off[0] ? tx : (1 - tx)) * (off[1] ? ty : (1 - ty)) * (off[2] ? tz : (1 - tz));
         if (wt <= 1e-6) continue;
         wSumV += wt;
-        sVal += wt * nodeStress[a];
+        sVmV += wt * nodeVm[a];
+        s1V  += wt * nodeSig1[a];
+        sLyV += wt * nodeLayer[a];
+        sEpV += wt * nodeEps1[a];
+        sTwV += wt * nodeTw[a];
+        if (isBcRing[a]) wBcV += wt;
         uxV += wt * u[a * 3];
         uyV += wt * u[a * 3 + 1];
         uzV += wt * u[a * 3 + 2];
@@ -1726,10 +2027,14 @@ function createBionicMeshCore() {
 
       if (wSumV > 1e-4) {
         const invW = 1.0 / wSumV;
-        vStress[v] = sVal * invW;
+        vVm[v] = sVmV * invW;
+        vSig1[v] = s1V * invW;
+        vSigLayer[v] = sLyV * invW;
+        vEps1Pct[v] = sEpV * invW;
+        vTw[v] = sTwV * invW;
+        vBcRing[v] = (wBcV * invW) > 0.45 ? 1 : 0;
         vDisp[v * 3] = uxV * invW; vDisp[v * 3 + 1] = uyV * invW; vDisp[v * 3 + 2] = uzV * invW;
       } else {
-        // Fallback to nearest active neighbor node for smooth surface vertices
         const jx = Math.min(nx - 1, Math.max(0, Math.round(fx)));
         const jy = Math.min(ny - 1, Math.max(0, Math.round(fy)));
         const jz = Math.min(nz - 1, Math.max(0, Math.round(fz)));
@@ -1744,25 +2049,72 @@ function createBionicMeshCore() {
           }
         }
         if (foundA !== -1) {
-          vStress[v] = nodeStress[foundA];
+          vVm[v] = nodeVm[foundA];
+          vSig1[v] = nodeSig1[foundA];
+          vSigLayer[v] = nodeLayer[foundA];
+          vEps1Pct[v] = nodeEps1[foundA];
+          vTw[v] = nodeTw[foundA];
+          vBcRing[v] = isBcRing[foundA];
           vDisp[v * 3] = u[foundA * 3]; vDisp[v * 3 + 1] = u[foundA * 3 + 1]; vDisp[v * 3 + 2] = u[foundA * 3 + 2];
         }
       }
     }
 
-    const safetyFactor = sigmaLimitMpa / Math.max(0.01, sigmaMaxMpa);
     const elapsedMs = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0);
 
     return {
-      vStress: vStress,
+      vStress: vVm,
+      vVm: vVm,
+      vSig1: vSig1,
+      vSigLayer: vSigLayer,
+      vEps1Pct: vEps1Pct,
+      vTw: vTw,
       vDisp: vDisp,
-      sigmaMaxMpa: sigmaMaxMpa,
+      vBcRing: vBcRing,
+      limits: {
+        xtAllow: xtAllow,
+        xcAllow: xcAllow,
+        ztAllow: ztAllow,
+        zcAllow: zcAllow,
+        sAllow: sAllow,
+        epsBreakPct: stNow.epsBreakPct,
+        epsAllowPct: stNow.epsAllowPct,
+        eEff: eEff,
+        tempC: tempC,
+        hdt: stNow.hdt,
+        heatSig: stNow.heatSig,
+        coldDuct: stNow.coldDuct
+      },
+      peaksStruct: peaksStruct,
+      peaksRaw: peaksRaw,
+      failStruct: failStruct,
+      failRaw: failRaw,
+      singularityRatio: singularityRatio,
+      singularityDetected: singularityDetected,
+      boltBearingMpa: boltBearingMpa,
+      boltBearingWarn: boltBearingWarn,
+      seasonSummary: seasonSummary,
+      symbols: {
+        wallHoles: wallHoles,
+        compTopY: compTopY,
+        shelfMinX: shelfMinX,
+        L: L,
+        H: H,
+        BFlange: BFlange,
+        TPlate: sdf.TPlate,
+        loadPos: loadPos,
+        orientation: orientation,
+        totalLoadN: totalLoadN
+      },
+      sigmaMaxMpa: stMaxSig1,
       sigmaLimitMpa: sigmaLimitMpa,
-      safetyFactor: safetyFactor,
+      safetyFactor: failStruct.sf,
       tipDeflMm: tipDeflMm,
       maxDispMm: maxDispMm,
       hotspot: hotspot,
       hotspotDisp: hotspotDisp,
+      hotspotRaw: hotspotRaw,
+      hotspotRawDisp: hotspotRawDisp,
       totalLoadN: totalLoadN,
       eEff: eEff,
       nElem: nElem,
