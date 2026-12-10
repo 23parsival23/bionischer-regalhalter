@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v3.4 • Offline PWA • 3 Designs • 3D-FEM
+            v3.5 • Offline PWA • 6 Designs • 3D-FEM
           </span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -64,7 +64,7 @@
     </div>
 
     <!-- Quick Presets Row -->
-    <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 text-xs">
+    <div class="flex flex-wrap items-center gap-2 pb-1 text-xs">
       <span id="t_presetsLabel" class="text-[var(--muted-foreground)] shrink-0">Vorlagen:</span>
       <button type="button" data-preset="200,700,20,2,18,spruce" id="t_pre1" class="preset-btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
         Bücherbord (200 mm • 20 kg)
@@ -81,6 +81,15 @@
       <button type="button" data-preset="125,600,15,2,18,oak,compact" id="t_pre5" class="preset-btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
         Kompakt 125×125 (15 kg)
       </button>
+      <button type="button" data-preset="105,600,20,2,18,oak,genarch" id="t_pre6" class="preset-btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+        D: X-Bogen 105×128 (20 kg)
+      </button>
+      <button type="button" data-preset="240,1200,75,2,25,oak,brace" id="t_pre7" class="preset-btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+        E: 45°-Strebe 240×240 (75 kg)
+      </button>
+      <button type="button" data-preset="170,800,35,2,20,oak,truss" id="t_pre8" class="preset-btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+        F: Fachwerk 170×175 Ø10 (35 kg)
+      </button>
     </div>
 
     <!-- Main Top Grid: Left Configurator + Right 3D WebGL Viewport -->
@@ -93,7 +102,7 @@
           <span id="boardWeightBadge" class="text-xs font-mono text-[var(--muted-foreground)]">Platte: 5.2 kg</span>
         </div>
 
-        <!-- Design Variant Switcher (A: Bionic, B: 3D Topology Truss, C: Compact 125x125 Open-Corner) -->
+        <!-- Design Variant Switcher (A..F: 6 Parametric Designs) -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-xs">
             <span id="t_designLbl" class="font-medium">Design-Variante</span>
@@ -101,6 +110,9 @@
               <option value="bionic" selected id="t_optDesignA">Design A: Organisch (Rundstreben)</option>
               <option value="topology" id="t_optDesignB">Design B: Topologie-Fachwerk (3D-Gabel)</option>
               <option value="compact" id="t_optDesignC">Design C: Kompakt 125×125 (Offene Ecke)</option>
+              <option value="genarch" id="t_optDesignD">Design D: X-Bogen 105×128 (Offene Ecke)</option>
+              <option value="brace" id="t_optDesignE">Design E: Schwerlast 45°-Strebe (240×240)</option>
+              <option value="truss" id="t_optDesignF">Design F: Fachwerk 170×175 (Ø10 Zugang)</option>
             </select>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
@@ -116,6 +128,18 @@
               <div id="t_desCTitle" class="font-semibold text-[var(--foreground)] truncate">C: Kompakt 1:1</div>
               <div id="t_desCSub" class="text-[var(--muted-foreground)] truncate">Offene Ecke • 3+3</div>
             </button>
+            <button type="button" data-design="genarch" id="btnDesignGenArch" class="design-btn design-card cursor-pointer">
+              <div id="t_desDTitle" class="font-semibold text-[var(--foreground)] truncate">D: X-Bogen 3D</div>
+              <div id="t_desDSub" class="text-[var(--muted-foreground)] truncate">Offene Ecke • 3+3</div>
+            </button>
+            <button type="button" data-design="brace" id="btnDesignBrace" class="design-btn design-card cursor-pointer">
+              <div id="t_desETitle" class="font-semibold text-[var(--foreground)] truncate">E: 45°-Strebe</div>
+              <div id="t_desESub" class="text-[var(--muted-foreground)] truncate">Massiv 1:1 • 2+2</div>
+            </button>
+            <button type="button" data-design="truss" id="btnDesignTruss" class="design-btn design-card cursor-pointer">
+              <div id="t_desFTitle" class="font-semibold text-[var(--foreground)] truncate">F: Fachwerk 1:1</div>
+              <div id="t_desFSub" class="text-[var(--muted-foreground)] truncate">Ø10 Zugang • 2+2</div>
+            </button>
           </div>
         </div>
 
@@ -125,7 +149,7 @@
             <label for="inpDepth" id="t_lblDepth" class="font-medium">Regalbodentiefe</label>
             <span id="valDepth" class="font-mono tabular-nums font-semibold">300 mm</span>
           </div>
-          <input id="inpDepth" type="range" min="120" max="420" step="5" value="300" class="w-full accent-[var(--primary)] cursor-pointer" />
+          <input id="inpDepth" type="range" min="105" max="420" step="5" value="300" class="w-full accent-[var(--primary)] cursor-pointer" />
         </div>
 
         <!-- Shelf Length -->

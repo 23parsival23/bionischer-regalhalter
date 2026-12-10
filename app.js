@@ -1,4 +1,4 @@
-/* Bionik-Regalhalter Studio v3.4 - Payload Slider 250 + Inline Unit Selector, Simple/Advanced FEM View & Slicer Physics */
+/* Bionik-Regalhalter Studio v3.5 - 6 Parametric Designs (A..F), Simple/Advanced FEM View & Slicer Physics */
 (() => {
   'use strict';
   if (typeof document === 'undefined' || !window.BionicMeshCore) return;
@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.4 • Offline PWA • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.4 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.5 • Offline PWA • 6 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.5 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -35,6 +35,9 @@
       pre3: "Referenz-Design (300 mm • 50 kg)",
       pre4: "Schwerlast (350 mm • 80 kg • 3×)",
       pre5: "Kompakt 125×125 (15 kg)",
+      pre6: "D: X-Bogen 105×128 (20 kg)",
+      pre7: "E: 45°-Strebe 240×240 (75 kg)",
+      pre8: "F: Fachwerk 170×175 Ø10 (35 kg)",
       sec1Title: "1. Regalboden, Plattenmaterial & Gewicht",
       lblFilament: "Halter-Material (Filament für FEM & Slicer)",
       boardBadge: "Platte",
@@ -64,17 +67,32 @@
       optDesignA: "Design A: Organisch (Rundstreben)",
       optDesignB: "Design B: Topologie-Fachwerk (3D-Gabel)",
       optDesignC: "Design C: Kompakt 125×125 (Offene Ecke)",
+      optDesignD: "Design D: X-Bogen 105×128 (Offene Ecke)",
+      optDesignE: "Design E: Schwerlast 45°-Strebe (240×240)",
+      optDesignF: "Design F: Fachwerk 170×175 (Ø10 Zugang)",
       desATitle: "A: Organisch",
       desASub: "42 mm • 3+2",
       desBTitle: "B: Topologie 3D",
       desBSub: "3D-Gabel • 2+2",
       desCTitle: "C: Kompakt 1:1",
       desCSub: "Offene Ecke • 3+3",
+      desDTitle: "D: X-Bogen 3D",
+      desDSub: "Offene Ecke • 3+3",
+      desETitle: "E: 45°-Strebe",
+      desESub: "Massiv 1:1 • 2+2",
+      desFTitle: "F: Fachwerk 1:1",
+      desFSub: "Ø10 Zugang • 2+2",
       lblWallScrew: "3× Wandschrauben-Ø (fix)",
       lblWallScrewTopo: "2× Wandschrauben-Ø (fix)",
       lblWallScrewCompact: "3× Wandschrauben-Ø (fix)",
+      lblWallScrewGenArch: "3× Wandschrauben-Ø (fix)",
+      lblWallScrewBrace: "2× Wandschrauben-Ø (fix)",
+      lblWallScrewTruss: "2× Wandschrauben-Ø + Ø10 (fix)",
       lblShelfScrew: "2× Holzschrauben-Ø (fix)",
       lblShelfScrewCompact: "3× Holzschrauben-Ø (fix)",
+      lblShelfScrewGenArch: "3× Holzschrauben-Ø (fix)",
+      lblShelfScrewBrace: "2× Holzschrauben-Ø (fix)",
+      lblShelfScrewTruss: "2× Holzschrauben-Ø + Ø10 (fix)",
       tabSingle: "3D-Einzelhalter",
       tabAssembly: "Regal-Montage",
       tabStress: "Stress-Analyse (FEM)",
@@ -161,6 +179,9 @@
       screwOverlay: "3× Wand (Ø {w}, seitl. +{off} mm) • 2× Brett (Ø {s})",
       screwOverlayTopo: "2× Wand (Ø {w}, Kanal frei) • 2× Brett (Ø {s})",
       screwOverlayCompact: "3× Wand (Ø {w}) • 3× Brett (Ø {s}, offene Ecke)",
+      screwOverlayGenArch: "3× Wand (Ø {w}) • 3× Brett (Ø {s}, X-Bogen)",
+      screwOverlayBrace: "2× Wand (Ø {w}, tief) • 2× Brett (Ø {s})",
+      screwOverlayTruss: "2× Wand (Ø {w}) • 2× Brett (Ø {s}) • 2× Ø10 Zugang",
       orbitHint: "Dreiecke • Links: Drehen • Rechts/Shift: Schieben • Mausrad: Maus-Zoom",
       kpi1: "Halter-Maße (L×H×Flansch)",
       kpi2: "Biegemoment / Halter",
@@ -169,6 +190,9 @@
       holesVal: "3× Wand (seitlich) / 2× Brett",
       holesValTopo: "2× Wand (Kanal) / 2× Brett",
       holesValCompact: "3× Wand / 3× Brett (1:1)",
+      holesValGenArch: "3× Wand / 3× Brett (X-Bogen)",
+      holesValBrace: "2× Wand / 2× Brett (Massiv)",
+      holesValTruss: "2× Wand / 2× Brett (+2× Ø10)",
       sec2Title: "2. Empfohlene FDM-Druckereinstellungen",
       sec2Sub: "Abgestimmt auf die echte 3D-T-Flansch- & Rundstreben-Bionik – klicken Sie in der Tabelle auf ein Material",
       sl1: "Drucklage", slOrient: "Seitenlage (X/Y-Bahnen)", sl1Sub: "Max. Faser-Zugfestigkeit",
@@ -180,6 +204,9 @@
       slicerTip: "Druck-Empfehlung ({mat}): Da die runden bionischen Streben wie im Vorbild mittig auf dem 30-mm-T-Flansch sitzen, ergibt Seitenlage mit aktiviertem Baum-Support (Tree Support nur vom Druckbett) endlose X/Y-Perimeter entlang Zuggurt & Druckbogen. Alternativ komplett stützfrei: Wandplatte flach aufs Druckbett legen (reduziert maximale Zuglast um ca. 30 %).",
       slicerTipTopo: "Druck-Empfehlung Topologie ({mat}): Im Fachwerk-Design laufen die 3D-Gabelstreben räumlich zusammen. Seitenlage mit Baum-Support (nur auf Druckbett) richtet alle X/Y-Perimeter exakt entlang von Druckgurt und V-Zugstreben aus. Die 2×2 zentrischen Bohrungen behalten ≥ 14 mm freien Schraubkanal.",
       slicerTipCompact: "Druck-Empfehlung Kompakt 1:1 ({mat}): Im 125×125-Design mit getrennten Flanschen tragen geschlossene Seitenwände das Biegemoment über Zugmembran und vordere 3-Gabel-Streben ab. Seitenlage mit Baum-Support (nur auf Druckbett) sorgt für endlose Zugfasern entlang der Diagonalen.",
+      slicerTipGenArch: "Druck-Empfehlung X-Bogen ({mat}): Im generativen D-Design bilden die gekreuzten unteren X-Bögen und äußeren Twin-Bögen einen geschlossenen 3D-Kraftfluss um das Tropfenfenster. Seitenlage mit Baum-Support richtet alle X/Y-Perimeter exakt entlang der Hauptbögen aus.",
+      slicerTipBrace: "Druck-Empfehlung 45°-Strebe ({mat}): Durch die geraden gefasten Flansche und den vollbreiten 45°-Druckbalken druckt Design E in Seitenlage nahezu komplett stützfrei (nur Bohrungsbögen überbrückt). Ideal für 5–6 Wandlinien und hohe Lasten.",
+      slicerTipTruss: "Druck-Empfehlung Fachwerk ({mat}): Design F liegt komplett flach und stützfrei auf einer Seite! Die 3 parallelen 45°-Rippen mit Mittelsteg bilden ein steifes I-Fachwerk; beide fixen Ø 10 mm Werkzeug-Durchgänge bleiben sauber durch alle Rippen offen.",
       sec3Title: "3. Tabellarische Traglast-Abschätzung nach Druckmaterial (Gesamtregal)",
       sec3Sub: "Sichere Dauer-Traglast des Regals inkl. Kriechfaktor (Creep), Knickprüfung der runden Hauptstrebe & Sicherheitsfaktor SF = 2,5",
       matSummaryOk: "{n} von {tot} Materialien halten {w} kg Dauerlast sicher",
@@ -208,8 +235,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.4 • Offline PWA • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.4 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.5 • Offline PWA • 6 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.5 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -227,6 +254,9 @@
       pre3: "Reference Design (300 mm • 50 kg)",
       pre4: "Heavy Duty (350 mm • 80 kg • 3×)",
       pre5: "Compact 125×125 (15 kg)",
+      pre6: "D: X-Arch 105×128 (20 kg)",
+      pre7: "E: 45° Brace 240×240 (75 kg)",
+      pre8: "F: Rib Truss 170×175 Ø10 (35 kg)",
       sec1Title: "1. Shelf Board, Material & Target Load",
       lblFilament: "Bracket Material (Filament for FEM & Slicer)",
       boardBadge: "Board",
@@ -256,17 +286,32 @@
       optDesignA: "Design A: Organic Web (Round Struts)",
       optDesignB: "Design B: Topology Truss (3D Wishbone)",
       optDesignC: "Design C: Compact 125×125 (Open Corner)",
+      optDesignD: "Design D: Generative X-Arch (105×128)",
+      optDesignE: "Design E: Heavy 45° Brace (240×240)",
+      optDesignF: "Design F: Rib Truss 170×175 (Ø10 Access)",
       desATitle: "A: Organic",
       desASub: "42 mm • 3+2",
       desBTitle: "B: Topology 3D",
       desBSub: "3D Wishbone • 2+2",
       desCTitle: "C: Compact 1:1",
       desCSub: "Open Corner • 3+3",
+      desDTitle: "D: X-Arch 3D",
+      desDSub: "Open Corner • 3+3",
+      desETitle: "E: 45° Brace",
+      desESub: "Heavy 1:1 • 2+2",
+      desFTitle: "F: Rib Truss",
+      desFSub: "Ø10 Access • 2+2",
       lblWallScrew: "3× Wall Screw Ø (fixed)",
       lblWallScrewTopo: "2× Wall Screw Ø (fixed)",
       lblWallScrewCompact: "3× Wall Screw Ø (fixed)",
+      lblWallScrewGenArch: "3× Wall Screw Ø (fixed)",
+      lblWallScrewBrace: "2× Wall Screw Ø (fixed)",
+      lblWallScrewTruss: "2× Wall Screw Ø + Ø10 (fixed)",
       lblShelfScrew: "2× Wood Screw Ø (fixed)",
       lblShelfScrewCompact: "3× Wood Screw Ø (fixed)",
+      lblShelfScrewGenArch: "3× Wood Screw Ø (fixed)",
+      lblShelfScrewBrace: "2× Wood Screw Ø (fixed)",
+      lblShelfScrewTruss: "2× Wood Screw Ø + Ø10 (fixed)",
       tabSingle: "3D Single Bracket",
       tabAssembly: "Shelf Assembly",
       tabStress: "Stress Analysis (FEM)",
@@ -353,6 +398,9 @@
       screwOverlay: "3× Wall (Ø {w}, side +{off} mm) • 2× Shelf (Ø {s})",
       screwOverlayTopo: "2× Wall (Ø {w}, clear channel) • 2× Shelf (Ø {s})",
       screwOverlayCompact: "3× Wall (Ø {w}) • 3× Shelf (Ø {s}, open corner)",
+      screwOverlayGenArch: "3× Wall (Ø {w}) • 3× Shelf (Ø {s}, X-arch)",
+      screwOverlayBrace: "2× Wall (Ø {w}, c'bore) • 2× Shelf (Ø {s})",
+      screwOverlayTruss: "2× Wall (Ø {w}) • 2× Shelf (Ø {s}) • 2× Ø10 access",
       orbitHint: "tris • Left: Orbit • Right/Shift: Pan • Wheel: Cursor Zoom",
       kpi1: "Size (L×H×Flange)",
       kpi2: "Moment / Bracket",
@@ -361,6 +409,9 @@
       holesVal: "3× Wall (Side) / 2× Shelf",
       holesValTopo: "2× Wall (Clear) / 2× Shelf",
       holesValCompact: "3× Wall / 3× Shelf (1:1)",
+      holesValGenArch: "3× Wall / 3× Shelf (X-Arch)",
+      holesValBrace: "2× Wall / 2× Shelf (Heavy)",
+      holesValTruss: "2× Wall / 2× Shelf (+2× Ø10)",
       sec2Title: "2. Recommended FDM Printer Settings",
       sec2Sub: "Tuned for true 3D T-flange + round bionic struts – click any filament row below to switch profile",
       sl1: "Orientation", slOrient: "Side-Lying (X/Y Loops)", sl1Sub: "Max tensile strand strength",
@@ -372,6 +423,9 @@
       slicerTip: "Print Tip ({mat}): Because the cylindrical bionic struts sit centered on the 30 mm T-straps like the reference design, printing on its side with Tree Supports (build plate only) aligns continuous X/Y filament loops along tension & compression paths.",
       slicerTipTopo: "Topology Print Tip ({mat}): Printing on its side with Tree Supports (build plate only) aligns continuous X/Y perimeters along the 3D double-wishbone compression arch and inclined tension struts. All 2×2 centered holes retain ≥ 14 mm unobstructed driver clearance.",
       slicerTipCompact: "Compact 1:1 Print Tip ({mat}): Side-lying orientation with Tree Supports (build plate only) keeps continuous X/Y perimeters along the organic sail membrane, compression arch and 3 front twin fingers across the open inner corner.",
+      slicerTipGenArch: "X-Arch Print Tip ({mat}): Side-lying orientation with Tree Supports (build plate only) aligns continuous X/Y perimeters along the crossed lower X-hub and twin compression arches.",
+      slicerTipBrace: "45° Brace Print Tip ({mat}): Chamfered flat flanges and the full-width 45° strut print cleanly side-lying with zero external supports.",
+      slicerTipTruss: "Rib Truss Print Tip ({mat}): Design F prints 100% flat on one side with zero supports needed! Fixed Ø 10 mm screwdriver access bores stay wide open through all 45° ribs.",
       sec3Title: "3. Shelf Load Capacity Estimation by Filament (Total Shelf)",
       sec3Sub: "Safe sustained payload including long-term creep derating, arch buckling check & Safety Factor SF = 2.5",
       matSummaryOk: "{n} of {tot} materials safely hold {w} kg sustained load",
@@ -400,8 +454,8 @@
     },
     es: {
       appTitle: "Estudio de Soporte Biónico",
-      appBadge: "v3.4 • PWA Offline • 3 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.4 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.5 • PWA Offline • 6 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.5 Escritorio • Rust 3D • 3D-FEM",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar .STL",
       dlStlPair: "Par .STL (I+D ZIP)",
@@ -530,8 +584,8 @@
     },
     fr: {
       appTitle: "Studio d'Équerre Bionique",
-      appBadge: "v3.4 • PWA Hors-ligne • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.4 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.5 • PWA Hors-ligne • 6 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.5 Bureau • Rust 3D • 3D-FEM",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger .STL",
       dlStlPair: "Paire .STL (G+D ZIP)",
@@ -549,6 +603,9 @@
       pre3: "Design Référence (300 mm • 50 kg)",
       pre4: "Charge lourde (350 mm • 80 kg • 3×)",
       pre5: "Compact 125×125 (15 kg)",
+      pre6: "D: X-Arch 105×128 (20 kg)",
+      pre7: "E: 45° Brace 240×240 (75 kg)",
+      pre8: "F: Rib Truss 170×175 Ø10 (35 kg)",
       sec1Title: "1. Planche d'Étagère, Matériau & Charge",
       lblFilament: "Matériau équerre (Filament FEM & Slicer)",
       boardBadge: "Planche",
@@ -660,8 +717,8 @@
     },
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
-      appBadge: "v3.4 • PWA Offline • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.4 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.5 • PWA Offline • 6 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.5 Desktop • Rust 3D • 3D-FEM",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar .STL",
       dlStlPair: "Par .STL (E+D ZIP)",
@@ -790,8 +847,8 @@
     },
     zh: {
       appTitle: "仿生层板托架设计工作室",
-      appBadge: "v3.4 • 离线PWA • 3套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.4 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.5 • 离线PWA • 6套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.5 桌面版 • Rust 3D • 3D-FEM",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载 .STL",
       dlStlPair: "下载 .STL 成对 (L+R ZIP)",
@@ -920,8 +977,8 @@
     },
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
-      appBadge: "v3.4 • オフラインPWA • 3デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.4 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.5 • オフラインPWA • 6デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.5 デスクトップ • Rust 3D • 3D-FEM",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: ".STL を保存",
       dlStlPair: ".STL ペア保存 (L+R ZIP)",
@@ -1162,11 +1219,18 @@
     return rawVal + ' ' + u.label + ' (~' + formatKgCompact(kgVal) + ' kg)';
   }
 
+  function normalizeDesignType(raw) {
+    if (raw === 'topology' || raw === 'compact' || raw === 'genarch' || raw === 'brace' || raw === 'truss') {
+      return raw;
+    }
+    return 'bionic';
+  }
+
   // =========================================================================
   // 3. PARAMETER COMPUTATION & STRICT INPUT CLAMPING
   // =========================================================================
   function computeBracketParams() {
-    const shelfDepth = clampNum(document.getElementById('inpDepth').value, 120, 420, 300);
+    const shelfDepth = clampNum(document.getElementById('inpDepth').value, 100, 420, 300);
     const shelfLength = clampNum(document.getElementById('inpLength').value, 300, 2400, 1000);
     const loadRaw = clampNum(document.getElementById('inpLoad').value, 5, 250, 50);
     const selLoadUnitEl = document.getElementById('selLoadUnit');
@@ -1192,10 +1256,13 @@
     const boardMassKg = (shelfDepth / 1000) * (shelfLength / 1000) * (boardThick / 1000) * boardRho;
     const totalMassKg = targetLoadKg + boardMassKg;
 
-    const L = Math.round(Math.max(120, shelfDepth));
-    const designType = selectedDesignType === 'compact' ? 'compact' : (selectedDesignType === 'topology' ? 'topology' : 'bionic');
+    const L = Math.round(Math.max(100, shelfDepth));
+    const designType = normalizeDesignType(selectedDesignType);
     const isTopo = designType === 'topology';
     const isCompact = designType === 'compact';
+    const isGenArch = designType === 'genarch';
+    const isBrace = designType === 'brace';
+    const isTruss = designType === 'truss';
     const sizeScale = L / 300.0;
 
     const distFactor = bracketCount >= 3 ? 1.15 : 1.06;
@@ -1210,6 +1277,21 @@
       H = L;
       BFlange = Math.max(42, Math.round(40.0 * Math.pow(L / 125.0, 0.35) * Math.pow(loadScale, 0.25)));
       TPlate = Math.round(Math.max(5.0, Math.min(10.5, 5.2 * Math.pow(L / 125.0, 0.42) * Math.pow(loadScale, 0.30))) * 10) / 10;
+      offsetZ = 0;
+    } else if (isGenArch) {
+      H = Math.round(L * (128.0 / 105.0));
+      BFlange = Math.max(44, Math.round(45.6 * Math.pow(L / 105.0, 0.35) * Math.pow(loadScale, 0.25)));
+      TPlate = Math.round(Math.max(5.0, Math.min(10.5, 5.5 * Math.pow(L / 105.0, 0.42) * Math.pow(loadScale, 0.30))) * 10) / 10;
+      offsetZ = 0;
+    } else if (isBrace) {
+      H = L;
+      BFlange = Math.max(28, Math.min(54, Math.round(40.0 * Math.pow(L / 240.0, 0.55) * Math.pow(loadScale, 0.25))));
+      TPlate = Math.round(Math.max(12.0, Math.min(28.0, 24.0 * Math.pow(L / 240.0, 0.65) * Math.pow(loadScale, 0.22))) * 10) / 10;
+      offsetZ = 0;
+    } else if (isTruss) {
+      H = Math.round(L * (175.5 / 170.0));
+      BFlange = Math.max(26, Math.min(44, Math.round(30.0 * Math.pow(L / 170.0, 0.45) * Math.pow(loadScale, 0.25))));
+      TPlate = Math.round(Math.max(5.0, Math.min(9.5, 5.5 * Math.pow(L / 170.0, 0.42) * Math.pow(loadScale, 0.28))) * 10) / 10;
       offsetZ = 0;
     } else if (isTopo) {
       H = Math.round(L * 0.75);
@@ -1259,8 +1341,12 @@
     const shellVol = Math.min(volCm3 * 0.88, areaCm2 * (wallThickMm / 10.0) * 0.74);
     const effVolCm3 = shellVol + Math.max(0, volCm3 - shellVol) * infillFrac + 6.5;
 
-    const isTopo = p.designType === 'topology';
-    const isCompact = p.designType === 'compact';
+    const dtEval = normalizeDesignType(p.designType);
+    const isTopo = dtEval === 'topology';
+    const isCompact = dtEval === 'compact';
+    const isGenArch = dtEval === 'genarch';
+    const isBrace = dtEval === 'brace';
+    const isTruss = dtEval === 'truss';
     let areaArchFull, etaArch, hLeverMm, archLenMm, iMinArchMm4;
     if (isCompact) {
       const rLeg = 5.0 * Math.pow(p.L / 125.0, 0.60) * Math.pow(p.loadScale, 0.32);
@@ -1270,6 +1356,31 @@
       hLeverMm = 0.74 * p.H;
       archLenMm = Math.hypot(0.84 * p.L, 0.86 * p.H);
       iMinArchMm4 = 1.90 * (Math.PI * Math.pow(rLeg, 4) / 4.0) * etaArch;
+    } else if (isGenArch) {
+      const rLeg = 7.4 * Math.pow(p.L / 105.0, 0.60) * Math.pow(p.loadScale, 0.32);
+      areaArchFull = 2.05 * Math.PI * rLeg * rLeg;
+      const perimLeg = 2.0 * Math.PI * rLeg;
+      etaArch = Math.min(0.95, (perimLeg * wallThickMm) / (Math.PI * rLeg * rLeg) + 0.55 * infillFrac * 0.5);
+      hLeverMm = 0.72 * p.H;
+      archLenMm = Math.hypot(0.82 * p.L, 0.88 * p.H);
+      iMinArchMm4 = 2.05 * (Math.PI * Math.pow(rLeg, 4) / 4.0) * etaArch;
+    } else if (isBrace) {
+      const hBeam = 0.15 * p.L * 0.7071 * Math.min(1.30, Math.max(0.85, Math.pow(p.loadScale, 0.22)));
+      const wBeam = p.BFlange || p.B;
+      areaArchFull = hBeam * wBeam;
+      const perimBeam = 2.0 * (hBeam + wBeam);
+      etaArch = Math.min(0.95, (perimBeam * wallThickMm) / Math.max(10.0, areaArchFull) + 0.55 * infillFrac * 0.6);
+      hLeverMm = 0.58 * p.H;
+      archLenMm = 0.55 * Math.hypot(p.L, p.H);
+      iMinArchMm4 = (Math.min(hBeam * Math.pow(wBeam, 3), wBeam * Math.pow(hBeam, 3)) / 12.0) * etaArch;
+    } else if (isTruss) {
+      const ribW = 2.0 * Math.max(2.3, 2.75 * Math.pow(p.L / 170.0, 0.55) * Math.pow(p.loadScale, 0.30));
+      const wSpan = p.BFlange || p.B;
+      areaArchFull = 2.2 * ribW * wSpan;
+      etaArch = Math.min(0.95, (2.0 * wallThickMm / ribW) + 0.55 * infillFrac * 0.45);
+      hLeverMm = 0.64 * p.H;
+      archLenMm = Math.hypot(0.75 * p.L, 0.75 * p.H);
+      iMinArchMm4 = (ribW * Math.pow(wSpan, 3) / 12.0) * 1.6 * etaArch;
     } else if (isTopo) {
       const rLeg = 5.4 * Math.pow(p.L / 200.0, 0.62) * Math.pow(p.loadScale, 0.35);
       areaArchFull = 1.75 * Math.PI * rLeg * rLeg;
@@ -2288,10 +2399,13 @@
       ['t_appTitle','appTitle'],['t_appBadge', isTauriDesktop ? 'appBadgeDesktop' : 'appBadge'],['t_appSub','appSub'],
       ['stlBtnLabel','dlStl'],['threemfBtnLabel','dl3mf'],['t_presetsLabel','presetsLabel'],
       ['t_pre1','pre1'],['t_pre2','pre2'],['t_pre3','pre3'],['t_pre4','pre4'],['t_pre5','pre5'],
+      ['t_pre6','pre6'],['t_pre7','pre7'],['t_pre8','pre8'],
       ['t_sec1Title','sec1Title'],['t_lblFilament','lblFilament'],
       ['t_designLbl','designLbl'],['t_optDesignA','optDesignA'],['t_optDesignB','optDesignB'],['t_optDesignC','optDesignC'],
+      ['t_optDesignD','optDesignD'],['t_optDesignE','optDesignE'],['t_optDesignF','optDesignF'],
       ['t_desATitle','desATitle'],['t_desASub','desASub'],['t_desBTitle','desBTitle'],['t_desBSub','desBSub'],
-      ['t_desCTitle','desCTitle'],['t_desCSub','desCSub'],
+      ['t_desCTitle','desCTitle'],['t_desCSub','desCSub'],['t_desDTitle','desDTitle'],['t_desDSub','desDSub'],
+      ['t_desETitle','desETitle'],['t_desESub','desESub'],['t_desFTitle','desFTitle'],['t_desFSub','desFSub'],
       ['t_lblDepth','lblDepth'],['t_lblLength','lblLength'],
       ['t_lblLoad','lblLoad'],['t_lblCount','lblCount'],['t_lblBoardThick','lblBoardThick'],
       ['t_lblBoardMat','lblBoardMat'],['t_matPropsHeader','matPropsHeader'],
@@ -2347,22 +2461,30 @@
   let lastGeoSignature = '';
   let exportBusy = false;
 
+  const DESIGN_UI_KEYS = {
+    bionic:   { wall: 'lblWallScrew',        shelf: 'lblShelfScrew',        holes: 'holesVal',        overlay: 'screwOverlay',        tip: 'slicerTip',        prefix: 'bionischer_regalhalter_' },
+    topology: { wall: 'lblWallScrewTopo',    shelf: 'lblShelfScrew',        holes: 'holesValTopo',    overlay: 'screwOverlayTopo',    tip: 'slicerTipTopo',    prefix: 'topologie_regalhalter_' },
+    compact:  { wall: 'lblWallScrewCompact', shelf: 'lblShelfScrewCompact', holes: 'holesValCompact', overlay: 'screwOverlayCompact', tip: 'slicerTipCompact', prefix: 'kompakt_topologie_regalhalter_' },
+    genarch:  { wall: 'lblWallScrewGenArch', shelf: 'lblShelfScrewGenArch', holes: 'holesValGenArch', overlay: 'screwOverlayGenArch', tip: 'slicerTipGenArch', prefix: 'xbogen_regalhalter_' },
+    brace:    { wall: 'lblWallScrewBrace',   shelf: 'lblShelfScrewBrace',   holes: 'holesValBrace',   overlay: 'screwOverlayBrace',   tip: 'slicerTipBrace',   prefix: 'streben_regalhalter_' },
+    truss:    { wall: 'lblWallScrewTruss',   shelf: 'lblShelfScrewTruss',   holes: 'holesValTruss',   overlay: 'screwOverlayTruss',   tip: 'slicerTipTruss',   prefix: 'fachwerk_regalhalter_' }
+  };
+
   function syncDesignUi(rawDesign) {
-    selectedDesignType = rawDesign === 'compact' ? 'compact' : (rawDesign === 'topology' ? 'topology' : 'bionic');
+    selectedDesignType = normalizeDesignType(rawDesign);
     const selDesign = document.getElementById('selDesign');
     if (selDesign && selDesign.value !== selectedDesignType) selDesign.value = selectedDesignType;
     document.querySelectorAll('.design-btn').forEach(btn => {
       const active = btn.dataset.design === selectedDesignType;
       btn.classList.toggle('is-active', active);
     });
-    const isTopo = selectedDesignType === 'topology';
-    const isCompact = selectedDesignType === 'compact';
+    const keys = DESIGN_UI_KEYS[selectedDesignType];
     const lblWall = document.getElementById('t_lblWallScrew');
-    if (lblWall) lblWall.textContent = tr(isCompact ? 'lblWallScrewCompact' : (isTopo ? 'lblWallScrewTopo' : 'lblWallScrew'));
+    if (lblWall) lblWall.textContent = tr(keys.wall);
     const lblShelf = document.getElementById('t_lblShelfScrew');
-    if (lblShelf) lblShelf.textContent = tr(isCompact ? 'lblShelfScrewCompact' : 'lblShelfScrew');
+    if (lblShelf) lblShelf.textContent = tr(keys.shelf);
     const kpiH = document.getElementById('kpiHoles');
-    if (kpiH) kpiH.textContent = tr(isCompact ? 'holesValCompact' : (isTopo ? 'holesValTopo' : 'holesVal'));
+    if (kpiH) kpiH.textContent = tr(keys.holes);
   }
 
   function syncViewModeUi() {
@@ -2741,23 +2863,29 @@
     document.getElementById('boardWeightBadge').textContent = tr('boardBadge') + ': ' + p.boardMassKg.toFixed(1) + ' kg';
 
     const sideTag = p.sideMode === 'pair' ? 'L+R' : (p.mirrorZ ? 'R' : 'L');
-    const isTopo = p.designType === 'topology';
-    const isCompact = p.designType === 'compact';
+    const dt = normalizeDesignType(p.designType);
+    const keys = DESIGN_UI_KEYS[dt];
     const dims = p.L + ' × ' + p.H + ' × ' + p.BFlange + ' mm (' + sideTag + ')';
     document.getElementById('specDims').textContent = dims;
     document.getElementById('kpiDims').textContent = dims;
-    syncDesignUi(p.designType);
+    syncDesignUi(dt);
     syncSideUi(p.sideMode);
-    document.getElementById('specScrews').textContent = tr(isCompact ? 'screwOverlayCompact' : (isTopo ? 'screwOverlayTopo' : 'screwOverlay'), {
+    document.getElementById('specScrews').textContent = tr(keys.overlay, {
       w: p.wallScrewD.toFixed(1),
       s: p.shelfScrewD.toFixed(1),
       off: Math.round(p.offsetZ)
     });
     document.getElementById('kpiMoment').textContent = p.momentNm.toFixed(1) + ' Nm';
 
-    const topArmM = isCompact
+    const topArmM = dt === 'compact'
       ? (93.0 * (p.H / 125.0)) / 1000.0
-      : (isTopo ? (p.H - Math.max(22.0, 25.0 * (p.H / 150.0))) / 1000.0 : (0.757 * p.H) / 1000.0);
+      : (dt === 'genarch'
+        ? (92.5 * (p.H / 128.0)) / 1000.0
+        : (dt === 'brace'
+          ? (0.748 * p.H) / 1000.0
+          : (dt === 'truss'
+            ? (p.H - Math.max(15.0, 18.8 * (p.H / 175.5))) / 1000.0
+            : (dt === 'topology' ? (p.H - Math.max(22.0, 25.0 * (p.H / 150.0))) / 1000.0 : (0.757 * p.H) / 1000.0))));
     const pullN = Math.round(p.momentNm / Math.max(0.05, topArmM));
     document.getElementById('kpiAnchor').textContent = pullN + ' N (~' + Math.round(pullN / 9.81) + ' kg)';
 
@@ -2823,7 +2951,7 @@
     document.getElementById('slLayer').textContent = lhS.toFixed(2) + ' mm • ' + activeTb + ' Top/Bot';
     document.getElementById('slTemp').textContent = sel.temp;
     document.getElementById('slFan').textContent = tr('slFanLbl') + ': ' + sel.fan;
-    const tipKey = p.designType === 'compact' ? 'slicerTipCompact' : (p.designType === 'topology' ? 'slicerTipTopo' : 'slicerTip');
+    const tipKey = DESIGN_UI_KEYS[normalizeDesignType(p.designType)].tip;
     document.getElementById('slicerAdviceText').textContent = tr(tipKey, { mat: sel.name });
 
     const okCount = rows.filter(r => r.safePayloadKg >= p.targetLoadKg).length;
@@ -3087,7 +3215,7 @@
       }
 
       const sideBase = p.sideMode === 'pair' ? 'LR_Paar' : (p.mirrorZ ? 'R' : 'L');
-      const designPrefix = p.designType === 'compact' ? 'kompakt_topologie_regalhalter_' : (p.designType === 'topology' ? 'topologie_regalhalter_' : 'bionischer_regalhalter_');
+      const designPrefix = DESIGN_UI_KEYS[normalizeDesignType(p.designType)].prefix;
       const pairBase = designPrefix + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sanitizeFilenamePart(Math.round(p.targetLoadKg)) + 'kg';
       const base = designPrefix + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sideBase + '_' + sanitizeFilenamePart(Math.round(p.targetLoadKg)) + 'kg';
 

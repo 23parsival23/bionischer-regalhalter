@@ -146,8 +146,20 @@ impl BracketParams {
         self.design_type.trim().eq_ignore_ascii_case("compact")
     }
 
+    pub fn is_genarch(&self) -> bool {
+        self.design_type.trim().eq_ignore_ascii_case("genarch")
+    }
+
+    pub fn is_brace(&self) -> bool {
+        self.design_type.trim().eq_ignore_ascii_case("brace")
+    }
+
+    pub fn is_truss(&self) -> bool {
+        self.design_type.trim().eq_ignore_ascii_case("truss")
+    }
+
     pub fn compute_adaptive(&mut self) {
-        self.shelf_depth_mm = clamp_f64(self.shelf_depth_mm, 120.0, 600.0, 300.0);
+        self.shelf_depth_mm = clamp_f64(self.shelf_depth_mm, 100.0, 600.0, 300.0);
         self.target_load_kg = clamp_f64(self.target_load_kg, 0.5, 30000.0, 50.0);
         self.bracket_count = self.bracket_count.clamp(2, 12);
         self.beef_scale = if self.beef_scale <= 0.0 {
@@ -176,6 +188,42 @@ impl BracketParams {
             self.b_flange = bf_raw.round().max(42.0);
             self.t_plate = ((5.2 * (self.l / 125.0).powf(0.42) * self.load_scale.powf(0.30))
                 .clamp(5.0, 10.5)
+                * 10.0)
+                .round()
+                / 10.0;
+        } else if self.is_genarch() {
+            self.h = (self.l * (128.0 / 105.0)).round();
+            self.b = (30.0 * self.size_scale.powf(0.55) * self.load_scale.powf(0.45))
+                .clamp(22.0, 44.0)
+                .round();
+            let bf_raw = 45.6 * (self.l / 105.0).powf(0.35) * self.load_scale.powf(0.25);
+            self.b_flange = bf_raw.round().max(44.0);
+            self.t_plate = ((5.5 * (self.l / 105.0).powf(0.42) * self.load_scale.powf(0.30))
+                .clamp(5.0, 10.5)
+                * 10.0)
+                .round()
+                / 10.0;
+        } else if self.is_brace() {
+            self.h = self.l;
+            self.b = (30.0 * self.size_scale.powf(0.55) * self.load_scale.powf(0.45))
+                .clamp(22.0, 44.0)
+                .round();
+            let bf_raw = 40.0 * (self.l / 240.0).powf(0.55) * self.load_scale.powf(0.25);
+            self.b_flange = bf_raw.round().clamp(28.0, 54.0);
+            self.t_plate = ((24.0 * (self.l / 240.0).powf(0.65) * self.load_scale.powf(0.22))
+                .clamp(12.0, 28.0)
+                * 10.0)
+                .round()
+                / 10.0;
+        } else if self.is_truss() {
+            self.h = (self.l * (175.5 / 170.0)).round();
+            self.b = (28.0 * self.size_scale.powf(0.50) * self.load_scale.powf(0.40))
+                .clamp(22.0, 44.0)
+                .round();
+            let bf_raw = 30.0 * (self.l / 170.0).powf(0.45) * self.load_scale.powf(0.25);
+            self.b_flange = bf_raw.round().clamp(26.0, 44.0);
+            self.t_plate = ((5.5 * (self.l / 170.0).powf(0.42) * self.load_scale.powf(0.28))
+                .clamp(5.0, 9.5)
                 * 10.0)
                 .round()
                 / 10.0;
@@ -324,6 +372,15 @@ impl True3DBionicField {
 
         if self.params.is_compact() {
             return self.build_compact_grid(step);
+        }
+        if self.params.is_genarch() {
+            return self.build_genarch_grid(step);
+        }
+        if self.params.is_brace() {
+            return self.build_brace_grid(step);
+        }
+        if self.params.is_truss() {
+            return self.build_truss_grid(step);
         }
         if self.params.is_topology() {
             return self.build_topology_grid(step);
@@ -1318,6 +1375,626 @@ impl True3DBionicField {
             step,
         })
     }
+
+    fn build_genarch_grid(&self, step: f64) -> Result<Grid3D, String> {
+        let p = &self.params;
+        let l = p.l;
+        let h = p.h;
+        let b_flange = p.b_flange;
+        let mirror_z = p.mirror_z;
+        let hw_flange = b_flange * 0.5;
+        let sx = l / 105.0;
+        let sy = h / 128.0;
+        let sz = hw_flange / 22.8;
+        let r_scale = sx.powf(0.60) * p.load_scale.powf(0.32);
+        let r_clear_gen = (p.wall_screw_d.max(p.shelf_screw_d) * 0.85 + 3.0).max(6.8);
+
+        let min_x = -2.2_f64;
+        let max_x = l + 2.2;
+        let min_y = -2.2_f64;
+        let max_y = h + 2.2;
+        let min_z = -2.2_f64;
+        let max_z = b_flange + 2.2;
+
+        let nx = ((max_x - min_x) / step).ceil() as usize + 1;
+        let ny = ((max_y - min_y) / step).ceil() as usize + 1;
+        let nz = ((max_z - min_z) / step).ceil() as usize + 1;
+
+        let n2d = nx
+            .checked_mul(ny)
+            .ok_or_else(|| "2D grid size overflow".to_string())?;
+        let total_voxels = n2d
+            .checked_mul(nz)
+            .ok_or_else(|| "3D voxel grid size overflow".to_string())?;
+        if total_voxels == 0 || total_voxels > MAX_VOXELS {
+            return Err(format!(
+                "Voxel grid ({total_voxels}) exceeds safe memory budget of {MAX_VOXELS} voxels."
+            ));
+        }
+
+        let k_node = 7.8 * sx;
+        let k_sym = 7.2 * r_scale;
+        let k_root = 7.5 * sx;
+        let r_edge = (p.t_plate * 0.30).min(1.4 * sx);
+        let r_corner = (hw_flange * 0.26).min((4.5 * sx).max(3.5));
+
+        let wall_top_y = 103.0 * sy;
+        let shelf_start_x = 22.6 * sx;
+        let shelf_mid_x = (shelf_start_x + l) * 0.5;
+        let shelf_half_x = (l - shelf_start_x) * 0.5;
+
+        let r_wall_shaft = (p.wall_screw_d + 0.4) * 0.5;
+        let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
+        let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
+        let r_shelf_head = (p.shelf_screw_d * 2.0 + 0.8) * 0.5;
+
+        let z_edge_w = (r_wall_head + 2.4).max(7.5);
+        let y_top_w = (wall_top_y - (r_wall_head + 2.4).max(7.5)).min(92.5 * sy);
+        let y_bot_w = (7.5 * sy).max(r_wall_head + 2.2);
+        let wall_holes = [
+            (y_top_w, z_edge_w),
+            (y_top_w, b_flange - z_edge_w),
+            (y_bot_w, hw_flange),
+        ];
+
+        let z_edge_s = (r_shelf_head + 2.4).max(7.5);
+        let x_rear_s = shelf_start_x + (10.0 * sx).max(r_shelf_head + 2.4);
+        let x_front_s = (l - (r_shelf_head + 2.2)).min(97.6 * sx);
+        let shelf_holes = [
+            (x_rear_s, z_edge_s),
+            (x_rear_s, b_flange - z_edge_s),
+            (x_front_s, hw_flange),
+        ];
+
+        let segs: Vec<TopoSeg> = GENARCH_RAW_SEGS
+            .iter()
+            .enumerate()
+            .map(|(idx, s)| {
+                let ra = s[3] * r_scale;
+                let rb = s[7] * r_scale;
+                let az_raw = s[2] * sz;
+                let bz_raw = s[6] * sz;
+                let az = if s[2] >= 11.5 {
+                    az_raw.max(r_clear_gen + ra * 0.85).min(hw_flange - ra - 0.3)
+                } else {
+                    az_raw
+                };
+                let bz = if s[6] >= 11.5 {
+                    bz_raw.max(r_clear_gen + rb * 0.85).min(hw_flange - rb - 0.3)
+                } else {
+                    bz_raw
+                };
+                let ax = s[0] * sx;
+                let ay = s[1] * sy;
+                let bx = s[4] * sx;
+                let by = s[5] * sy;
+                let pad = ra.max(rb) + k_node + k_root + 2.5;
+                let grp = if idx < 7 { 0 } else if idx < 11 { 1 } else { 2 };
+                TopoSeg {
+                    grp,
+                    ax,
+                    ay,
+                    az,
+                    ra,
+                    bx,
+                    by,
+                    bz,
+                    rb,
+                    min_x: ax.min(bx) - pad,
+                    max_x: ax.max(bx) + pad,
+                    min_y: ay.min(by) - pad,
+                    max_y: ay.max(by) + pad,
+                }
+            })
+            .collect();
+
+        let mut seg_mask = vec![0_u16; n2d];
+        seg_mask
+            .par_chunks_mut(nx)
+            .enumerate()
+            .for_each(|(iy, m_row)| {
+                let y = min_y + (iy as f64) * step;
+                for ix in 0..nx {
+                    let x = min_x + (ix as f64) * step;
+                    let mut mask = 0_u16;
+                    for (s_idx, g) in segs.iter().enumerate() {
+                        if x >= g.min_x && x <= g.max_x && y >= g.min_y && y <= g.max_y {
+                            mask |= 1_u16 << s_idx;
+                        }
+                    }
+                    m_row[ix] = mask;
+                }
+            });
+
+        let mut data = vec![0.0_f32; total_voxels];
+        data.par_chunks_mut(n2d)
+            .enumerate()
+            .for_each(|(iz, slice)| {
+                let z_shift = min_z + (iz as f64) * step;
+                let z_local = if mirror_z { b_flange - z_shift } else { z_shift };
+                let abs_z_flange = (z_local - hw_flange).abs();
+
+                for iy in 0..ny {
+                    let y = min_y + (iy as f64) * step;
+                    let d_wall_yz = sd_rounded_box_2d(
+                        y - wall_top_y * 0.5,
+                        abs_z_flange,
+                        wall_top_y * 0.5,
+                        hw_flange,
+                        r_corner,
+                    );
+                    let d_shelf_y = ((h - p.t_plate) - y).max(y - h);
+                    let row2 = iy * nx;
+
+                    for ix in 0..nx {
+                        let x = min_x + (ix as f64) * step;
+                        let i2 = row2 + ix;
+
+                        let d_wall_x = (-x).max(x - p.t_plate);
+                        let qw1 = d_wall_x + r_edge;
+                        let qw2 = d_wall_yz + r_edge;
+                        let d_wall_plate = (qw1.max(0.0) * qw1.max(0.0)
+                            + qw2.max(0.0) * qw2.max(0.0))
+                        .sqrt()
+                            + qw1.max(qw2).min(0.0)
+                            - r_edge;
+
+                        let d_shelf_xz = sd_rounded_box_2d(
+                            x - shelf_mid_x,
+                            abs_z_flange,
+                            shelf_half_x,
+                            hw_flange,
+                            r_corner,
+                        );
+                        let qs1 = d_shelf_y + r_edge;
+                        let qs2 = d_shelf_xz + r_edge;
+                        let d_shelf_plate = (qs1.max(0.0) * qs1.max(0.0)
+                            + qs2.max(0.0) * qs2.max(0.0))
+                        .sqrt()
+                            + qs1.max(qs2).min(0.0)
+                            - r_edge;
+
+                        let d_flanges = d_wall_plate.min(d_shelf_plate);
+                        let mask = seg_mask[i2];
+                        let mut d_solid = d_flanges;
+                        if mask != 0 {
+                            let mut g0p = 1e6_f64;
+                            let mut g0m = 1e6_f64;
+                            let mut g1p = 1e6_f64;
+                            let mut g1m = 1e6_f64;
+                            let mut g2 = 1e6_f64;
+                            for (s_idx, g) in segs.iter().enumerate() {
+                                if (mask & (1_u16 << s_idx)) == 0 {
+                                    continue;
+                                }
+                                let dp = sd_tapered_capsule_3d(
+                                    x, y, abs_z_flange, g.ax, g.ay, g.az, g.ra, g.bx, g.by, g.bz, g.rb,
+                                );
+                                let dm = sd_tapered_capsule_3d(
+                                    x, y, -abs_z_flange, g.ax, g.ay, g.az, g.ra, g.bx, g.by, g.bz, g.rb,
+                                );
+                                if g.grp == 0 {
+                                    g0p = g0p.min(dp);
+                                    g0m = g0m.min(dm);
+                                } else if g.grp == 1 {
+                                    g1p = g1p.min(dp);
+                                    g1m = g1m.min(dm);
+                                } else {
+                                    g2 = g2.min(dp.min(dm));
+                                }
+                            }
+                            let mut d_truss = if g0p < 1e5 {
+                                smin_cubic(g0p, g0m, k_sym)
+                            } else {
+                                1e6
+                            };
+                            if g1p < 1e5 {
+                                let d_g1 = smin_cubic(g1p, g1m, k_sym);
+                                d_truss = if d_truss > 1e5 {
+                                    d_g1
+                                } else {
+                                    smin_cubic(d_truss, d_g1, k_node)
+                                };
+                            }
+                            if g2 < 1e5 {
+                                d_truss = if d_truss > 1e5 {
+                                    g2
+                                } else {
+                                    smin_cubic(d_truss, g2, k_node)
+                                };
+                            }
+                            if d_truss < 1e5 {
+                                d_solid = smin_cubic(d_flanges, d_truss, k_root);
+                            }
+                        }
+
+                        d_solid = d_solid.max((-x).max((y - h).max(abs_z_flange - hw_flange)));
+
+                        if x < p.t_plate + 16.0 && y <= wall_top_y + 2.0 {
+                            let cone_start_w = (p.t_plate - (r_wall_head - r_wall_shaft)).max(1.6);
+                            for &(hy, hz) in &wall_holes {
+                                let dy = y - hy;
+                                if dy.abs() > r_wall_head + 1.5 {
+                                    continue;
+                                }
+                                let dz = z_local - hz;
+                                if dz.abs() > r_wall_head + 1.5 {
+                                    continue;
+                                }
+                                let r = (dy * dy + dz * dz).sqrt();
+                                let r_prof = if x < cone_start_w {
+                                    r_wall_shaft
+                                } else if x < p.t_plate + 0.1 {
+                                    r_wall_shaft + (x - cone_start_w)
+                                } else {
+                                    r_wall_head + 0.4
+                                };
+                                let d_hole = (r - r_prof).max(x - (p.t_plate + 14.0));
+                                d_solid = d_solid.max(-d_hole);
+                            }
+                        }
+
+                        if y > h - p.t_plate - 16.0 && x >= shelf_start_x - 2.0 {
+                            let depth = h - y;
+                            let cone_start_s = (p.t_plate - (r_shelf_head - r_shelf_shaft)).max(1.6);
+                            for &(hx, hz) in &shelf_holes {
+                                let dx = x - hx;
+                                if dx.abs() > r_shelf_head + 1.5 {
+                                    continue;
+                                }
+                                let dz = z_local - hz;
+                                if dz.abs() > r_shelf_head + 1.5 {
+                                    continue;
+                                }
+                                let r = (dx * dx + dz * dz).sqrt();
+                                let r_prof = if depth < cone_start_s {
+                                    r_shelf_shaft
+                                } else if depth < p.t_plate + 0.1 {
+                                    r_shelf_shaft + (depth - cone_start_s)
+                                } else {
+                                    r_shelf_head + 0.4
+                                };
+                                let d_hole = (r - r_prof).max(depth - (p.t_plate + 14.0));
+                                d_solid = d_solid.max(-d_hole);
+                            }
+                        }
+
+                        slice[i2] = d_solid as f32;
+                    }
+                }
+            });
+
+        Ok(Grid3D {
+            data,
+            nx,
+            ny,
+            nz,
+            min_x,
+            min_y,
+            min_z,
+            step,
+        })
+    }
+
+    fn build_brace_grid(&self, step: f64) -> Result<Grid3D, String> {
+        let p = &self.params;
+        let l = p.l;
+        let h = p.h;
+        let b_flange = p.b_flange;
+        let mirror_z = p.mirror_z;
+        let hw_flange = b_flange * 0.5;
+
+        let min_x = -2.2_f64;
+        let max_x = l + 2.2;
+        let min_y = -2.2_f64;
+        let max_y = h + 2.2;
+        let min_z = -2.2_f64;
+        let max_z = b_flange + 2.2;
+
+        let nx = ((max_x - min_x) / step).ceil() as usize + 1;
+        let ny = ((max_y - min_y) / step).ceil() as usize + 1;
+        let nz = ((max_z - min_z) / step).ceil() as usize + 1;
+
+        let n2d = nx
+            .checked_mul(ny)
+            .ok_or_else(|| "2D grid size overflow".to_string())?;
+        let total_voxels = n2d
+            .checked_mul(nz)
+            .ok_or_else(|| "3D voxel grid size overflow".to_string())?;
+        if total_voxels == 0 || total_voxels > MAX_VOXELS {
+            return Err(format!(
+                "Voxel grid ({total_voxels}) exceeds safe memory budget of {MAX_VOXELS} voxels."
+            ));
+        }
+
+        let inv_sqrt2 = 0.70710678_f64;
+        let ch = (b_flange * 0.12).min(p.t_plate * 0.22).min(4.5 * (l / 240.0));
+        let brace_scale = p.load_scale.powf(0.22).clamp(0.85, 1.30);
+        let s_mid = 0.742 * l;
+        let half_diag = 0.075 * l * brace_scale;
+        let s_in = s_mid - half_diag;
+        let s_out = s_mid + half_diag;
+
+        let r_wall_shaft = (p.wall_screw_d + 0.4) * 0.5;
+        let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
+        let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
+        let r_shelf_head = (p.shelf_screw_d * 2.0 + 0.8) * 0.5;
+        let r_cb_w = (r_wall_head * 1.12).max(p.wall_screw_d * 1.35);
+        let r_cb_s = (r_shelf_head * 1.12).max(p.shelf_screw_d * 1.35);
+        let depth_through_w = (p.t_plate * 0.42).max(4.0);
+        let depth_through_s = (p.t_plate * 0.42).max(4.0);
+        let wall_y = [0.748 * h, 0.165 * h];
+        let shelf_x = [0.334 * l, 0.876 * l];
+
+        let mut data = vec![0.0_f32; total_voxels];
+        data.par_chunks_mut(n2d)
+            .enumerate()
+            .for_each(|(iz, slice)| {
+                let z_shift = min_z + (iz as f64) * step;
+                let z_local = if mirror_z { b_flange - z_shift } else { z_shift };
+                let abs_z = (z_local - hw_flange).abs();
+                let dz = z_local - hw_flange;
+
+                for iy in 0..ny {
+                    let y = min_y + (iy as f64) * step;
+                    let d = h - y;
+                    let row2 = iy * nx;
+
+                    for ix in 0..nx {
+                        let x = min_x + (ix as f64) * step;
+
+                        let mut d_w = (-x).max(x - p.t_plate).max(-y).max(y - h).max(abs_z - hw_flange);
+                        let ch_w = ((x - (p.t_plate - ch)) + (abs_z - (hw_flange - ch)) - ch) * inv_sqrt2;
+                        if ch_w > d_w {
+                            d_w = ch_w;
+                        }
+
+                        let mut d_s = (-x).max(x - l).max((h - p.t_plate) - y).max(y - h).max(abs_z - hw_flange);
+                        let ch_s = (((h - p.t_plate + ch) - y) + (abs_z - (hw_flange - ch)) - ch) * inv_sqrt2;
+                        if ch_s > d_s {
+                            d_s = ch_s;
+                        }
+
+                        let s_diag = x + d;
+                        let mut d_b = ((s_in - s_diag) * inv_sqrt2)
+                            .max((s_diag - s_out) * inv_sqrt2)
+                            .max(-x)
+                            .max(-d)
+                            .max(x - l)
+                            .max(d - h)
+                            .max(abs_z - hw_flange);
+                        let ch_b = (((s_diag - (s_out - ch * 1.41421356)) * inv_sqrt2) + (abs_z - (hw_flange - ch)) - ch) * inv_sqrt2;
+                        if ch_b > d_b {
+                            d_b = ch_b;
+                        }
+
+                        let mut d_solid = smin_cubic(smin_cubic(d_w, d_s, 2.2), d_b, 2.2);
+                        d_solid = d_solid.max(-x).max(x - l).max(-y).max(y - h).max(abs_z - hw_flange);
+
+                        if x < p.t_plate + 8.0 && dz.abs() <= r_cb_w + 1.5 {
+                            for &hy in &wall_y {
+                                let dy = y - hy;
+                                if dy.abs() > r_cb_w + 1.5 {
+                                    continue;
+                                }
+                                let r = (dy * dy + dz * dz).sqrt();
+                                let r_prof = if x < depth_through_w { r_wall_shaft } else { r_cb_w };
+                                let d_hole = (r - r_prof).max(x - (p.t_plate + 8.0));
+                                d_solid = d_solid.max(-d_hole);
+                            }
+                        }
+
+                        if y > h - p.t_plate - 8.0 && dz.abs() <= r_cb_s + 1.5 {
+                            let depth = h - y;
+                            for &hx in &shelf_x {
+                                let dx = x - hx;
+                                if dx.abs() > r_cb_s + 1.5 {
+                                    continue;
+                                }
+                                let r = (dx * dx + dz * dz).sqrt();
+                                let r_prof = if depth < depth_through_s { r_shelf_shaft } else { r_cb_s };
+                                let d_hole = (r - r_prof).max(depth - (p.t_plate + 8.0));
+                                d_solid = d_solid.max(-d_hole);
+                            }
+                        }
+
+                        slice[row2 + ix] = d_solid as f32;
+                    }
+                }
+            });
+
+        Ok(Grid3D {
+            data,
+            nx,
+            ny,
+            nz,
+            min_x,
+            min_y,
+            min_z,
+            step,
+        })
+    }
+
+    fn build_truss_grid(&self, step: f64) -> Result<Grid3D, String> {
+        let p = &self.params;
+        let l = p.l;
+        let h = p.h;
+        let b_flange = p.b_flange;
+        let mirror_z = p.mirror_z;
+        let hw_flange = b_flange * 0.5;
+
+        let min_x = -2.2_f64;
+        let max_x = l + 2.2;
+        let min_y = -2.2_f64;
+        let max_y = h + 2.2;
+        let min_z = -2.2_f64;
+        let max_z = b_flange + 2.2;
+
+        let nx = ((max_x - min_x) / step).ceil() as usize + 1;
+        let ny = ((max_y - min_y) / step).ceil() as usize + 1;
+        let nz = ((max_z - min_z) / step).ceil() as usize + 1;
+
+        let n2d = nx
+            .checked_mul(ny)
+            .ok_or_else(|| "2D grid size overflow".to_string())?;
+        let total_voxels = n2d
+            .checked_mul(nz)
+            .ok_or_else(|| "3D voxel grid size overflow".to_string())?;
+        if total_voxels == 0 || total_voxels > MAX_VOXELS {
+            return Err(format!(
+                "Voxel grid ({total_voxels}) exceeds safe memory budget of {MAX_VOXELS} voxels."
+            ));
+        }
+
+        let inv_sqrt2 = 0.70710678_f64;
+        let sc_f = l / 170.0;
+        let rib_half = (2.75 * sc_f.powf(0.55) * p.load_scale.powf(0.30)).max(2.3);
+        let k_fil = (3.6 * sc_f).max(2.4);
+        let r_edge = (hw_flange * 0.08).min(0.65);
+
+        let r_wall_shaft = (p.wall_screw_d + 0.4) * 0.5;
+        let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
+        let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
+        let r_shelf_head = (p.shelf_screw_d * 2.0 + 0.8) * 0.5;
+
+        let y_top_w = h - (18.8 * (h / 175.5)).max(15.0);
+        let y_bot_w = (h - 165.5 * (h / 175.5)).max((r_wall_head + 1.8).max(6.5));
+        let wall_y = [y_top_w, y_bot_w];
+
+        let x_rear_s = (20.1 * sc_f).max(16.0);
+        let x_front_s = (160.1 * sc_f).min(l - (r_shelf_head + 1.8).max(6.5));
+        let shelf_x = [x_rear_s, x_front_s];
+
+        let r_access_w = (r_wall_head + 0.8).max(5.0);
+        let r_access_s = (r_shelf_head + 0.8).max(5.0);
+
+        let mut rib_2d = vec![0.0_f32; n2d];
+        rib_2d.par_chunks_mut(nx).enumerate().for_each(|(iy, row)| {
+            let y = min_y + (iy as f64) * step;
+            let d = h - y;
+            for ix in 0..nx {
+                let u = min_x + (ix as f64) * step;
+                let s_plus_d = u + d;
+
+                let d_wall_tip = sd_box_2d(u - p.t_plate * 0.5, d - h * 0.5, p.t_plate * 0.5, h * 0.5);
+                let d_shelf_tip = sd_box_2d(u - l * 0.5, d - p.t_plate * 0.5, l * 0.5, p.t_plate * 0.5);
+                let d_tri_core = (-u).max(-d).max((s_plus_d - 0.922 * l) * inv_sqrt2);
+                let d_tri_2d = smin_cubic(smin_cubic(d_wall_tip, d_shelf_tip, k_fil), d_tri_core, k_fil * 1.2)
+                    .max(-u)
+                    .max(u - l)
+                    .max(-d)
+                    .max(d - h);
+
+                let d_bar_wall = (-u).max(u - p.t_plate).max(-d).max(d - h);
+                let d_bar_shelf = (-d).max(d - p.t_plate).max(-u).max(u - l);
+                let d_diag_outer = ((s_plus_d - 0.906 * l).abs() * inv_sqrt2 - rib_half).max(-u).max(-d);
+                let d_diag_mid = ((s_plus_d - 0.618 * l).abs() * inv_sqrt2 - rib_half).max(-u).max(-d);
+                let d_diag_in = ((s_plus_d - 0.324 * l).abs() * inv_sqrt2 - rib_half).max(-u).max(-d);
+                let d_spine = ((u - d).abs() * inv_sqrt2 - rib_half * 1.08)
+                    .max((0.324 * l - s_plus_d) * inv_sqrt2)
+                    .max((s_plus_d - 0.906 * l) * inv_sqrt2);
+
+                let mut d_rib = smin_cubic(d_bar_wall, d_bar_shelf, k_fil);
+                d_rib = smin_cubic(d_rib, d_diag_outer, k_fil);
+                d_rib = smin_cubic(d_rib, d_diag_mid, k_fil);
+                d_rib = smin_cubic(d_rib, d_diag_in, k_fil);
+                d_rib = smin_cubic(d_rib, d_spine, k_fil);
+                row[ix] = d_rib.max(d_tri_2d) as f32;
+            }
+        });
+
+        let mut data = vec![0.0_f32; total_voxels];
+        data.par_chunks_mut(n2d)
+            .enumerate()
+            .for_each(|(iz, slice)| {
+                let z_shift = min_z + (iz as f64) * step;
+                let z_local = if mirror_z { b_flange - z_shift } else { z_shift };
+                let abs_z = (z_local - hw_flange).abs();
+                let dz = z_local - hw_flange;
+                let d_z = abs_z - hw_flange;
+
+                for iy in 0..ny {
+                    let y = min_y + (iy as f64) * step;
+                    let row2 = iy * nx;
+
+                    for ix in 0..nx {
+                        let x = min_x + (ix as f64) * step;
+                        let d2 = rib_2d[row2 + ix] as f64;
+                        let q1 = d2 + r_edge;
+                        let q2 = d_z + r_edge;
+                        let mut d_solid = (q1.max(0.0) * q1.max(0.0) + q2.max(0.0) * q2.max(0.0)).sqrt()
+                            + q1.max(q2).min(0.0)
+                            - r_edge;
+
+                        if x < p.t_plate + 14.0 && dz.abs() <= r_wall_head + 1.5 {
+                            let cone_start_w = (p.t_plate - (r_wall_head - r_wall_shaft)).max(1.5);
+                            for &hy in &wall_y {
+                                let dy = y - hy;
+                                if dy.abs() > r_wall_head + 1.5 {
+                                    continue;
+                                }
+                                let r = (dy * dy + dz * dz).sqrt();
+                                let r_prof = if x < cone_start_w {
+                                    r_wall_shaft
+                                } else if x < p.t_plate + 0.1 {
+                                    r_wall_shaft + (x - cone_start_w)
+                                } else {
+                                    r_wall_head + 0.4
+                                };
+                                let d_hole = (r - r_prof).max(x - (p.t_plate + 12.0));
+                                d_solid = d_solid.max(-d_hole);
+                            }
+                        }
+
+                        if x > p.t_plate - 0.3 && (y - y_top_w).abs() <= r_access_w + 1.5 && dz.abs() <= r_access_w + 1.5 {
+                            let r_acc = ((y - y_top_w) * (y - y_top_w) + dz * dz).sqrt();
+                            let d_acc = (r_acc - r_access_w).max((p.t_plate - 0.3) - x).max(x - (l + 4.0));
+                            d_solid = d_solid.max(-d_acc);
+                        }
+
+                        if y > h - p.t_plate - 14.0 && dz.abs() <= r_shelf_head + 1.5 {
+                            let depth = h - y;
+                            let cone_start_s = (p.t_plate - (r_shelf_head - r_shelf_shaft)).max(1.5);
+                            for &hx in &shelf_x {
+                                let dx = x - hx;
+                                if dx.abs() > r_shelf_head + 1.5 {
+                                    continue;
+                                }
+                                let r = (dx * dx + dz * dz).sqrt();
+                                let r_prof = if depth < cone_start_s {
+                                    r_shelf_shaft
+                                } else if depth < p.t_plate + 0.1 {
+                                    r_shelf_shaft + (depth - cone_start_s)
+                                } else {
+                                    r_shelf_head + 0.4
+                                };
+                                let d_hole = (r - r_prof).max(depth - (p.t_plate + 12.0));
+                                d_solid = d_solid.max(-d_hole);
+                            }
+                        }
+
+                        if y < h - p.t_plate + 0.3 && (x - x_rear_s).abs() <= r_access_s + 1.5 && dz.abs() <= r_access_s + 1.5 {
+                            let r_acc_s = ((x - x_rear_s) * (x - x_rear_s) + dz * dz).sqrt();
+                            let d_acc_s = (r_acc_s - r_access_s).max(y - (h - p.t_plate + 0.3)).max(-4.0 - y);
+                            d_solid = d_solid.max(-d_acc_s);
+                        }
+
+                        slice[row2 + ix] = d_solid as f32;
+                    }
+                }
+            });
+
+        Ok(Grid3D {
+            data,
+            nx,
+            ny,
+            nz,
+            min_x,
+            min_y,
+            min_z,
+            step,
+        })
+    }
 }
 
 struct TopoSeg {
@@ -1347,6 +2024,29 @@ const COMPACT_RAW_SEGS: [[f64; 8]; 9] = [
     [ 84.0, 100.0,  8.6, 2.8,   97.0, 121.0,  9.6, 3.0],
     [  4.0,  90.5,  4.5, 3.3,   20.0,  92.0,  2.0, 2.9],
 ];
+
+const GENARCH_RAW_SEGS: [[f64; 8]; 13] = [
+    [  4.5,  13.0, 15.0, 5.8,   21.0,  26.0,  8.5, 6.8],
+    [ 21.0,  26.0,  8.5, 6.8,   35.0,  38.0,  2.5, 8.2],
+    [ 35.0,  38.0,  2.5, 8.2,   48.0,  58.0, 10.5, 8.2],
+    [ 48.0,  58.0, 10.5, 8.2,   60.0,  84.0, 14.0, 8.4],
+    [ 60.0,  84.0, 14.0, 8.4,   73.0, 110.0, 13.8, 8.6],
+    [ 73.0, 110.0, 13.8, 8.6,   82.0, 124.0, 10.5, 7.6],
+    [ 60.0,  84.0, 14.0, 8.4,   64.0, 124.0, 16.5, 7.2],
+    [  4.5,  99.0, 10.2, 5.6,   17.0, 114.0, 10.8, 6.4],
+    [ 17.0, 114.0, 10.8, 6.4,   33.0, 124.0,  8.2, 6.8],
+    [ 29.0, 118.0,  6.5, 6.8,   43.0,  94.0,  3.2, 7.6],
+    [ 43.0,  94.0,  3.2, 7.6,   52.0,  72.0,  9.2, 6.8],
+    [  4.0,  74.0,  9.2, 4.2,   45.0,  72.0, 10.2, 4.6],
+    [  4.0,  43.0,  9.2, 4.0,   32.0,  41.0,  7.5, 4.4],
+];
+
+#[inline]
+fn sd_box_2d(px: f64, py: f64, hx: f64, hy: f64) -> f64 {
+    let qx = px.abs() - hx;
+    let qy = py.abs() - hy;
+    (qx.max(0.0) * qx.max(0.0) + qy.max(0.0) * qy.max(0.0)).sqrt() + qx.max(qy).min(0.0)
+}
 
 const TOPO_RAW_SEGS: [[f64; 8]; 13] = [
     [  4.5,  17.5, 13.0, 4.80,   24.0,  31.0, 10.2, 4.80],
