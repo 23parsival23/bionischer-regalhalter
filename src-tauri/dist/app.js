@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v2.6 • Offline PWA • 42 mm Offset-Flansch • L / R / Paar",
-      appBadgeDesktop: "v2.6 Desktop • Rust 3D • 42 mm Offset-Flansch",
+      appBadge: "v2.7 • Offline PWA • 2 Designs • L / R / Paar",
+      appBadgeDesktop: "v2.7 Desktop • Rust 3D • 2 Designs",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -58,19 +58,29 @@
       sideBtnR: "Rechts (R)",
       sideBtnPair: "Paar (L+R)",
       lblBeef: "Bionik-Strebenstärke",
+      designLbl: "Design-Variante",
+      optDesignA: "Design A: Organisch (Rundstreben)",
+      optDesignB: "Design B: Topologie-Fachwerk (3D-Gabel)",
+      desATitle: "A: Organische Rundstreben",
+      desASub: "42 mm Offset • 3+2 Löcher",
+      desBTitle: "B: Topologie-Fachwerk",
+      desBSub: "3D-Gabelstreben • 2+2 Kanal",
       lblWallScrew: "3× Wandschrauben-Ø (fix)",
+      lblWallScrewTopo: "2× Wandschrauben-Ø (fix)",
       lblShelfScrew: "2× Holzschrauben-Ø (fix)",
       tabSingle: "3D-Einzelhalter",
       tabAssembly: "Regal-Montage",
       tabBed: "FDM-Drucklage",
       resetCam: "Kamera zentrieren",
       screwOverlay: "3× Wand (Ø {w}, seitl. +{off} mm) • 2× Brett (Ø {s})",
+      screwOverlayTopo: "2× Wand (Ø {w}, Kanal frei) • 2× Brett (Ø {s})",
       orbitHint: "Dreiecke • Ziehen: 3D-Ansicht drehen",
       kpi1: "Halter-Maße (L×H×Flansch)",
       kpi2: "Biegemoment / Halter",
       kpi3: "Zugkraft oberer Dübel",
       kpi4: "Befestigungs-Bohrungen",
       holesVal: "3× Wand (seitlich) / 2× Brett",
+      holesValTopo: "2× Wand (Kanal) / 2× Brett",
       sec2Title: "2. Empfohlene FDM-Druckereinstellungen",
       sec2Sub: "Abgestimmt auf die echte 3D-T-Flansch- & Rundstreben-Bionik – klicken Sie in der Tabelle auf ein Material",
       sl1: "Drucklage", slOrient: "Seitenlage (X/Y-Bahnen)", sl1Sub: "Max. Faser-Zugfestigkeit",
@@ -80,6 +90,7 @@
       sl5: "Düse / Heizbett", slFanLbl: "Lüfter",
       sl6: "Stützstruktur", slSupport: "Baum-Support (Tree)", sl6Sub: "Nur auf Druckbett (~8 g)",
       slicerTip: "Druck-Empfehlung ({mat}): Da die runden bionischen Streben wie im Vorbild mittig auf dem 30-mm-T-Flansch sitzen, ergibt Seitenlage mit aktiviertem Baum-Support (Tree Support nur vom Druckbett) endlose X/Y-Perimeter entlang Zuggurt & Druckbogen. Alternativ komplett stützfrei: Wandplatte flach aufs Druckbett legen (reduziert maximale Zuglast um ca. 30 %).",
+      slicerTipTopo: "Druck-Empfehlung Topologie ({mat}): Im Fachwerk-Design laufen die 3D-Gabelstreben räumlich zusammen. Seitenlage mit Baum-Support (nur auf Druckbett) richtet alle X/Y-Perimeter exakt entlang von Druckgurt und V-Zugstreben aus. Die 2×2 zentrischen Bohrungen behalten ≥ 14 mm freien Schraubkanal.",
       sec3Title: "3. Tabellarische Traglast-Abschätzung nach Druckmaterial (Gesamtregal)",
       sec3Sub: "Sichere Dauer-Traglast des Regals inkl. Kriechfaktor (Creep), Knickprüfung der runden Hauptstrebe & Sicherheitsfaktor SF = 2,5",
       matSummaryOk: "{n} von {tot} Materialien halten {w} kg Dauerlast sicher",
@@ -108,8 +119,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v2.6 • Offline PWA • 42 mm Offset Flange • L / R / Pair",
-      appBadgeDesktop: "v2.6 Desktop • Rust 3D • 42 mm Offset Flange",
+      appBadge: "v2.7 • Offline PWA • 2 Designs • L / R / Pair",
+      appBadgeDesktop: "v2.7 Desktop • Rust 3D • 2 Designs",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -150,19 +161,29 @@
       sideBtnR: "Right (R)",
       sideBtnPair: "Pair (L+R)",
       lblBeef: "Bionic Strut Scale",
+      designLbl: "Design Variant",
+      optDesignA: "Design A: Organic Web (Round Struts)",
+      optDesignB: "Design B: Topology Truss (3D Wishbone)",
+      desATitle: "A: Organic Round Struts",
+      desASub: "42 mm Offset • 3+2 Holes",
+      desBTitle: "B: Topology 3D Truss",
+      desBSub: "3D Wishbone • 2+2 Clear",
       lblWallScrew: "3× Wall Screw Ø (fixed)",
+      lblWallScrewTopo: "2× Wall Screw Ø (fixed)",
       lblShelfScrew: "2× Wood Screw Ø (fixed)",
       tabSingle: "3D Single Bracket",
       tabAssembly: "Shelf Assembly",
       tabBed: "FDM Print Bed",
       resetCam: "Center Camera",
       screwOverlay: "3× Wall (Ø {w}, side +{off} mm) • 2× Shelf (Ø {s})",
+      screwOverlayTopo: "2× Wall (Ø {w}, clear channel) • 2× Shelf (Ø {s})",
       orbitHint: "tris • Drag to orbit 3D view",
       kpi1: "Size (L×H×Flange)",
       kpi2: "Moment / Bracket",
       kpi3: "Top Wall Plug Pull",
       kpi4: "Mounting Holes",
       holesVal: "3× Wall (Side) / 2× Shelf",
+      holesValTopo: "2× Wall (Clear) / 2× Shelf",
       sec2Title: "2. Recommended FDM Printer Settings",
       sec2Sub: "Tuned for true 3D T-flange + round bionic struts – click any filament row below to switch profile",
       sl1: "Orientation", slOrient: "Side-Lying (X/Y Loops)", sl1Sub: "Max tensile strand strength",
@@ -172,6 +193,7 @@
       sl5: "Nozzle / Bed Temp", slFanLbl: "Fan",
       sl6: "Supports", slSupport: "Tree Support (Auto)", sl6Sub: "Build plate only (~8 g)",
       slicerTip: "Print Tip ({mat}): Because the cylindrical bionic struts sit centered on the 30 mm T-straps like the reference design, printing on its side with Tree Supports (build plate only) aligns continuous X/Y filament loops along tension & compression paths.",
+      slicerTipTopo: "Topology Print Tip ({mat}): Printing on its side with Tree Supports (build plate only) aligns continuous X/Y perimeters along the 3D double-wishbone compression arch and inclined tension struts. All 2×2 centered holes retain ≥ 14 mm unobstructed driver clearance.",
       sec3Title: "3. Shelf Load Capacity Estimation by Filament (Total Shelf)",
       sec3Sub: "Safe sustained payload including long-term creep derating, arch buckling check & Safety Factor SF = 2.5",
       matSummaryOk: "{n} of {tot} materials safely hold {w} kg sustained load",
@@ -200,8 +222,8 @@
     },
     es: {
       appTitle: "Estudio de Soporte Biónico",
-      appBadge: "v2.6 • PWA Offline • Brida 42 mm Asimétrica • I / D / Par",
-      appBadgeDesktop: "v2.6 Escritorio • Rust 3D • Brida 42 mm",
+      appBadge: "v2.7 • PWA Offline • 2 Diseños • I / D / Par",
+      appBadgeDesktop: "v2.7 Escritorio • Rust 3D • 2 Diseños",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar .STL",
       dlStlPair: "Par .STL (I+D ZIP)",
@@ -242,19 +264,29 @@
       sideBtnR: "Der. (R)",
       sideBtnPair: "Par (L+R)",
       lblBeef: "Escala de nervios biónicos",
+      designLbl: "Variante de diseño",
+      optDesignA: "Diseño A: Orgánico",
+      optDesignB: "Diseño B: Celosía Topológica 3D",
+      desATitle: "A: Nervios Orgánicos",
+      desASub: "Brida 42 mm • 3+2 orificios",
+      desBTitle: "B: Topología 3D",
+      desBSub: "Horquilla 3D • 2+2 canal libre",
       lblWallScrew: "3× Tornillo pared Ø (fijo)",
+      lblWallScrewTopo: "2× Tornillo pared Ø (fijo)",
       lblShelfScrew: "2× Tornillo madera Ø (fijo)",
       tabSingle: "Soporte 3D",
       tabAssembly: "Montaje completo",
       tabBed: "Cama de impresión FDM",
       resetCam: "Centrar cámara",
       screwOverlay: "3× Pared (Ø {w}, lat. +{off} mm) • 2× Estante (Ø {s})",
+      screwOverlayTopo: "2× Pared (Ø {w}, canal libre) • 2× Estante (Ø {s})",
       orbitHint: "triángulos • Arrastrar para rotar",
       kpi1: "Dimensiones (L×A×Brida)",
       kpi2: "Momento / Soporte",
       kpi3: "Tracción taco sup.",
       kpi4: "Taladros fijación",
       holesVal: "3× Pared (Lat.) / 2× Tablero",
+      holesValTopo: "2× Pared (Canal) / 2× Tablero",
       sec2Title: "2. Ajustes Recomendados de Impresión FDM",
       sec2Sub: "Optimizado para perfil en T de 30 mm y nervios redondos 3D – pulse una fila para cambiar material",
       sl1: "Orientación", slOrient: "De lado (perímetros X/Y)", sl1Sub: "Máx. resistencia a tracción",
@@ -264,6 +296,7 @@
       sl5: "Temp. Boquilla / Cama", slFanLbl: "Ventilador",
       sl6: "Soportes", slSupport: "Soporte Árbol (Tree)", sl6Sub: "Solo desde cama (~8 g)",
       slicerTip: "Consejo ({mat}): Imprima el soporte tumbado de lado con soporte tipo Árbol (solo en placa) para alinear filamentos continuos X/Y con los esfuerzos de tracción y compresión.",
+      slicerTipTopo: "Consejo Topología ({mat}): Imprima tumbado de lado con soporte Árbol (solo en placa) para alinear perímetros X/Y a lo largo de la horquilla 3D y tirantes superiores, manteniendo canal libre ≥ 14 mm.",
       sec3Title: "3. Capacidad de Carga Estimada por Material (Estante Total)",
       sec3Sub: "Carga permanente segura incluyendo fluencia lenta (creep), pandeo y Factor de Seguridad SF = 2,5",
       matSummaryOk: "{n} de {tot} materiales soportan {w} kg de forma segura",
@@ -292,8 +325,8 @@
     },
     fr: {
       appTitle: "Studio d'Équerre Bionique",
-      appBadge: "v2.6 • PWA Hors-ligne • Bride 42 mm Décalée • G / D / Paire",
-      appBadgeDesktop: "v2.6 Bureau • Rust 3D • Bride 42 mm",
+      appBadge: "v2.7 • PWA Hors-ligne • 2 Designs • G / D / Paire",
+      appBadgeDesktop: "v2.7 Bureau • Rust 3D • 2 Designs",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger .STL",
       dlStlPair: "Paire .STL (G+D ZIP)",
@@ -334,19 +367,29 @@
       sideBtnR: "Droite (R)",
       sideBtnPair: "Paire (L+R)",
       lblBeef: "Épaisseur branches bioniques",
+      designLbl: "Variante de design",
+      optDesignA: "Design A : Organique",
+      optDesignB: "Design B : Treillis Topologique 3D",
+      desATitle: "A : Nervures Organiques",
+      desASub: "Bride 42 mm • 3+2 perçages",
+      desBTitle: "B : Topologie 3D",
+      desBSub: "Fourche 3D • 2+2 canal libre",
       lblWallScrew: "3× Vis murale Ø (fixe)",
+      lblWallScrewTopo: "2× Vis murale Ø (fixe)",
       lblShelfScrew: "2× Vis bois Ø (fixe)",
       tabSingle: "Équerre 3D",
       tabAssembly: "Montage étagère",
       tabBed: "Plateau FDM",
       resetCam: "Centrer la caméra",
       screwOverlay: "3× Mur (Ø {w}, côté +{off} mm) • 2× Planche (Ø {s})",
+      screwOverlayTopo: "2× Mur (Ø {w}, canal libre) • 2× Planche (Ø {s})",
       orbitHint: "triangles • Glisser pour pivoter",
       kpi1: "Dimensions (L×H×Bride)",
       kpi2: "Moment / Équerre",
       kpi3: "Traction cheville sup.",
       kpi4: "Perçages fixation",
       holesVal: "3× Mur (Côté) / 2× Planche",
+      holesValTopo: "2× Mur (Canal) / 2× Planche",
       sec2Title: "2. Paramètres d'Impression FDM Recommandés",
       sec2Sub: "Adapté au profil en T de 30 mm à branches rondes 3D – cliquez sur un matériau ci-dessous",
       sl1: "Orientation", slOrient: "Sur le côté (lignes X/Y)", sl1Sub: "Traction continue max.",
@@ -356,6 +399,7 @@
       sl5: "Temp. Buse / Lit", slFanLbl: "Ventil.",
       sl6: "Supports", slSupport: "Support Arborescent", sl6Sub: "Plateau seul (~8 g)",
       slicerTip: "Conseil ({mat}) : Imprimez sur le flanc avec supports arborescents (plateau uniquement) pour orienter les fibres X/Y continues dans le sens des efforts de traction et compression.",
+      slicerTipTopo: "Conseil Topologie ({mat}) : Imprimez sur le flanc avec supports arborescents (plateau seul) afin d'aligner les périmètres X/Y le long de la fourche 3D tout en préservant un accès vissage ≥ 14 mm.",
       sec3Title: "3. Charge Maximale Estimée par Filament (Étagère Complète)",
       sec3Sub: "Charge permanente sûre incluant fluage (creep), flambement et coefficient de sécurité SF = 2,5",
       matSummaryOk: "{n} sur {tot} matériaux supportent {w} kg durablement",
@@ -384,8 +428,8 @@
     },
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
-      appBadge: "v2.6 • PWA Offline • Flange 42 mm Lateral • E / D / Par",
-      appBadgeDesktop: "v2.6 Desktop • Rust 3D • Flange 42 mm",
+      appBadge: "v2.7 • PWA Offline • 2 Designs • E / D / Par",
+      appBadgeDesktop: "v2.7 Desktop • Rust 3D • 2 Designs",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar .STL",
       dlStlPair: "Par .STL (E+D ZIP)",
@@ -426,19 +470,29 @@
       sideBtnR: "Dir. (R)",
       sideBtnPair: "Par (L+R)",
       lblBeef: "Escala das hastes biônicas",
+      designLbl: "Variante de design",
+      optDesignA: "Design A: Orgânico",
+      optDesignB: "Design B: Topologia 3D",
+      desATitle: "A: Hastes Orgânicas",
+      desASub: "Flange 42 mm • 3+2 furos",
+      desBTitle: "B: Topologia 3D",
+      desBSub: "Forquilha 3D • 2+2 canal livre",
       lblWallScrew: "3× Parafuso parede Ø (fixo)",
+      lblWallScrewTopo: "2× Parafuso parede Ø (fixo)",
       lblShelfScrew: "2× Parafuso madeira Ø (fixo)",
       tabSingle: "Suporte 3D",
       tabAssembly: "Montagem completa",
       tabBed: "Mesa de impressão FDM",
       resetCam: "Centralizar câmera",
       screwOverlay: "3× Parede (Ø {w}, lat. +{off} mm) • 2× Tábua (Ø {s})",
+      screwOverlayTopo: "2× Parede (Ø {w}, canal livre) • 2× Tábua (Ø {s})",
       orbitHint: "triângulos • Arraste para girar",
       kpi1: "Dimensões (C×A×Flange)",
       kpi2: "Momento / Suporte",
       kpi3: "Tração bucha sup.",
       kpi4: "Furos de fixação",
       holesVal: "3× Parede (Lat.) / 2× Tábua",
+      holesValTopo: "2× Parede (Canal) / 2× Tábua",
       sec2Title: "2. Configurações Recomendadas de Impressão FDM",
       sec2Sub: "Otimizado para perfil T de 30 mm com hastes tubulares 3D – clique na tabela para alternar material",
       sl1: "Orientação", slOrient: "Deitado de lado (X/Y)", sl1Sub: "Máx. tração contínua",
@@ -448,6 +502,7 @@
       sl5: "Temp. Bico / Mesa", slFanLbl: "Cooler",
       sl6: "Suportes", slSupport: "Suporte Árvore (Tree)", sl6Sub: "Apenas na mesa (~8 g)",
       slicerTip: "Dica ({mat}): Imprima deitado de lado com Suporte em Árvore (apenas na mesa) para garantir perímetros X/Y contínuos ao longo do braço superior e arco de compressão.",
+      slicerTipTopo: "Dica Topologia ({mat}): Imprima deitado com Suporte em Árvore (apenas mesa) para alinhar perímetros X/Y nos braços em forquilha 3D mantendo canal livre ≥ 14 mm.",
       sec3Title: "3. Estimativa de Carga por Material FDM (Prateleira Total)",
       sec3Sub: "Carga contínua segura incluindo fluência (creep), flambagem e Fator de Segurança SF = 2,5",
       matSummaryOk: "{n} de {tot} materiais suportam {w} kg com segurança",
@@ -476,8 +531,8 @@
     },
     zh: {
       appTitle: "仿生层板托架设计工作室",
-      appBadge: "v2.6 • 离线PWA • 42mm偏置底板 • 左/右/成对",
-      appBadgeDesktop: "v2.6 桌面版 • Rust 3D • 42mm偏置底板",
+      appBadge: "v2.7 • 离线PWA • 双造型设计 • 左/右/成对",
+      appBadgeDesktop: "v2.7 桌面版 • Rust 3D • 双造型设计",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载 .STL",
       dlStlPair: "下载 .STL 成对 (L+R ZIP)",
@@ -518,19 +573,29 @@
       sideBtnR: "右侧 (R)",
       sideBtnPair: "成对 (L+R)",
       lblBeef: "仿生圆筋粗细比例",
+      designLbl: "造型方案",
+      optDesignA: "方案A：有机圆管仿生",
+      optDesignB: "方案B：拓扑优化3D桁架",
+      desATitle: "A：有机圆管筋",
+      desASub: "42mm偏置 • 3+2孔",
+      desBTitle: "B：拓扑3D桁架",
+      desBSub: "分叉双拱 • 2+2通道",
       lblWallScrew: "3× 墙面螺丝 Ø (固定)",
+      lblWallScrewTopo: "2× 墙面螺丝 Ø (固定)",
       lblShelfScrew: "2× 木螺丝 Ø (固定)",
       tabSingle: "3D 单件视图",
       tabAssembly: "层板装配预览",
       tabBed: "FDM 打印摆放",
       resetCam: "重置视角",
       screwOverlay: "3× 墙孔 (Ø {w}, 侧移 +{off} mm) • 2× 板孔 (Ø {s})",
+      screwOverlayTopo: "2× 墙孔 (Ø {w}, 畅通批头通道) • 2× 板孔 (Ø {s})",
       orbitHint: "三角面 • 拖动旋转 3D 视图",
       kpi1: "托架尺寸 (长×高×底板)",
       kpi2: "单只弯矩",
       kpi3: "上部膨胀塞拉力",
       kpi4: "安装沉头孔数",
       holesVal: "3× 墙面(侧边) / 2× 层板",
+      holesValTopo: "2× 墙面(居中通道) / 2× 层板",
       sec2Title: "2. 推荐 FDM 3D 打印机切片参数",
       sec2Sub: "针对30mm宽T型安装板+中央立体圆管仿生筋优化——点击下方材料行可切换配置",
       sl1: "摆放方向", slOrient: "侧放打印 (X/Y连续走线)", sl1Sub: "最大化抗拉层间强度",
@@ -540,6 +605,7 @@
       sl5: "喷嘴 / 热床温度", slFanLbl: "风扇",
       sl6: "支撑结构", slSupport: "树状支撑 (Tree)", sl6Sub: "仅接触热床 (~8 g)",
       slicerTip: "打印建议 ({mat})：由于仿生圆管筋位于30mm安装板中央，侧躺摆放并开启“树状支撑（仅构建板）”可使连续灯丝沿受拉上臂与受压主拱分布，获得最高承载力。",
+      slicerTipTopo: "拓扑版打印建议 ({mat})：侧放并启用树状支撑（仅构建板），使连续灯丝沿3D分叉受压拱与倾斜拉杆走线；2×2螺丝孔均预留 ≥ 14 mm 拧紧通道。",
       sec3Title: "3. 不同 FDM 耗材安全承重对比表（整套层板）",
       sec3Sub: "计入长期蠕变折减 (Creep)、主压拱屈曲校核及 2.5 倍安全系数 (SF = 2.5)",
       matSummaryOk: "{tot} 种材料中有 {n} 种可安全承受 {w} kg 长期载荷",
@@ -568,8 +634,8 @@
     },
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
-      appBadge: "v2.6 • オフラインPWA • 42mm偏心フランジ • 左/右/ペア",
-      appBadgeDesktop: "v2.6 デスクトップ • Rust 3D • 42mm偏心",
+      appBadge: "v2.7 • オフラインPWA • 2デザイン • 左/右/ペア",
+      appBadgeDesktop: "v2.7 デスクトップ • Rust 3D • 2デザイン",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: ".STL を保存",
       dlStlPair: ".STL ペア保存 (L+R ZIP)",
@@ -610,19 +676,29 @@
       sideBtnR: "右側 (R)",
       sideBtnPair: "ペア (L+R)",
       lblBeef: "バイオニックリブ太さ倍率",
+      designLbl: "デザイン選択",
+      optDesignA: "案A：有機リブ",
+      optDesignB: "案B：3Dトポロジートラス",
+      desATitle: "A：有機丸リブ",
+      desASub: "42mm偏心 • 3+2穴",
+      desBTitle: "B：トポロジー3D",
+      desBSub: "3D分岐トラス • 2+2穴",
       lblWallScrew: "3× 壁ネジ径 Ø (固定)",
+      lblWallScrewTopo: "2× 壁ネジ径 Ø (固定)",
       lblShelfScrew: "2× 木ネジ径 Ø (固定)",
       tabSingle: "3D 単体ビュー",
       tabAssembly: "棚板組立イメージ",
       tabBed: "FDM 造形配置",
       resetCam: "カメラをリセット",
       screwOverlay: "3× 壁穴 (Ø {w}, +{off} mm) • 2× 棚穴 (Ø {s})",
+      screwOverlayTopo: "2× 壁穴 (Ø {w}, 工具クリア) • 2× 棚穴 (Ø {s})",
       orbitHint: "ポリゴン • ドラッグで3D回転",
       kpi1: "寸法 (奥行×高×フランジ)",
       kpi2: "曲げモーメント/個",
       kpi3: "上部アンカー引抜力",
       kpi4: "皿ネジ取付穴数",
       holesVal: "3× 壁(側面) / 2× 棚板",
+      holesValTopo: "2× 壁(中央) / 2× 棚板",
       sec2Title: "2. 推奨 FDM 3Dプリンター設定",
       sec2Sub: "30mm幅フラットプレート＋中央丸断面バイオニックリブ専用設定（下の表クリックで材質切替）",
       sl1: "造形向き", slOrient: "横置き配置 (X/Y連続経路)", sl1Sub: "引張強度を最大化",
@@ -632,6 +708,7 @@
       sl5: "ノズル / ベッド温度", slFanLbl: "ファン",
       sl6: "サポート材", slSupport: "ツリーサポート推奨", sl6Sub: "ビルドプレートのみ",
       slicerTip: "造形ヒント ({mat})：丸断面の有機リブが30mmプレート中央に配置されているため、横向き配置＋ツリーサポート（プレート上のみ）で連続フィラメントを引張・圧縮方向へ一致させるのが最強です。",
+      slicerTipTopo: "トポロジー造形ヒント ({mat})：横置き＋ツリーサポート（プレートのみ）で3D分岐アーチに沿って連続パスを形成し、2×2取付穴に ≥ 14 mm のドライバー空間を確保しています。",
       sec3Title: "3. フィラメント材質別・安全耐荷重比較表（棚全体）",
       sec3Sub: "長期クリープ係数・圧縮アーチ座屈検算・安全率 SF = 2.5 を考慮した実用耐荷重",
       matSummaryOk: "{tot} 種類中 {n} 種類の材質が {w} kg の長期荷重に対応",
@@ -726,6 +803,7 @@
   ];
 
   let selectedMatId = 'petg';
+  let selectedDesignType = 'bionic';
   let viewMode = 'single';
   let currentParams = null;
   let lastVolumeCm3 = 208;
@@ -758,7 +836,8 @@
     const totalMassKg = targetLoadKg + boardMassKg;
 
     const L = Math.round(Math.max(120, shelfDepth));
-    const H = Math.round(L * (205.0 / 300.0));
+    const designType = selectedDesignType === 'topology' ? 'topology' : 'bionic';
+    const isTopo = designType === 'topology';
     const sizeScale = L / 300.0;
 
     const distFactor = bracketCount >= 3 ? 1.15 : 1.06;
@@ -767,13 +846,23 @@
 
     const loadScale = Math.max(0.85, Math.min(1.45, Math.pow(Math.max(6, momentNm) / 48.0, 0.22))) * beefPct;
     const B = Math.round(Math.max(22, Math.min(44, 30.0 * Math.pow(sizeScale, 0.55) * Math.pow(loadScale, 0.45))));
-    const BFlange = Math.max(40, Math.round(Math.max(42, B + 12)));
-    const hScale = Math.pow(sizeScale, 0.55) * Math.pow(loadScale, 0.35);
-    const zWeb = Math.min(BFlange * 0.5 - 2.0, Math.max(9.2, 10.2 * hScale));
-    const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
-    const zHole = Math.max(zWeb + hFlareMax + 10.5, BFlange - 10.5);
-    const offsetZ = Math.round(zHole - zWeb);
-    const TPlate = Math.round(Math.max(6.0, Math.min(11.0, 7.2 * Math.pow(sizeScale, 0.50) * Math.pow(loadScale, 0.35))) * 10) / 10;
+
+    let H, BFlange, TPlate, offsetZ;
+    if (isTopo) {
+      H = Math.round(L * 0.75);
+      BFlange = Math.max(42, Math.round(40.0 * Math.pow(L / 200.0, 0.45) * Math.pow(loadScale, 0.30)));
+      TPlate = Math.round(Math.max(5.5, Math.min(11.0, 5.4 * Math.pow(L / 200.0, 0.48) * Math.pow(loadScale, 0.35))) * 10) / 10;
+      offsetZ = 0;
+    } else {
+      H = Math.round(L * (205.0 / 300.0));
+      BFlange = Math.max(40, Math.round(Math.max(42, B + 12)));
+      const hScale = Math.pow(sizeScale, 0.55) * Math.pow(loadScale, 0.35);
+      const zWeb = Math.min(BFlange * 0.5 - 2.0, Math.max(9.2, 10.2 * hScale));
+      const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
+      const zHole = Math.max(zWeb + hFlareMax + 10.5, BFlange - 10.5);
+      offsetZ = Math.round(zHole - zWeb);
+      TPlate = Math.round(Math.max(6.0, Math.min(11.0, 7.2 * Math.pow(sizeScale, 0.50) * Math.pow(loadScale, 0.35))) * 10) / 10;
+    }
 
     const overhangEnd = Math.min(120, shelfLength * 0.10);
     const clearSpanMm = Math.max(80, (shelfLength - 2 * overhangEnd) / Math.max(1, bracketCount - 1));
@@ -792,7 +881,7 @@
       shelfDepth, shelfLength, targetLoadKg, bracketCount,
       boardThick, boardRho, boardE, boardSigma, boardMatId, boardRgb: bmRef.rgb,
       boardMassKg, totalMassKg, boardSagMm, sigmaBoardMpa, clearSpanMm,
-      L, H, B, BFlange, sideMode, mirrorZ, offsetZ, TPlate, sizeScale, loadScale,
+      L, H, B, BFlange, designType, sideMode, mirrorZ, offsetZ, TPlate, sizeScale, loadScale,
       forcePerBracketN, momentNm, distFactor, wallScrewD, shelfScrewD,
       recWalls, recInfill
     };
@@ -807,18 +896,29 @@
     const shellVol = Math.min(volCm3 * 0.88, areaCm2 * (wallThickMm / 10.0) * 0.74);
     const effVolCm3 = shellVol + Math.max(0, volCm3 - shellVol) * infillFrac + 6.5;
 
-    const sc = Math.pow(p.sizeScale, 0.75) * p.loadScale;
-    const rArchXY = 8.2 * sc, rArchZ = p.B * 0.27;
-    const areaArchFull = Math.PI * rArchXY * rArchZ;
-    const perimArch = Math.PI * (1.5 * (rArchXY + rArchZ) - Math.sqrt(rArchXY * rArchZ));
-    const etaArch = Math.min(0.95, (perimArch * wallThickMm) / areaArchFull + 0.55 * infillFrac * 0.5);
+    const isTopo = p.designType === 'topology';
+    let areaArchFull, etaArch, hLeverMm, archLenMm, iMinArchMm4;
+    if (isTopo) {
+      const rLeg = 5.4 * Math.pow(p.L / 200.0, 0.62) * Math.pow(p.loadScale, 0.35);
+      areaArchFull = 1.75 * Math.PI * rLeg * rLeg;
+      const perimLeg = 2.0 * Math.PI * rLeg;
+      etaArch = Math.min(0.95, (perimLeg * wallThickMm) / (Math.PI * rLeg * rLeg) + 0.55 * infillFrac * 0.5);
+      hLeverMm = 0.72 * p.H;
+      archLenMm = Math.hypot(0.86 * p.L, 0.88 * p.H);
+      iMinArchMm4 = 1.75 * (Math.PI * Math.pow(rLeg, 4) / 4.0) * etaArch;
+    } else {
+      const sc = Math.pow(p.sizeScale, 0.75) * p.loadScale;
+      const rArchXY = 8.2 * sc, rArchZ = p.B * 0.27;
+      areaArchFull = Math.PI * rArchXY * rArchZ;
+      const perimArch = Math.PI * (1.5 * (rArchXY + rArchZ) - Math.sqrt(rArchXY * rArchZ));
+      etaArch = Math.min(0.95, (perimArch * wallThickMm) / areaArchFull + 0.55 * infillFrac * 0.5);
+      hLeverMm = 0.66 * p.H;
+      archLenMm = Math.hypot(0.81 * p.L, 0.84 * p.H);
+      iMinArchMm4 = (Math.PI * rArchXY * Math.pow(rArchZ, 3) / 4.0) * etaArch;
+    }
 
     const areaStrapNet = ((p.BFlange || p.B) - 2.0 * (p.shelfScrewD + 1.0)) * p.TPlate;
     const etaStrap = Math.min(0.96, (2 * wallThickMm / p.TPlate) + 0.6 * infillFrac * 0.4);
-
-    const hLeverMm = 0.66 * p.H;
-    const archLenMm = Math.hypot(0.81 * p.L, 0.84 * p.H);
-    const iMinArchMm4 = (Math.PI * rArchXY * Math.pow(rArchZ, 3) / 4.0) * etaArch;
 
     return FILAMENTS.map(mat => {
       const sigmaLong = (mat.sigmaY * mat.creep) / 2.5;
@@ -1152,7 +1252,9 @@
       ['t_appTitle','appTitle'],['t_appBadge', isTauriDesktop ? 'appBadgeDesktop' : 'appBadge'],['t_appSub','appSub'],
       ['stlBtnLabel','dlStl'],['threemfBtnLabel','dl3mf'],['t_presetsLabel','presetsLabel'],
       ['t_pre1','pre1'],['t_pre2','pre2'],['t_pre3','pre3'],['t_pre4','pre4'],
-      ['t_sec1Title','sec1Title'],['t_lblDepth','lblDepth'],['t_lblLength','lblLength'],
+      ['t_sec1Title','sec1Title'],['t_designLbl','designLbl'],['t_optDesignA','optDesignA'],['t_optDesignB','optDesignB'],
+      ['t_desATitle','desATitle'],['t_desASub','desASub'],['t_desBTitle','desBTitle'],['t_desBSub','desBSub'],
+      ['t_lblDepth','lblDepth'],['t_lblLength','lblLength'],
       ['t_lblLoad','lblLoad'],['t_lblCount','lblCount'],['t_lblBoardThick','lblBoardThick'],
       ['t_lblBoardMat','lblBoardMat'],['t_matPropsHeader','matPropsHeader'],
       ['t_lblRho','lblRho'],['t_lblEMod','lblEMod'],['t_lblSigma','lblSigma'],
@@ -1181,6 +1283,21 @@
   let meshTimer = null;
   let lastGeoSignature = '';
   let exportBusy = false;
+
+  function syncDesignUi(rawDesign) {
+    selectedDesignType = rawDesign === 'topology' ? 'topology' : 'bionic';
+    const selDesign = document.getElementById('selDesign');
+    if (selDesign && selDesign.value !== selectedDesignType) selDesign.value = selectedDesignType;
+    document.querySelectorAll('.design-btn').forEach(btn => {
+      const active = btn.dataset.design === selectedDesignType;
+      btn.classList.toggle('is-active', active);
+    });
+    const isTopo = selectedDesignType === 'topology';
+    const lblWall = document.getElementById('t_lblWallScrew');
+    if (lblWall) lblWall.textContent = tr(isTopo ? 'lblWallScrewTopo' : 'lblWallScrew');
+    const kpiH = document.getElementById('kpiHoles');
+    if (kpiH) kpiH.textContent = tr(isTopo ? 'holesValTopo' : 'holesVal');
+  }
 
   function syncSideUi(rawSide) {
     const mode = (rawSide === 'right' || rawSide === 'pair') ? rawSide : 'left';
@@ -1240,25 +1357,30 @@
     document.getElementById('boardWeightBadge').textContent = tr('boardBadge') + ': ' + p.boardMassKg.toFixed(1) + ' kg';
 
     const sideTag = p.sideMode === 'pair' ? 'L+R' : (p.mirrorZ ? 'R' : 'L');
+    const isTopo = p.designType === 'topology';
     const dims = p.L + ' × ' + p.H + ' × ' + p.BFlange + ' mm (' + sideTag + ')';
     document.getElementById('specDims').textContent = dims;
     document.getElementById('kpiDims').textContent = dims;
+    syncDesignUi(p.designType);
     syncSideUi(p.sideMode);
-    document.getElementById('specScrews').textContent = tr('screwOverlay', {
+    document.getElementById('specScrews').textContent = tr(isTopo ? 'screwOverlayTopo' : 'screwOverlay', {
       w: p.wallScrewD.toFixed(1),
       s: p.shelfScrewD.toFixed(1),
       off: Math.round(p.offsetZ)
     });
     document.getElementById('kpiMoment').textContent = p.momentNm.toFixed(1) + ' Nm';
 
-    const pullN = Math.round(p.momentNm / ((0.757 * p.H) / 1000.0));
+    const topArmM = isTopo
+      ? (p.H - Math.max(22.0, 25.0 * (p.H / 150.0))) / 1000.0
+      : (0.757 * p.H) / 1000.0;
+    const pullN = Math.round(p.momentNm / Math.max(0.05, topArmM));
     document.getElementById('kpiAnchor').textContent = pullN + ' N (~' + Math.round(pullN / 9.81) + ' kg)';
 
     const sagLimitMm = p.clearSpanMm / 300.0;
     const sagOk = p.boardSagMm <= sagLimitMm && p.sigmaBoardMpa <= p.boardSigma;
     renderBoardMechanicsInfo(document.getElementById('boardMechanicsInfo'), p, sagLimitMm, sagOk);
 
-    const geoSig = p.L + '_' + p.H + '_' + p.B + '_' + p.BFlange + '_' + p.TPlate + '_' + p.loadScale.toFixed(3) + '_' + p.wallScrewD + '_' + p.shelfScrewD;
+    const geoSig = p.designType + '_' + p.L + '_' + p.H + '_' + p.B + '_' + p.BFlange + '_' + p.TPlate + '_' + p.loadScale.toFixed(3) + '_' + p.wallScrewD + '_' + p.shelfScrewD;
     const rebuildMesh = () => {
       if (geoSig !== lastGeoSignature || bracketVertCount === 0) {
         const t0 = performance.now();
@@ -1297,7 +1419,7 @@
     document.getElementById('slLayer').textContent = '0.20 mm • 5 Top/Bot';
     document.getElementById('slTemp').textContent = sel.temp;
     document.getElementById('slFan').textContent = tr('slFanLbl') + ': ' + sel.fan;
-    document.getElementById('slicerAdviceText').textContent = tr('slicerTip', { mat: sel.name });
+    document.getElementById('slicerAdviceText').textContent = tr(p.designType === 'topology' ? 'slicerTipTopo' : 'slicerTip', { mat: sel.name });
 
     const okCount = rows.filter(r => r.safePayloadKg >= p.targetLoadKg).length;
     document.getElementById('bestMatSummary').textContent = okCount > 0
@@ -1538,6 +1660,7 @@
               bracketCount: p.bracketCount,
               beefScale: clampNum(document.getElementById('inpBeef').value, 80, 135, 100) / 100.0,
               mirrorZ: p.mirrorZ,
+              designType: p.designType,
               wallScrewD: p.wallScrewD,
               shelfScrewD: p.shelfScrewD
             }
@@ -1558,8 +1681,9 @@
       }
 
       const sideBase = p.sideMode === 'pair' ? 'LR_Paar' : (p.mirrorZ ? 'R' : 'L');
-      const pairBase = 'bionischer_regalhalter_' + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sanitizeFilenamePart(p.targetLoadKg) + 'kg';
-      const base = 'bionischer_regalhalter_' + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sideBase + '_' + sanitizeFilenamePart(p.targetLoadKg) + 'kg';
+      const designPrefix = p.designType === 'topology' ? 'topologie_regalhalter_' : 'bionischer_regalhalter_';
+      const pairBase = designPrefix + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sanitizeFilenamePart(p.targetLoadKg) + 'kg';
+      const base = designPrefix + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'x' + sanitizeFilenamePart(p.BFlange) + 'mm_' + sideBase + '_' + sanitizeFilenamePart(p.targetLoadKg) + 'kg';
 
       const { fileBuf, mesh } = await runExportInWorker(format, p, pairBase);
       const meshR = meshCore.mirrorMeshZ(mesh, p.BFlange);
@@ -1660,8 +1784,23 @@
     curLang = Object.prototype.hasOwnProperty.call(I18N, val) ? val : 'de';
     document.documentElement.lang = curLang;
     applyStaticTranslations();
+    syncDesignUi(selectedDesignType);
     updateAll(false);
     syncSideUi((currentParams && currentParams.sideMode) || document.getElementById('selSide').value);
+  });
+
+  document.getElementById('selDesign').addEventListener('change', e => {
+    syncDesignUi(e.target.value);
+    updateAll(true);
+    resetCamera();
+  });
+
+  document.querySelectorAll('.design-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      syncDesignUi(btn.dataset.design);
+      updateAll(true);
+      resetCamera();
+    });
   });
 
   for (const id of ['inpDepth', 'inpLength', 'inpLoad', 'inpCount', 'inpBeef', 'inpWallScrew', 'inpShelfScrew']) {

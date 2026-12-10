@@ -247,6 +247,22 @@ details[open] .group-open\:rotate-180 { transform: rotate(180deg); }
   border-color: var(--primary);
 }
 
+.design-card {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  text-align: left;
+  transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.design-card:hover {
+  border-color: var(--primary);
+}
+.design-card.is-active {
+  border-color: var(--primary);
+  background-color: rgba(59, 130, 246, 0.12);
+}
+
 .dot-indicator {
   display: inline-block;
   width: 0.625rem;

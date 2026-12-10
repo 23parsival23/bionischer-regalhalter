@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v2.6 • Offline PWA • 42 mm Offset-Flansch • L / R / Paar
+            v2.7 • Offline PWA • 2 Designs • L / R / Paar
           </span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -88,6 +88,27 @@
         <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
           <h2 id="t_sec1Title" class="text-sm font-semibold">1. Regalboden, Plattenmaterial &amp; Gewicht</h2>
           <span id="boardWeightBadge" class="text-xs font-mono text-[var(--muted-foreground)]">Platte: 5.2 kg</span>
+        </div>
+
+        <!-- Design Variant Switcher (Design A: Bionic Web vs Design B: 3D Topology Truss) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="t_designLbl" class="font-medium">Design-Variante</span>
+            <select id="selDesign" class="rounded-md bg-[var(--background)] border border-[var(--border)] px-2 py-0.5 text-xs font-medium text-[var(--foreground)] cursor-pointer">
+              <option value="bionic" selected id="t_optDesignA">Design A: Organisch (Rundstreben)</option>
+              <option value="topology" id="t_optDesignB">Design B: Topologie-Fachwerk (3D-Gabel)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" data-design="bionic" id="btnDesignBionic" class="design-btn design-card is-active cursor-pointer">
+              <div id="t_desATitle" class="font-semibold text-[var(--foreground)]">A: Organische Rundstreben</div>
+              <div id="t_desASub" class="text-[var(--muted-foreground)] truncate">42 mm Offset • 3+2 Löcher</div>
+            </button>
+            <button type="button" data-design="topology" id="btnDesignTopo" class="design-btn design-card cursor-pointer">
+              <div id="t_desBTitle" class="font-semibold text-[var(--foreground)]">B: Topologie-Fachwerk</div>
+              <div id="t_desBSub" class="text-[var(--muted-foreground)] truncate">3D-Gabelstreben • 2+2 Kanal</div>
+            </button>
+          </div>
         </div>
 
         <!-- Shelf Depth -->

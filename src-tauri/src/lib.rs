@@ -78,9 +78,14 @@ async fn export_bracket_file(
     } else {
         "L"
     };
+    let design_prefix = if params.is_topology() {
+        "topologie_regalhalter"
+    } else {
+        "bionischer_regalhalter"
+    };
     let default_name = format!(
-        "bionischer_regalhalter_{:.0}x{:.0}x{:.0}mm_{}_{:.0}kg.{}",
-        params.l, params.h, params.b_flange, side, params.target_load_kg, ext
+        "{}_{:.0}x{:.0}x{:.0}mm_{}_{:.0}kg.{}",
+        design_prefix, params.l, params.h, params.b_flange, side, params.target_load_kg, ext
     );
 
     let (tx, rx) = std::sync::mpsc::channel();

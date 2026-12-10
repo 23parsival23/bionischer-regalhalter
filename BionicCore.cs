@@ -30,6 +30,7 @@ namespace BionicShelfGenerator
         public double TargetLoadKg = 50.0;
         public int BracketCount = 2;
         public bool MirrorZ = false;
+        public string DesignType = "bionic";
         public double WallScrewD = 4.0;
         public double ShelfScrewD = 2.5;
 
@@ -40,6 +41,11 @@ namespace BionicShelfGenerator
         public double TPlate;  // Mounting flange base thickness (mm)
         public double LoadScale;
         public double SizeScale;
+
+        public bool IsTopology()
+        {
+            return string.Equals(DesignType, "topology", StringComparison.OrdinalIgnoreCase);
+        }
 
         private static double Clamp(double v, double lo, double hi, double fb)
         {
@@ -56,15 +62,26 @@ namespace BionicShelfGenerator
             ShelfScrewD = Clamp(ShelfScrewD, 2.0, 8.0, 2.5);
 
             L = Math.Round(ShelfDepthMm);
-            H = Math.Round(L * (205.0 / 300.0));
             SizeScale = L / 300.0;
 
             double momentNm = ((TargetLoadKg + 3.0) * 9.81 / BracketCount) * 1.12 * (ShelfDepthMm * 0.00055);
             LoadScale = Math.Max(0.85, Math.Min(1.45, Math.Pow(Math.Max(6.0, momentNm) / 48.0, 0.22)));
 
-            B = Math.Round(Math.Max(22.0, Math.Min(44.0, 30.0 * Math.Pow(SizeScale, 0.55) * Math.Pow(LoadScale, 0.45))));
-            BFlange = Math.Max(40.0, Math.Round(Math.Max(42.0, B + 12.0)));
-            TPlate = Math.Round(Math.Max(6.0, Math.Min(11.0, 7.2 * Math.Pow(SizeScale, 0.50) * Math.Pow(LoadScale, 0.35))), 1);
+            if (IsTopology())
+            {
+                H = Math.Round(L * 0.75);
+                B = Math.Round(Math.Max(22.0, Math.Min(44.0, 30.0 * Math.Pow(SizeScale, 0.55) * Math.Pow(LoadScale, 0.45))));
+                double bfRaw = 40.0 * Math.Pow(L / 200.0, 0.45) * Math.Pow(LoadScale, 0.30);
+                BFlange = Math.Max(42.0, Math.Round(bfRaw));
+                TPlate = Math.Round(Math.Max(5.5, Math.Min(11.0, 5.4 * Math.Pow(L / 200.0, 0.48) * Math.Pow(LoadScale, 0.35))), 1);
+            }
+            else
+            {
+                H = Math.Round(L * (205.0 / 300.0));
+                B = Math.Round(Math.Max(22.0, Math.Min(44.0, 30.0 * Math.Pow(SizeScale, 0.55) * Math.Pow(LoadScale, 0.45))));
+                BFlange = Math.Max(40.0, Math.Round(Math.Max(42.0, B + 12.0)));
+                TPlate = Math.Round(Math.Max(6.0, Math.Min(11.0, 7.2 * Math.Pow(SizeScale, 0.50) * Math.Pow(LoadScale, 0.35))), 1);
+            }
         }
     }
 
@@ -229,11 +246,262 @@ namespace BionicShelfGenerator
             return outD + inD - r;
         }
 
+        private static double SdTaperedCapsule3D(
+            double px, double py, double pz,
+            double ax, double ay, double az, double ra,
+            double bx, double by, double bz, double rb)
+        {
+            double vx = bx - ax, vy = by - ay, vz = bz - az;
+            double wx = px - ax, wy = py - ay, wz = pz - az;
+            double vv = vx * vx + vy * vy + vz * vz;
+            double t = vv > 1e-12 ? (wx * vx + wy * vy + wz * vz) / vv : 0.0;
+            if (t < 0.0) t = 0.0; else if (t > 1.0) t = 1.0;
+            double dx = wx - vx * t, dy = wy - vy * t, dz = wz - vz * t;
+            double r = ra + (rb - ra) * t;
+            return Math.Sqrt(dx * dx + dy * dy + dz * dz) - r;
+        }
+
+        private struct TopoSeg
+        {
+            public int Grp;
+            public double Ax, Ay, Az, Ra, Bx, By, Bz, Rb;
+            public double MinX, MaxX, MinY, MaxY;
+        }
+
+        private static readonly double[,] TopoRawSegs = {
+            {4.0,  11.0, 13.4, 4.7,   24.0,  27.0, 12.0, 4.4},
+            {24.0, 27.0, 12.0, 4.4,   50.0,  48.0,  7.6, 4.8},
+            {50.0, 48.0,  7.6, 4.8,   78.0,  69.0,  2.0, 5.8},
+            {78.0, 69.0,  2.0, 5.8,  104.0,  90.0,  2.4, 6.2},
+            {104.0, 90.0, 2.4, 6.2,  130.0, 112.0, 10.6, 4.5},
+            {130.0,112.0,10.6, 4.5,  156.0, 133.0, 12.2, 4.2},
+            {156.0,133.0,12.2, 4.2,  174.0, 146.0, 12.8, 4.3},
+            {27.0, 133.0, 12.4, 3.8,   66.0, 104.0, 11.6, 3.7},
+            {66.0, 104.0, 11.6, 3.7,   94.0,  97.0, 10.0, 4.0},
+            {94.0,  97.0, 10.0, 4.0,  104.0,  90.0,  3.4, 5.3},
+            {67.0, 104.0, 11.6, 2.8,   75.0, 146.0, 12.4, 3.1},
+            {94.0,  97.0, 10.4, 3.0,  107.0, 146.0, 12.2, 3.2},
+            {120.0,105.0, 10.8, 3.0,  137.0, 146.0, 12.2, 3.1}
+        };
+
+        private float[] BuildTopologyGrid(double step, out int nx, out int ny, out int nz,
+            out double minX, out double minY, out double minZ)
+        {
+            double L = p.L, H = p.H, BFlange = p.BFlange;
+            bool mirrorZ = p.MirrorZ;
+            double hwFlange = BFlange * 0.5;
+            double sx = L / 200.0, sy = H / 150.0;
+            double sz = hwFlange / 20.0;
+            double rScale = Math.Pow(sx, 0.62) * Math.Pow(p.LoadScale, 0.35);
+            double rClearReq = Math.Max(7.6, Math.Max(p.WallScrewD, p.ShelfScrewD) * 0.9 + 3.4);
+
+            minX = -2.2; double maxX = L + 2.2;
+            minY = -2.2; double maxY = H + 2.2;
+            minZ = -2.2; double maxZ = BFlange + 2.2;
+
+            nx = (int)Math.Ceiling((maxX - minX) / step) + 1;
+            ny = (int)Math.Ceiling((maxY - minY) / step) + 1;
+            nz = (int)Math.Ceiling((maxZ - minZ) / step) + 1;
+
+            long totalVoxels = (long)nx * ny * nz;
+            if (totalVoxels <= 0L || totalVoxels > MaxVoxels)
+                throw new ArgumentOutOfRangeException("step",
+                    string.Format("Voxel grid ({0}) exceeds safe memory budget of {1} voxels.", totalVoxels, MaxVoxels));
+
+            double kNode = 5.0 * sx, kSym = 5.5 * rScale, kRoot = 6.2 * sx, kCornerXY = 5.0 * sx;
+            double rEdge = Math.Min(p.TPlate * 0.34, 1.8 * sx);
+            double rTongueW = Math.Min(hwFlange * 0.40, Math.Max(4.5, 7.5 * sx));
+            double rTongueS = Math.Min(hwFlange * 0.42, Math.Max(5.0, 8.5 * sx));
+
+            int nSeg = TopoRawSegs.GetLength(0);
+            TopoSeg[] segs = new TopoSeg[nSeg];
+            for (int s = 0; s < nSeg; s++)
+            {
+                double ra = TopoRawSegs[s, 3] * rScale;
+                double rb = TopoRawSegs[s, 7] * rScale;
+                double azRaw = TopoRawSegs[s, 2] * sz;
+                double bzRaw = TopoRawSegs[s, 6] * sz;
+                double az = TopoRawSegs[s, 2] >= 11.5 ? Math.Min(hwFlange - ra - 0.25, Math.Max(azRaw, rClearReq + ra * 0.95)) : azRaw;
+                double bz = TopoRawSegs[s, 6] >= 11.5 ? Math.Min(hwFlange - rb - 0.25, Math.Max(bzRaw, rClearReq + rb * 0.95)) : bzRaw;
+                double ax = TopoRawSegs[s, 0] * sx, ay = TopoRawSegs[s, 1] * sy;
+                double bx = TopoRawSegs[s, 4] * sx, by = TopoRawSegs[s, 5] * sy;
+                double pad = Math.Max(ra, rb) + kNode + kRoot + 2.0;
+                int grp = s < 7 ? 0 : (s < 10 ? 2 : 3 + (s - 10));
+                segs[s] = new TopoSeg
+                {
+                    Grp = grp,
+                    Ax = ax, Ay = ay, Az = az, Ra = ra,
+                    Bx = bx, By = by, Bz = bz, Rb = rb,
+                    MinX = Math.Min(ax, bx) - pad, MaxX = Math.Max(ax, bx) + pad,
+                    MinY = Math.Min(ay, by) - pad, MaxY = Math.Max(ay, by) + pad
+                };
+            }
+
+            double gAx = 4.5 * sx, gAy = 113.0 * sy, gBx = 45.0 * sx, gBy = 146.0 * sy;
+            double gLen = Math.Sqrt((gBx - gAx) * (gBx - gAx) + (gBy - gAy) * (gBy - gAy));
+            if (gLen < 1e-6) gLen = 1.0;
+            double gNx = (gBy - gAy) / gLen, gNy = -(gBx - gAx) / gLen;
+            double hGussetMax = 3.0 * rScale;
+            double zGusset = Math.Min(hwFlange - hGussetMax - 0.3, Math.Max(12.4 * sz, rClearReq + hGussetMax * 0.95));
+            double gPad = kNode + kRoot + 4.0;
+
+            int nxL = nx, nyL = ny, nzL = nz;
+            double minXL = minX, minYL = minY, minZL = minZ;
+            int n2D = nx * ny;
+            ushort[] segMask = new ushort[n2D];
+            float[] flangeXY = new float[n2D];
+            Parallel.For(0, nyL, iy =>
+            {
+                double y = minYL + iy * step;
+                int row = iy * nxL;
+                bool inCornerY = y >= gAy - gPad;
+                for (int ix = 0; ix < nxL; ix++)
+                {
+                    double x = minXL + ix * step;
+                    double dWallLine = Math.Max(x - p.TPlate, -y);
+                    double dShelfLine = Math.Max((H - p.TPlate) - y, x - L);
+                    flangeXY[row + ix] = (float)SMinCubic(dWallLine, dShelfLine, kCornerXY);
+
+                    ushort m = (inCornerY && x <= gBx + gPad) ? (ushort)(1 << 13) : (ushort)0;
+                    for (int s = 0; s < nSeg; s++)
+                    {
+                        if (x >= segs[s].MinX && x <= segs[s].MaxX && y >= segs[s].MinY && y <= segs[s].MaxY)
+                            m |= (ushort)(1 << s);
+                    }
+                    segMask[row + ix] = m;
+                }
+            });
+
+            double[] wallY = { H - Math.Max(22.0, 25.0 * sy), Math.Max(18.0, 20.0 * sy) };
+            double[] shelfX = { Math.Max(22.0, 25.0 * sx), L - Math.Max(18.0, 20.0 * sx) };
+            double rWallShaft = (p.WallScrewD + 0.4) * 0.5, rWallHead = (p.WallScrewD * 2.0 + 0.8) * 0.5;
+            double rShelfShaft = (p.ShelfScrewD + 0.4) * 0.5, rShelfHead = (p.ShelfScrewD * 2.0 + 0.8) * 0.5;
+
+            float[] grid = new float[nx * ny * nz];
+            int strideZ = nx * ny;
+
+            Parallel.For(0, nzL, iz =>
+            {
+                double zShift = minZL + iz * step;
+                double zLocal = mirrorZ ? (BFlange - zShift) : zShift;
+                double absZFlange = Math.Abs(zLocal - hwFlange);
+
+                for (int iy = 0; iy < nyL; iy++)
+                {
+                    double y = minYL + iy * step;
+                    double dWallYZ = SdRoundedBox2D(y - H * 0.5 - 4.0, absZFlange, H * 0.5 + 4.0, hwFlange, rTongueW);
+                    int row2 = iy * nxL;
+                    int row3 = iz * strideZ + row2;
+
+                    for (int ix = 0; ix < nxL; ix++)
+                    {
+                        double x = minXL + ix * step;
+                        int i2 = row2 + ix;
+                        double dFlangeXY = flangeXY[i2];
+                        double dShelfXZ = SdRoundedBox2D(x - L * 0.5 + 4.0, absZFlange, L * 0.5 + 4.0, hwFlange, rTongueS);
+                        double dZProfile = (y < rTongueW * 1.5 && x < p.TPlate + 12.0) ? dWallYZ
+                                         : ((x > L - rTongueS * 1.5 && y > H - p.TPlate - 12.0) ? dShelfXZ : (absZFlange - hwFlange));
+
+                        double qf1 = dFlangeXY + rEdge, qf2 = dZProfile + rEdge;
+                        double dFlanges = Math.Sqrt(Math.Max(qf1, 0.0) * Math.Max(qf1, 0.0) + Math.Max(qf2, 0.0) * Math.Max(qf2, 0.0))
+                                        + Math.Min(Math.Max(qf1, qf2), 0.0) - rEdge;
+
+                        ushort mask = segMask[i2];
+                        double dSolid = dFlanges;
+                        if (mask != 0)
+                        {
+                            double g0p = 1e6, g0m = 1e6, g1 = 1e6, g2 = 1e6, g3 = 1e6, g4 = 1e6, g5 = 1e6;
+                            if ((mask & (1 << 13)) != 0)
+                            {
+                                double dHyp = (x - gAx) * gNx + (y - gAy) * gNy;
+                                double dTri2D = Math.Max(-x, Math.Max(y - H, dHyp));
+                                double dIn = Math.Max(0.0, -dHyp);
+                                double rimBump = 0.85 * Math.Exp(-Math.Pow((dIn - 2.5 * sx) / (4.5 * sx), 2.0));
+                                double hGusset = (2.15 + rimBump) * rScale;
+                                double rGusset = Math.Min(hGusset * 0.82, 2.2 * rScale);
+                                double qg1 = dTri2D + rGusset;
+                                double qg2 = Math.Abs(absZFlange - zGusset) - (hGusset - rGusset);
+                                g1 = Math.Sqrt(Math.Max(qg1, 0.0) * Math.Max(qg1, 0.0) + Math.Max(qg2, 0.0) * Math.Max(qg2, 0.0))
+                                   + Math.Min(Math.Max(qg1, qg2), 0.0) - rGusset;
+                            }
+                            for (int s = 0; s < nSeg; s++)
+                            {
+                                if ((mask & (1 << s)) == 0) continue;
+                                double dPlus = SdTaperedCapsule3D(x, y, absZFlange, segs[s].Ax, segs[s].Ay, segs[s].Az, segs[s].Ra, segs[s].Bx, segs[s].By, segs[s].Bz, segs[s].Rb);
+                                double dMinus = SdTaperedCapsule3D(x, y, -absZFlange, segs[s].Ax, segs[s].Ay, segs[s].Az, segs[s].Ra, segs[s].Bx, segs[s].By, segs[s].Bz, segs[s].Rb);
+                                if (segs[s].Grp == 0)
+                                {
+                                    if (dPlus < g0p) g0p = dPlus;
+                                    if (dMinus < g0m) g0m = dMinus;
+                                }
+                                else
+                                {
+                                    double dSeg = dPlus < dMinus ? dPlus : dMinus;
+                                    if (segs[s].Grp == 2) { if (dSeg < g2) g2 = dSeg; }
+                                    else if (segs[s].Grp == 3) g3 = dSeg;
+                                    else if (segs[s].Grp == 4) g4 = dSeg;
+                                    else g5 = dSeg;
+                                }
+                            }
+                            double dTruss = g0p < 1e5 ? SMinCubic(g0p, g0m, kSym) : 1e6;
+                            if (g1 < 1e5) dTruss = dTruss > 1e5 ? g1 : SMinCubic(dTruss, g1, kNode);
+                            if (g2 < 1e5) dTruss = dTruss > 1e5 ? g2 : SMinCubic(dTruss, g2, kNode);
+                            if (g3 < 1e5) dTruss = dTruss > 1e5 ? g3 : SMinCubic(dTruss, g3, kNode);
+                            if (g4 < 1e5) dTruss = dTruss > 1e5 ? g4 : SMinCubic(dTruss, g4, kNode);
+                            if (g5 < 1e5) dTruss = dTruss > 1e5 ? g5 : SMinCubic(dTruss, g5, kNode);
+                            dSolid = SMinCubic(dFlanges, dTruss, kRoot);
+                        }
+
+                        dSolid = Math.Max(dSolid, Math.Max(-x, Math.Max(y - H, absZFlange - hwFlange)));
+
+                        if (x < p.TPlate + 20.0 && Math.Abs(zLocal - hwFlange) <= rWallHead + 1.5)
+                        {
+                            double dz = zLocal - hwFlange;
+                            double coneStart = Math.Max(1.6, p.TPlate - (rWallHead - rWallShaft));
+                            for (int s = 0; s < 2; s++)
+                            {
+                                double dy = y - wallY[s];
+                                if (Math.Abs(dy) > rWallHead + 1.5) continue;
+                                double r = Math.Sqrt(dy * dy + dz * dz);
+                                double rProf = (x < coneStart) ? rWallShaft
+                                    : ((x < p.TPlate + 0.1) ? (rWallShaft + (x - coneStart)) : (rWallHead + 0.4));
+                                double dHole = Math.Max(r - rProf, x - (p.TPlate + 18.0));
+                                dSolid = Math.Max(dSolid, -dHole);
+                            }
+                        }
+
+                        if (y > H - p.TPlate - 20.0 && Math.Abs(zLocal - hwFlange) <= rShelfHead + 1.5)
+                        {
+                            double depth = H - y;
+                            double dz = zLocal - hwFlange;
+                            double coneStart = Math.Max(1.6, p.TPlate - (rShelfHead - rShelfShaft));
+                            for (int s = 0; s < 2; s++)
+                            {
+                                double dx = x - shelfX[s];
+                                if (Math.Abs(dx) > rShelfHead + 1.5) continue;
+                                double r = Math.Sqrt(dx * dx + dz * dz);
+                                double rProf = (depth < coneStart) ? rShelfShaft
+                                    : ((depth < p.TPlate + 0.1) ? (rShelfShaft + (depth - coneStart)) : (rShelfHead + 0.4));
+                                double dHole = Math.Max(r - rProf, depth - (p.TPlate + 18.0));
+                                dSolid = Math.Max(dSolid, -dHole);
+                            }
+                        }
+
+                        grid[row3 + ix] = (float)dSolid;
+                    }
+                }
+            });
+
+            return grid;
+        }
+
         public const long MaxVoxels = 65000000L;
 
         public float[] BuildSymmetric3DGrid(double step, out int nx, out int ny, out int nz,
             out double minX, out double minY, out double minZ)
         {
+            if (p.IsTopology())
+                return BuildTopologyGrid(step, out nx, out ny, out nz, out minX, out minY, out minZ);
             if (double.IsNaN(step) || double.IsInfinity(step) || step < 0.20 || step > 5.0)
                 throw new ArgumentOutOfRangeException("step", "Voxel step size must be between 0.20 and 5.0 mm.");
 

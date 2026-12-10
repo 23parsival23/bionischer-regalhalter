@@ -114,11 +114,42 @@ function createBionicMeshCore() {
     return outD + inD - r;
   }
 
+  function sdTaperedCapsule3D(px, py, pz, ax, ay, az, ra, bx, by, bz, rb) {
+    const vx = bx - ax, vy = by - ay, vz = bz - az;
+    const wx = px - ax, wy = py - ay, wz = pz - az;
+    const vv = vx * vx + vy * vy + vz * vz;
+    let t = vv > 1e-12 ? (wx * vx + wy * vy + wz * vz) / vv : 0.0;
+    if (t < 0.0) t = 0.0; else if (t > 1.0) t = 1.0;
+    const dx = wx - vx * t, dy = wy - vy * t, dz = wz - vz * t;
+    const r = ra + (rb - ra) * t;
+    return Math.hypot(dx, dy, dz) - r;
+  }
+
+  const TOPO_RAW_SEGS = [
+    // Group 0: Main 3D Double-Wishbone Compression Arch (7 continuous C1 segments, indices 0..6)
+    [4.0,  11.0, 13.4, 4.7,   24.0,  27.0, 12.0, 4.4],
+    [24.0, 27.0, 12.0, 4.4,   50.0,  48.0,  7.6, 4.8],
+    [50.0, 48.0,  7.6, 4.8,   78.0,  69.0,  2.0, 5.8],
+    [78.0, 69.0,  2.0, 5.8,  104.0,  90.0,  2.4, 6.2],
+    [104.0, 90.0, 2.4, 6.2,  130.0, 112.0, 10.6, 4.5],
+    [130.0,112.0,10.6, 4.5,  156.0, 133.0, 12.2, 4.2],
+    [156.0,133.0,12.2, 4.2,  174.0, 146.0, 12.8, 4.3],
+    // Group 2: Tension V-Branch emerging from sculpted solid corner gusset (indices 7..9)
+    [27.0, 133.0, 12.4, 3.8,   66.0, 104.0, 11.6, 3.7],
+    [66.0, 104.0, 11.6, 3.7,   94.0,  97.0, 10.0, 4.0],
+    [94.0,  97.0, 10.0, 4.0,  104.0,  90.0,  3.4, 5.3],
+    // Group 3..5: 3 Sleek Inclined Twin-Rib Columns under Shelf (indices 10..12)
+    [67.0, 104.0, 11.6, 2.8,   75.0, 146.0, 12.4, 3.1],
+    [94.0,  97.0, 10.4, 3.0,  107.0, 146.0, 12.2, 3.2],
+    [120.0,105.0, 10.8, 3.0,  137.0, 146.0, 12.2, 3.1]
+  ];
+
   function generateTrue3DMesh(p, rawStep3D, rawSmoothIters) {
+    const isTopo = p.designType === 'topology';
     const L = clamp(Number(p.L), 120, 600, 300);
-    const H = clamp(Number(p.H), 80, 420, 205);
+    const H = clamp(Number(p.H), 80, 460, isTopo ? Math.round(L * 0.75) : 205);
     const B = clamp(Number(p.B), 16, 60, 30);
-    const BFlange = clamp(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, B + 12))), 36, 72, 42);
+    const BFlange = clamp(Number(p.BFlange) || Math.max(42, Math.round(Math.max(42, B + 12))), 36, 72, 42);
     const mirrorZ = Boolean(p.mirrorZ);
     const TPlate = clamp(Number(p.TPlate), 4, 16, 7.2);
     const loadScale = clamp(Number(p.loadScale), 0.7, 1.8, 1.0);
@@ -126,29 +157,8 @@ function createBionicMeshCore() {
     const shelfScrewD = clamp(Number(p.shelfScrewD), 2.0, 8.0, 2.5);
 
     const hwFlange = BFlange * 0.5;
-    const sx = L / 300.0, sy = H / 205.0;
-
     let step3D = clamp(Number(rawStep3D), 0.35, 4.0, 1.5);
     const smoothIters = Math.round(clamp(Number(rawSmoothIters), 0, 14, 7));
-
-    // Exact 1:1 SolidCraft Extruded-Spline Web & 3 Organic Cutout Windows (v2.5 side-offset web, full lower sweep)
-    const archCtrl = [
-      [256, 203.2], [234, 194], [204, 181], [174, 167], [142, 151],
-      [112, 132], [86, 111], [65, 89], [48, 67], [34, 46], [20, 28], [1.8, 18]
-    ];
-    const polyOuter = polyBBox([[1.8 * sx, 203.2 * sy]].concat(sampleCatmullRomPolygon(archCtrl, false, 4, sx, sy)));
-    const polyW1 = polyBBox(sampleCatmullRomPolygon([
-      [87, 153], [93, 168], [107, 183.5], [135, 188.5], [162, 188],
-      [174, 182], [157, 172], [129, 159], [102, 149]
-    ], true, 4, sx, sy));
-    const polyW2 = polyBBox(sampleCatmullRomPolygon([
-      [2, 153], [6.5, 167], [22, 178], [48, 184.5], [76, 186], [87, 178.5],
-      [77, 162], [56, 145], [32, 131], [13, 127.5], [5.5, 139]
-    ], true, 4, sx, sy));
-    const polyW3 = polyBBox(sampleCatmullRomPolygon([
-      [2, 72], [5.5, 88], [19, 102], [41, 116], [63, 128],
-      [72, 125], [67, 114], [49, 94], [30, 72], [14, 56], [5, 59]
-    ], true, 4, sx, sy));
 
     const minX = -2.2, maxX = L + 2.2;
     const minY = -2.2, maxY = H + 2.2;
@@ -169,167 +179,356 @@ function createBionicMeshCore() {
 
     const n2D = nx * ny;
     const strideZ = n2D;
+    const grid = new Float32Array(nx * ny * nz);
 
-    // 1) Fast 2D Planar Web + 3 Windows Signed Distance Field + 2-pass Gaussian blur
-    const web2D = new Float32Array(n2D);
-    const distInSmooth = new Float32Array(n2D);
-    const invSx = 1.0 / Math.max(0.35, sx);
-    for (let iy = 0; iy < ny; iy++) {
-      const y = minY + iy * step3D;
-      const row = iy * nx;
-      for (let ix = 0; ix < nx; ix++) {
-        const x = minX + ix * step3D;
-        const dOut = signedDistPolygon2D(x, y, polyOuter);
-        let d = dOut;
-        if (dOut < 18.0 * sx) {
-          const d1 = signedDistPolygon2D(x, y, polyW1);
-          const d2 = signedDistPolygon2D(x, y, polyW2);
-          const d3 = signedDistPolygon2D(x, y, polyW3);
-          d = Math.max(dOut, -d1, -d2, -d3);
-        }
-        web2D[row + ix] = d;
-        distInSmooth[row + ix] = d < 0.0 ? (-d * invSx) : 0.0;
-      }
-    }
-
-    const distInTmp = new Float32Array(n2D);
-    const blurR = Math.max(2, Math.round(2.6 * sx / step3D));
-    const blurInv = 1.0 / (2 * blurR + 1);
-    for (let pass = 0; pass < 2; pass++) {
-      for (let iy = 0; iy < ny; iy++) {
-        const row = iy * nx;
-        for (let ix = 0; ix < nx; ix++) {
-          let sum = 0.0;
-          for (let k = -blurR; k <= blurR; k++) {
-            const jx = ix + k < 0 ? 0 : (ix + k >= nx ? nx - 1 : ix + k);
-            sum += distInSmooth[row + jx];
-          }
-          distInTmp[row + ix] = sum * blurInv;
-        }
-      }
-      for (let ix = 0; ix < nx; ix++) {
-        for (let iy = 0; iy < ny; iy++) {
-          let sum = 0.0;
-          for (let k = -blurR; k <= blurR; k++) {
-            const jy = iy + k < 0 ? 0 : (iy + k >= ny ? ny - 1 : iy + k);
-            sum += distInTmp[jy * nx + ix];
-          }
-          distInSmooth[iy * nx + ix] = sum * blurInv;
-        }
-      }
-    }
-
-    // 2) Evaluate Asymmetric Offset 3D Bionic Web on Full 42mm Flange (v2.5: all 3 wall holes unobstructed on side strip)
-    const rEdge = 2.2 * sx;
-    const rTongueW = Math.min(hwFlange * 0.35, Math.max(3.5, 6.0 * sx));
-    const rTongueS = Math.min(hwFlange * 0.38, Math.max(4.0, 6.8 * sx));
-    const kCornerXY = 7.0 * sx;
-    const kRoot = 11.0 * sx;
-    const hScale = Math.pow(sx, 0.55) * Math.pow(loadScale, 0.35);
-
-    const zWeb = Math.min(hwFlange - 2.0, Math.max(9.2, 10.2 * hScale));
-    const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
-    const zHole = Math.max(zWeb + hFlareMax + 10.5, BFlange - 10.5);
-
-    const wallPos = [
-      [166.0 * sy, zHole],
-      [108.0 * sy, zHole],
-      [18.0 * sy, zHole]
-    ];
-    const shelfPos = [
-      [52.0 * sx, zHole],
-      [274.0 * sx, hwFlange]
-    ];
     const rWallShaft = (wallScrewD + 0.4) * 0.5, rWallHead = (wallScrewD * 2.0 + 0.8) * 0.5;
     const rShelfShaft = (shelfScrewD + 0.4) * 0.5, rShelfHead = (shelfScrewD * 2.0 + 0.8) * 0.5;
 
-    const grid = new Float32Array(nx * ny * nz);
+    if (isTopo) {
+      // =========================================================================
+      // DESIGN B: 3D DOUBLE-WISHBONE TOPOLOGY-OPTIMIZED BRACKET (Centered Flanges + ≥14mm Hole Corridors)
+      // =========================================================================
+      const sx = L / 200.0, sy = H / 150.0;
+      const sz = hwFlange / 20.0;
+      const rScale = Math.pow(sx, 0.62) * Math.pow(loadScale, 0.35);
+      const rClearReq = Math.max(7.6, Math.max(wallScrewD, shelfScrewD) * 0.9 + 3.4);
 
-    for (let iz = 0; iz < nz; iz++) {
-      const zShift = minZ + iz * step3D;
-      const zLocal = mirrorZ ? (BFlange - zShift) : zShift;
-      const absZFlange = Math.abs(zLocal - hwFlange);
-      const absZWeb = Math.abs(zLocal - zWeb);
+      const kNode = 5.0 * sx;
+      const kSym = 5.5 * rScale;
+      const kRoot = 6.2 * sx;
+      const kCornerXY = 5.0 * sx;
+      const rEdge = Math.min(TPlate * 0.34, 1.8 * sx);
+      const rTongueW = Math.min(hwFlange * 0.40, Math.max(4.5, 7.5 * sx));
+      const rTongueS = Math.min(hwFlange * 0.42, Math.max(5.0, 8.5 * sx));
 
+      const segs = TOPO_RAW_SEGS.map(function (s, idx) {
+        const ra = s[3] * rScale;
+        const rb = s[7] * rScale;
+        const azRaw = s[2] * sz;
+        const bzRaw = s[6] * sz;
+        const az = s[2] >= 11.5 ? Math.min(hwFlange - ra - 0.25, Math.max(azRaw, rClearReq + ra * 0.95)) : azRaw;
+        const bz = s[6] >= 11.5 ? Math.min(hwFlange - rb - 0.25, Math.max(bzRaw, rClearReq + rb * 0.95)) : bzRaw;
+        const ax = s[0] * sx, ay = s[1] * sy;
+        const bx = s[4] * sx, by = s[5] * sy;
+        const pad = Math.max(ra, rb) + kNode + kRoot + 2.0;
+        const grp = idx < 7 ? 0 : (idx < 10 ? 2 : 3 + (idx - 10));
+        return {
+          grp: grp,
+          ax: ax, ay: ay, az: az, ra: ra,
+          bx: bx, by: by, bz: bz, rb: rb,
+          minX: Math.min(ax, bx) - pad, maxX: Math.max(ax, bx) + pad,
+          minY: Math.min(ay, by) - pad, maxY: Math.max(ay, by) + pad
+        };
+      });
+
+      // Solid sculpted twin upper corner gusset geometry
+      const gAx = 4.5 * sx, gAy = 113.0 * sy, gBx = 45.0 * sx, gBy = 146.0 * sy;
+      const gLen = Math.hypot(gBx - gAx, gBy - gAy) || 1.0;
+      const gNx = (gBy - gAy) / gLen, gNy = -(gBx - gAx) / gLen;
+      const hGussetMax = 3.0 * rScale;
+      const zGusset = Math.min(hwFlange - hGussetMax - 0.3, Math.max(12.4 * sz, rClearReq + hGussetMax * 0.95));
+      const gPad = kNode + kRoot + 4.0;
+
+      const segMask = new Uint16Array(n2D);
+      const flangeXY = new Float32Array(n2D);
       for (let iy = 0; iy < ny; iy++) {
         const y = minY + iy * step3D;
-        const dWallYZ = sdRoundedBox2D(y - H * 0.5 - 4.0, absZFlange, H * 0.5 + 4.0, hwFlange, rTongueW);
-        const uShelf = Math.exp(-Math.pow(Math.max(0.0, (H - TPlate) - y) / (26.0 * sy), 2.0));
-        const wallHWeight = 0.55 + 0.45 * Math.max(0.0, Math.min(1.0, y / H));
-        const row2 = iy * nx;
-        const row3 = iz * strideZ + row2;
-
+        const row = iy * nx;
+        const inCornerY = y >= gAy - gPad;
         for (let ix = 0; ix < nx; ix++) {
           const x = minX + ix * step3D;
-          const i2 = row2 + ix;
-
           const dWallLine = Math.max(x - TPlate, -y);
           const dShelfLine = Math.max((H - TPlate) - y, x - L);
-          const dFlangeXY = sminCubic(dWallLine, dShelfLine, kCornerXY);
+          flangeXY[row + ix] = sminCubic(dWallLine, dShelfLine, kCornerXY);
 
-          const dShelfXZ = sdRoundedBox2D(x - L * 0.5 + 4.0, absZFlange, L * 0.5 + 4.0, hwFlange, rTongueS);
-          const dZProfile = (y < rTongueW * 1.5 && x < TPlate + 12.0) ? dWallYZ
-                          : ((x > L - rTongueS * 1.5 && y > H - TPlate - 12.0) ? dShelfXZ : (absZFlange - hwFlange));
-
-          const qf1 = dFlangeXY + rEdge, qf2 = dZProfile + rEdge;
-          const dFlanges = Math.hypot(Math.max(qf1, 0), Math.max(qf2, 0)) + Math.min(Math.max(qf1, qf2), 0) - rEdge;
-
-          const d2 = web2D[i2];
-          const dSmooth = distInSmooth[i2];
-
-          const dr = (dSmooth - 3.8) / 3.4;
-          const ridge = 1.45 * Math.exp(-dr * dr);
-
-          const tFlute = Math.max(0.0, Math.min(1.0, (dSmooth - 3.5) / 8.0));
-          const flute = 1.35 * (tFlute * tFlute * (3.0 - 2.0 * tFlute));
-
-          const uWall = Math.exp(-Math.pow(Math.max(0.0, x - TPlate) / (26.0 * sx), 2.0));
-          const flare = Math.max(uWall * wallHWeight, uShelf);
-
-          const hBase = Math.min(hFlareMax - 0.6, (6.8 + ridge - flute * (1.0 - 0.55 * flare)) * hScale);
-          const hLocal = hBase + (hFlareMax - hBase) * flare;
-          const rRim = Math.min(hLocal * 0.90, 6.8 * hScale);
-
-          const qx = d2 + rRim;
-          const qz = absZWeb - (hLocal - rRim);
-          const dWeb3D = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - rRim;
-
-          let dSolid = sminCubic(dFlanges, dWeb3D, kRoot);
-
-          dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZFlange - hwFlange)));
-
-          // 3 Wall Screw Countersunk Holes in straight vertical line on the free side strip (Y = 166, 108, 18)
-          if (x < TPlate + 22) {
-            const coneStart = Math.max(1.8, TPlate - (rWallHead - rWallShaft));
-            for (let s = 0; s < 3; s++) {
-              const dy = y - wallPos[s][0];
-              if (Math.abs(dy) > rWallHead + 1.5) continue;
-              const dz = zLocal - wallPos[s][1];
-              if (Math.abs(dz) > rWallHead + 1.5) continue;
-              const r = Math.hypot(dy, dz);
-              const rProf = x < coneStart ? rWallShaft : (x < TPlate + 0.1 ? rWallShaft + (x - coneStart) : rWallHead + 0.4);
-              const dHole = Math.max(r - rProf, x - (TPlate + 20));
-              if (-dHole > dSolid) dSolid = -dHole;
-            }
+          let mask = (inCornerY && x <= gBx + gPad) ? (1 << 13) : 0;
+          for (let s = 0; s < segs.length; s++) {
+            const g = segs[s];
+            if (x >= g.minX && x <= g.maxX && y >= g.minY && y <= g.maxY) mask |= (1 << s);
           }
+          segMask[row + ix] = mask;
+        }
+      }
 
-          // 2 Shelf Screw Countersunk Holes (X = 52 on side strip, X = 274 front tip centered)
-          if (y > H - TPlate - 20) {
-            const depth = H - y;
-            const coneStart = Math.max(1.8, TPlate - (rShelfHead - rShelfShaft));
-            for (let s = 0; s < 2; s++) {
-              const dx = x - shelfPos[s][0];
-              if (Math.abs(dx) > rShelfHead + 1.5) continue;
-              const dz = zLocal - shelfPos[s][1];
-              if (Math.abs(dz) > rShelfHead + 1.5) continue;
-              const r = Math.hypot(dx, dz);
-              const rProf = depth < coneStart ? rShelfShaft : (depth < TPlate + 0.1 ? rShelfShaft + (depth - coneStart) : rShelfHead + 0.4);
-              const dHole = Math.max(r - rProf, depth - (TPlate + 18));
-              if (-dHole > dSolid) dSolid = -dHole;
+      const wallY = [H - Math.max(22.0, 25.0 * sy), Math.max(18.0, 20.0 * sy)];
+      const shelfX = [Math.max(22.0, 25.0 * sx), L - Math.max(18.0, 20.0 * sx)];
+
+      for (let iz = 0; iz < nz; iz++) {
+        const zShift = minZ + iz * step3D;
+        const zLocal = mirrorZ ? (BFlange - zShift) : zShift;
+        const absZFlange = Math.abs(zLocal - hwFlange);
+
+        for (let iy = 0; iy < ny; iy++) {
+          const y = minY + iy * step3D;
+          const dWallYZ = sdRoundedBox2D(y - H * 0.5 - 4.0, absZFlange, H * 0.5 + 4.0, hwFlange, rTongueW);
+          const row2 = iy * nx;
+          const row3 = iz * strideZ + row2;
+
+          for (let ix = 0; ix < nx; ix++) {
+            const x = minX + ix * step3D;
+            const i2 = row2 + ix;
+
+            const dFlangeXY = flangeXY[i2];
+            const dShelfXZ = sdRoundedBox2D(x - L * 0.5 + 4.0, absZFlange, L * 0.5 + 4.0, hwFlange, rTongueS);
+            const dZProfile = (y < rTongueW * 1.5 && x < TPlate + 12.0) ? dWallYZ
+                            : ((x > L - rTongueS * 1.5 && y > H - TPlate - 12.0) ? dShelfXZ : (absZFlange - hwFlange));
+
+            const qf1 = dFlangeXY + rEdge, qf2 = dZProfile + rEdge;
+            const dFlanges = Math.hypot(Math.max(qf1, 0), Math.max(qf2, 0)) + Math.min(Math.max(qf1, qf2), 0) - rEdge;
+
+            const mask = segMask[i2];
+            let dSolid = dFlanges;
+            if (mask !== 0) {
+              let g0p = 1e6, g0m = 1e6, g1 = 1e6, g2 = 1e6, g3 = 1e6, g4 = 1e6, g5 = 1e6;
+              if ((mask & (1 << 13)) !== 0) {
+                const dHyp = (x - gAx) * gNx + (y - gAy) * gNy;
+                const dTri2D = Math.max(-x, Math.max(y - H, dHyp));
+                const dIn = Math.max(0.0, -dHyp);
+                const rimBump = 0.85 * Math.exp(-Math.pow((dIn - 2.5 * sx) / (4.5 * sx), 2.0));
+                const hGusset = (2.15 + rimBump) * rScale;
+                const rGusset = Math.min(hGusset * 0.82, 2.2 * rScale);
+                const qg1 = dTri2D + rGusset;
+                const qg2 = Math.abs(absZFlange - zGusset) - (hGusset - rGusset);
+                g1 = Math.hypot(Math.max(qg1, 0), Math.max(qg2, 0)) + Math.min(Math.max(qg1, qg2), 0) - rGusset;
+              }
+              for (let s = 0; s < segs.length; s++) {
+                if ((mask & (1 << s)) === 0) continue;
+                const g = segs[s];
+                const dPlus = sdTaperedCapsule3D(x, y, absZFlange, g.ax, g.ay, g.az, g.ra, g.bx, g.by, g.bz, g.rb);
+                const dMinus = sdTaperedCapsule3D(x, y, -absZFlange, g.ax, g.ay, g.az, g.ra, g.bx, g.by, g.bz, g.rb);
+                if (g.grp === 0) {
+                  if (dPlus < g0p) g0p = dPlus;
+                  if (dMinus < g0m) g0m = dMinus;
+                } else {
+                  const dSeg = dPlus < dMinus ? dPlus : dMinus;
+                  if (g.grp === 2) { if (dSeg < g2) g2 = dSeg; }
+                  else if (g.grp === 3) g3 = dSeg;
+                  else if (g.grp === 4) g4 = dSeg;
+                  else g5 = dSeg;
+                }
+              }
+              let dTruss = g0p < 1e5 ? sminCubic(g0p, g0m, kSym) : 1e6;
+              if (g1 < 1e5) dTruss = dTruss > 1e5 ? g1 : sminCubic(dTruss, g1, kNode);
+              if (g2 < 1e5) dTruss = dTruss > 1e5 ? g2 : sminCubic(dTruss, g2, kNode);
+              if (g3 < 1e5) dTruss = dTruss > 1e5 ? g3 : sminCubic(dTruss, g3, kNode);
+              if (g4 < 1e5) dTruss = dTruss > 1e5 ? g4 : sminCubic(dTruss, g4, kNode);
+              if (g5 < 1e5) dTruss = dTruss > 1e5 ? g5 : sminCubic(dTruss, g5, kNode);
+              dSolid = sminCubic(dFlanges, dTruss, kRoot);
             }
-          }
 
-          grid[row3 + ix] = dSolid;
+            dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZFlange - hwFlange)));
+
+            // 2 Centered Wall Countersunk Holes (z = hwFlange)
+            if (x < TPlate + 20.0 && Math.abs(zLocal - hwFlange) <= rWallHead + 1.5) {
+              const dz = zLocal - hwFlange;
+              const coneStart = Math.max(1.6, TPlate - (rWallHead - rWallShaft));
+              for (let s = 0; s < 2; s++) {
+                const dy = y - wallY[s];
+                if (Math.abs(dy) > rWallHead + 1.5) continue;
+                const r = Math.hypot(dy, dz);
+                const rProf = x < coneStart ? rWallShaft : (x < TPlate + 0.1 ? rWallShaft + (x - coneStart) : rWallHead + 0.4);
+                const dHole = Math.max(r - rProf, x - (TPlate + 18.0));
+                if (-dHole > dSolid) dSolid = -dHole;
+              }
+            }
+
+            // 2 Centered Shelf Countersunk Holes (z = hwFlange)
+            if (y > H - TPlate - 20.0 && Math.abs(zLocal - hwFlange) <= rShelfHead + 1.5) {
+              const depth = H - y;
+              const dz = zLocal - hwFlange;
+              const coneStart = Math.max(1.6, TPlate - (rShelfHead - rShelfShaft));
+              for (let s = 0; s < 2; s++) {
+                const dx = x - shelfX[s];
+                if (Math.abs(dx) > rShelfHead + 1.5) continue;
+                const r = Math.hypot(dx, dz);
+                const rProf = depth < coneStart ? rShelfShaft : (depth < TPlate + 0.1 ? rShelfShaft + (depth - coneStart) : rShelfHead + 0.4);
+                const dHole = Math.max(r - rProf, depth - (TPlate + 18.0));
+                if (-dHole > dSolid) dSolid = -dHole;
+              }
+            }
+
+            grid[row3 + ix] = dSolid;
+          }
+        }
+      }
+    } else {
+      // =========================================================================
+      // DESIGN A: ORGANIC ROUND-TUBE BIONIC BRACKET (Asymmetric 42 mm Offset Flange)
+      // =========================================================================
+      const sx = L / 300.0, sy = H / 205.0;
+      const archCtrl = [
+        [256, 203.2], [234, 194], [204, 181], [174, 167], [142, 151],
+        [112, 132], [86, 111], [65, 89], [48, 67], [34, 46], [20, 28], [1.8, 18]
+      ];
+      const polyOuter = polyBBox([[1.8 * sx, 203.2 * sy]].concat(sampleCatmullRomPolygon(archCtrl, false, 4, sx, sy)));
+      const polyW1 = polyBBox(sampleCatmullRomPolygon([
+        [87, 153], [93, 168], [107, 183.5], [135, 188.5], [162, 188],
+        [174, 182], [157, 172], [129, 159], [102, 149]
+      ], true, 4, sx, sy));
+      const polyW2 = polyBBox(sampleCatmullRomPolygon([
+        [2, 153], [6.5, 167], [22, 178], [48, 184.5], [76, 186], [87, 178.5],
+        [77, 162], [56, 145], [32, 131], [13, 127.5], [5.5, 139]
+      ], true, 4, sx, sy));
+      const polyW3 = polyBBox(sampleCatmullRomPolygon([
+        [2, 72], [5.5, 88], [19, 102], [41, 116], [63, 128],
+        [72, 125], [67, 114], [49, 94], [30, 72], [14, 56], [5, 59]
+      ], true, 4, sx, sy));
+
+      // 1) Fast 2D Planar Web + 3 Windows Signed Distance Field + 2-pass Gaussian blur
+      const web2D = new Float32Array(n2D);
+      const distInSmooth = new Float32Array(n2D);
+      const invSx = 1.0 / Math.max(0.35, sx);
+      for (let iy = 0; iy < ny; iy++) {
+        const y = minY + iy * step3D;
+        const row = iy * nx;
+        for (let ix = 0; ix < nx; ix++) {
+          const x = minX + ix * step3D;
+          const dOut = signedDistPolygon2D(x, y, polyOuter);
+          let d = dOut;
+          if (dOut < 18.0 * sx) {
+            const d1 = signedDistPolygon2D(x, y, polyW1);
+            const d2 = signedDistPolygon2D(x, y, polyW2);
+            const d3 = signedDistPolygon2D(x, y, polyW3);
+            d = Math.max(dOut, -d1, -d2, -d3);
+          }
+          web2D[row + ix] = d;
+          distInSmooth[row + ix] = d < 0.0 ? (-d * invSx) : 0.0;
+        }
+      }
+
+      const distInTmp = new Float32Array(n2D);
+      const blurR = Math.max(2, Math.round(2.6 * sx / step3D));
+      const blurInv = 1.0 / (2 * blurR + 1);
+      for (let pass = 0; pass < 2; pass++) {
+        for (let iy = 0; iy < ny; iy++) {
+          const row = iy * nx;
+          for (let ix = 0; ix < nx; ix++) {
+            let sum = 0.0;
+            for (let k = -blurR; k <= blurR; k++) {
+              const jx = ix + k < 0 ? 0 : (ix + k >= nx ? nx - 1 : ix + k);
+              sum += distInSmooth[row + jx];
+            }
+            distInTmp[row + ix] = sum * blurInv;
+          }
+        }
+        for (let ix = 0; ix < nx; ix++) {
+          for (let iy = 0; iy < ny; iy++) {
+            let sum = 0.0;
+            for (let k = -blurR; k <= blurR; k++) {
+              const jy = iy + k < 0 ? 0 : (iy + k >= ny ? ny - 1 : iy + k);
+              sum += distInTmp[jy * nx + ix];
+            }
+            distInSmooth[iy * nx + ix] = sum * blurInv;
+          }
+        }
+      }
+
+      // 2) Evaluate Asymmetric Offset 3D Bionic Web on Full 42mm Flange
+      const rEdge = 2.2 * sx;
+      const rTongueW = Math.min(hwFlange * 0.35, Math.max(3.5, 6.0 * sx));
+      const rTongueS = Math.min(hwFlange * 0.38, Math.max(4.0, 6.8 * sx));
+      const kCornerXY = 7.0 * sx;
+      const kRoot = 11.0 * sx;
+      const hScale = Math.pow(sx, 0.55) * Math.pow(loadScale, 0.35);
+
+      const zWeb = Math.min(hwFlange - 2.0, Math.max(9.2, 10.2 * hScale));
+      const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
+      const zHole = Math.max(zWeb + hFlareMax + 10.5, BFlange - 10.5);
+
+      const wallPos = [
+        [166.0 * sy, zHole],
+        [108.0 * sy, zHole],
+        [18.0 * sy, zHole]
+      ];
+      const shelfPos = [
+        [52.0 * sx, zHole],
+        [274.0 * sx, hwFlange]
+      ];
+
+      for (let iz = 0; iz < nz; iz++) {
+        const zShift = minZ + iz * step3D;
+        const zLocal = mirrorZ ? (BFlange - zShift) : zShift;
+        const absZFlange = Math.abs(zLocal - hwFlange);
+        const absZWeb = Math.abs(zLocal - zWeb);
+
+        for (let iy = 0; iy < ny; iy++) {
+          const y = minY + iy * step3D;
+          const dWallYZ = sdRoundedBox2D(y - H * 0.5 - 4.0, absZFlange, H * 0.5 + 4.0, hwFlange, rTongueW);
+          const uShelf = Math.exp(-Math.pow(Math.max(0.0, (H - TPlate) - y) / (26.0 * sy), 2.0));
+          const wallHWeight = 0.55 + 0.45 * Math.max(0.0, Math.min(1.0, y / H));
+          const row2 = iy * nx;
+          const row3 = iz * strideZ + row2;
+
+          for (let ix = 0; ix < nx; ix++) {
+            const x = minX + ix * step3D;
+            const i2 = row2 + ix;
+
+            const dWallLine = Math.max(x - TPlate, -y);
+            const dShelfLine = Math.max((H - TPlate) - y, x - L);
+            const dFlangeXY = sminCubic(dWallLine, dShelfLine, kCornerXY);
+
+            const dShelfXZ = sdRoundedBox2D(x - L * 0.5 + 4.0, absZFlange, L * 0.5 + 4.0, hwFlange, rTongueS);
+            const dZProfile = (y < rTongueW * 1.5 && x < TPlate + 12.0) ? dWallYZ
+                            : ((x > L - rTongueS * 1.5 && y > H - TPlate - 12.0) ? dShelfXZ : (absZFlange - hwFlange));
+
+            const qf1 = dFlangeXY + rEdge, qf2 = dZProfile + rEdge;
+            const dFlanges = Math.hypot(Math.max(qf1, 0), Math.max(qf2, 0)) + Math.min(Math.max(qf1, qf2), 0) - rEdge;
+
+            const d2 = web2D[i2];
+            const dSmooth = distInSmooth[i2];
+
+            const dr = (dSmooth - 3.8) / 3.4;
+            const ridge = 1.45 * Math.exp(-dr * dr);
+
+            const tFlute = Math.max(0.0, Math.min(1.0, (dSmooth - 3.5) / 8.0));
+            const flute = 1.35 * (tFlute * tFlute * (3.0 - 2.0 * tFlute));
+
+            const uWall = Math.exp(-Math.pow(Math.max(0.0, x - TPlate) / (26.0 * sx), 2.0));
+            const flare = Math.max(uWall * wallHWeight, uShelf);
+
+            const hBase = Math.min(hFlareMax - 0.6, (6.8 + ridge - flute * (1.0 - 0.55 * flare)) * hScale);
+            const hLocal = hBase + (hFlareMax - hBase) * flare;
+            const rRim = Math.min(hLocal * 0.90, 6.8 * hScale);
+
+            const qx = d2 + rRim;
+            const qz = absZWeb - (hLocal - rRim);
+            const dWeb3D = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - rRim;
+
+            let dSolid = sminCubic(dFlanges, dWeb3D, kRoot);
+
+            dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZFlange - hwFlange)));
+
+            if (x < TPlate + 22) {
+              const coneStart = Math.max(1.8, TPlate - (rWallHead - rWallShaft));
+              for (let s = 0; s < 3; s++) {
+                const dy = y - wallPos[s][0];
+                if (Math.abs(dy) > rWallHead + 1.5) continue;
+                const dz = zLocal - wallPos[s][1];
+                if (Math.abs(dz) > rWallHead + 1.5) continue;
+                const r = Math.hypot(dy, dz);
+                const rProf = x < coneStart ? rWallShaft : (x < TPlate + 0.1 ? rWallShaft + (x - coneStart) : rWallHead + 0.4);
+                const dHole = Math.max(r - rProf, x - (TPlate + 20));
+                if (-dHole > dSolid) dSolid = -dHole;
+              }
+            }
+
+            if (y > H - TPlate - 20) {
+              const depth = H - y;
+              const coneStart = Math.max(1.8, TPlate - (rShelfHead - rShelfShaft));
+              for (let s = 0; s < 2; s++) {
+                const dx = x - shelfPos[s][0];
+                if (Math.abs(dx) > rShelfHead + 1.5) continue;
+                const dz = zLocal - shelfPos[s][1];
+                if (Math.abs(dz) > rShelfHead + 1.5) continue;
+                const r = Math.hypot(dx, dz);
+                const rProf = depth < coneStart ? rShelfShaft : (depth < TPlate + 0.1 ? rShelfShaft + (depth - coneStart) : rShelfHead + 0.4);
+                const dHole = Math.max(r - rProf, depth - (TPlate + 18));
+                if (-dHole > dSolid) dSolid = -dHole;
+              }
+            }
+
+            grid[row3 + ix] = dSolid;
+          }
         }
       }
     }
@@ -532,7 +731,8 @@ function createBionicMeshCore() {
     const dv = new DataView(buf);
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const side = p.mirrorZ ? 'R' : 'L';
-    const hdr = 'Bionic Shelf Bracket v2.5 ' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
+    const prefix = p.designType === 'topology' ? 'Topology Bracket v2.7 ' : 'Bionic Shelf Bracket v2.7 ';
+    const hdr = prefix + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
     for (let i = 0; i < Math.min(79, hdr.length); i++) dv.setUint8(i, hdr.charCodeAt(i));
     dv.setUint32(80, triCount, true);
 
@@ -665,11 +865,12 @@ function createBionicMeshCore() {
       '  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n' +
       '</Relationships>\n';
 
+    const titlePrefix = p.designType === 'topology' ? 'Topologie-Regalhalter v2.7 ' : 'Bionischer Regalhalter v2.7 ';
     const parts = [];
     parts.push(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
-      '  <metadata name="Title">Bionischer Regalhalter v2.5 ' + (p.mirrorZ ? 'R' : 'L') + ' (' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12)))) + 'mm)</metadata>\n' +
+      '  <metadata name="Title">' + titlePrefix + (p.mirrorZ ? 'R' : 'L') + ' (' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12)))) + 'mm)</metadata>\n' +
       '  <resources>\n' +
       '    <object id="1" type="model">\n' +
       '      <mesh>\n' +
@@ -744,16 +945,19 @@ function createBionicMeshCore() {
 
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const gapZ = Math.round(bf + 20);
+    const isTopo = p.designType === 'topology';
+    const metaTitle = (isTopo ? 'Topologie-Regalhalter v2.7 Paar L+R (' : 'Bionischer Regalhalter v2.7 Paar L+R (') + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
+    const objBase = isTopo ? 'Topologie_Regalhalter' : 'Bionik_Regalhalter';
     const parts = [];
     parts.push(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
-      '  <metadata name="Title">Bionischer Regalhalter v2.6 Paar L+R (' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)</metadata>\n' +
+      '  <metadata name="Title">' + metaTitle + '</metadata>\n' +
       '  <resources>\n'
     );
 
-    append3mfObjectXml(parts, 1, 'Bionik_Regalhalter_Links', meshL);
-    append3mfObjectXml(parts, 2, 'Bionik_Regalhalter_Rechts', meshR);
+    append3mfObjectXml(parts, 1, objBase + '_Links', meshL);
+    append3mfObjectXml(parts, 2, objBase + '_Rechts', meshR);
 
     parts.push(
       '  </resources>\n' +

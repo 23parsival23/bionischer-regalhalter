@@ -299,9 +299,14 @@ pub fn write_binary_stl(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result
 
     let mut hdr = [0_u8; 80];
     let side = if p.mirror_z { "R" } else { "L" };
+    let prefix = if p.is_topology() {
+        "Topologie-Regalhalter"
+    } else {
+        "Bionischer Regalhalter"
+    };
     let title = format!(
-        "Bionischer Regalhalter v2.6 {:.0}x{:.0}x{:.0}mm ({} Side)",
-        p.l, p.h, p.b_flange, side
+        "{} v2.7 {:.0}x{:.0}x{:.0}mm ({} Side)",
+        prefix, p.l, p.h, p.b_flange, side
     );
     let title_bytes = title.as_bytes();
     let copy_len = title_bytes.len().min(80);
@@ -436,16 +441,26 @@ fn write_3mf_with_objects(
 
 pub fn write_3mf(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
     let side = if p.mirror_z { "R" } else { "L" };
-    let title = format!(
-        "Bionischer Regalhalter v2.6 {} ({:.0}x{:.0}x{:.0}mm)",
-        side, p.l, p.h, p.b_flange
-    );
-    let obj_name = if p.mirror_z {
-        "Bionik_Regalhalter_Rechts"
+    let prefix = if p.is_topology() {
+        "Topologie-Regalhalter"
     } else {
-        "Bionik_Regalhalter_Links"
+        "Bionischer Regalhalter"
     };
-    write_3mf_with_objects(path, &title, &[(1, obj_name, mesh, None)])
+    let title = format!(
+        "{} v2.7 {} ({:.0}x{:.0}x{:.0}mm)",
+        prefix, side, p.l, p.h, p.b_flange
+    );
+    let obj_base = if p.is_topology() {
+        "Topologie_Regalhalter"
+    } else {
+        "Bionik_Regalhalter"
+    };
+    let obj_name = format!(
+        "{}_{}",
+        obj_base,
+        if p.mirror_z { "Rechts" } else { "Links" }
+    );
+    write_3mf_with_objects(path, &title, &[(1, &obj_name, mesh, None)])
 }
 
 pub fn write_3mf_pair(
@@ -454,18 +469,30 @@ pub fn write_3mf_pair(
     mesh_r: &Mesh3D,
     p: &BracketParams,
 ) -> Result<u64, String> {
+    let prefix = if p.is_topology() {
+        "Topologie-Regalhalter"
+    } else {
+        "Bionischer Regalhalter"
+    };
     let title = format!(
-        "Bionischer Regalhalter v2.6 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
-        p.l, p.h, p.b_flange
+        "{} v2.7 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
+        prefix, p.l, p.h, p.b_flange
     );
+    let obj_base = if p.is_topology() {
+        "Topologie_Regalhalter"
+    } else {
+        "Bionik_Regalhalter"
+    };
+    let name_l = format!("{obj_base}_Links");
+    let name_r = format!("{obj_base}_Rechts");
     let gap_z = p.b_flange + 20.0;
     let tf_r = format!("1 0 0 0 1 0 0 0 1 0 0 {:.2}", gap_z);
     write_3mf_with_objects(
         path,
         &title,
         &[
-            (1, "Bionik_Regalhalter_Links", mesh_l, None),
-            (2, "Bionik_Regalhalter_Rechts", mesh_r, Some(tf_r)),
+            (1, &name_l, mesh_l, None),
+            (2, &name_r, mesh_r, Some(tf_r)),
         ],
     )
 }
@@ -520,6 +547,26 @@ mod tests {
         let _ = std::fs::remove_file(stl_path);
         let _ = std::fs::remove_file(mf_path);
         let _ = std::fs::remove_file(mf_pair_path);
+    }
+
+    #[test]
+    fn test_topology_design_watertight() {
+        let mut p = BracketParams::default();
+        p.design_type = "topology".to_string();
+        p.shelf_depth_mm = 200.0;
+        p.target_load_kg = 35.0;
+        p.compute_adaptive();
+        assert_eq!(p.h, 150.0);
+
+        let mesh = generate_mesh(p.clone(), 2.0, 5).expect("topology mesh should succeed");
+        assert!(
+            mesh.watertight,
+            "topology mesh must be watertight (bnd={}, nm={})",
+            mesh.boundary_edges,
+            mesh.non_manifold_edges
+        );
+        assert!(mesh.tris.len() > 3000, "unexpectedly small triangle count: {}", mesh.tris.len());
+        assert!(mesh.vol_cm3 > 80.0 && mesh.vol_cm3 < 260.0);
     }
 
     #[test]
