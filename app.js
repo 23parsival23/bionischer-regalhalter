@@ -1,4 +1,4 @@
-/* Bionik-Regalhalter Studio v3.2 - Hardened UI, 2-Zone Shell+Infill FEM, Thermal Creep & Singularities */
+/* Bionik-Regalhalter Studio v3.3 - Simple/Advanced FEM View, Slicer Physics, Thermal Creep & Singularities */
 (() => {
   'use strict';
   if (typeof document === 'undefined' || !window.BionicMeshCore) return;
@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.2 • Offline PWA • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.2 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.3 • Offline PWA • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.3 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -104,7 +104,19 @@
         honeycomb: "Waben", honeycomb3d: "3D-Waben", rectilinear: "Linien",
         concentric: "Konzentr.", cross: "Kreuz", lightning: "Blitz"
       },
-      femOrientLbl: "Druckrichtung",
+      femModeSimple: "Einfach",
+      femModeAdv: "Experten / Advanced",
+      femAdvSlicerTitle: "Slicer- & Schichtphysik (Wand, Düse, Layer, Qualität)",
+      femAdvViewTitle: "FEM-Auswertung & Visualisierung",
+      femLineWLbl: "Linienbreite (Düse)",
+      femLayerHLbl: "Schichthöhe (Layer)",
+      femTopBotLbl: "Top/Bot-Layer",
+      femQualLbl: "Druckqualität / Feuchte",
+      femQualStd: "Standard (Alltag)",
+      femQualOpt: "Optimal (Trocken + Warm)",
+      femQualPoor: "Feucht / Zu viel Lüfter",
+      femQualAnn: "Getempert (Annealed)",
+      femOrientLbl: "Druckrichtung:",
       femOrientFlat: "Liegend (X/Y)",
       femOrientUp: "Stehend (Z-Layer)",
       femDurLbl: "Belastungsdauer",
@@ -196,8 +208,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.2 • Offline PWA • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.2 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.3 • Offline PWA • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.3 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -284,7 +296,19 @@
         honeycomb: "Honeycomb", honeycomb3d: "3D-Honey.", rectilinear: "Lines",
         concentric: "Concentric", cross: "Cross", lightning: "Lightning"
       },
-      femOrientLbl: "Print Orientation",
+      femModeSimple: "Simple",
+      femModeAdv: "Experts / Advanced",
+      femAdvSlicerTitle: "Slicer & Layer Physics (Walls, Nozzle, Layer, Quality)",
+      femAdvViewTitle: "FEM Post-Processing & Visualization",
+      femLineWLbl: "Line Width (Nozzle)",
+      femLayerHLbl: "Layer Height",
+      femTopBotLbl: "Top/Bot Layers",
+      femQualLbl: "Print Quality / Dryness",
+      femQualStd: "Standard (Everyday)",
+      femQualOpt: "Optimal (Dry + Warm)",
+      femQualPoor: "Wet / Excess Fan",
+      femQualAnn: "Annealed (Heat-Treated)",
+      femOrientLbl: "Print Orientation:",
       femOrientFlat: "Side-Lying (X/Y)",
       femOrientUp: "Upright (Z-Layer)",
       femDurLbl: "Load Duration",
@@ -376,8 +400,8 @@
     },
     es: {
       appTitle: "Estudio de Soporte Biónico",
-      appBadge: "v3.2 • PWA Offline • 3 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.2 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.3 • PWA Offline • 3 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.3 Escritorio • Rust 3D • 3D-FEM",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar .STL",
       dlStlPair: "Par .STL (I+D ZIP)",
@@ -506,8 +530,8 @@
     },
     fr: {
       appTitle: "Studio d'Équerre Bionique",
-      appBadge: "v3.2 • PWA Hors-ligne • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.2 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.3 • PWA Hors-ligne • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.3 Bureau • Rust 3D • 3D-FEM",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger .STL",
       dlStlPair: "Paire .STL (G+D ZIP)",
@@ -636,8 +660,8 @@
     },
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
-      appBadge: "v3.2 • PWA Offline • 3 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.2 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.3 • PWA Offline • 3 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.3 Desktop • Rust 3D • 3D-FEM",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar .STL",
       dlStlPair: "Par .STL (E+D ZIP)",
@@ -766,8 +790,8 @@
     },
     zh: {
       appTitle: "仿生层板托架设计工作室",
-      appBadge: "v3.2 • 离线PWA • 3套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.2 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.3 • 离线PWA • 3套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.3 桌面版 • Rust 3D • 3D-FEM",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载 .STL",
       dlStlPair: "下载 .STL 成对 (L+R ZIP)",
@@ -896,8 +920,8 @@
     },
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
-      appBadge: "v3.2 • オフラインPWA • 3デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.2 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.3 • オフラインPWA • 3デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.3 デスクトップ • Rust 3D • 3D-FEM",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: ".STL を保存",
       dlStlPair: ".STL ペア保存 (L+R ZIP)",
@@ -2258,6 +2282,11 @@
       ['t_pat_triangles','pat_triangles'],['t_pat_tri_hexagon','pat_tri_hexagon'],['t_pat_grid','pat_grid'],
       ['t_pat_honeycomb','pat_honeycomb'],['t_pat_honeycomb3d','pat_honeycomb3d'],['t_pat_rectilinear','pat_rectilinear'],
       ['t_pat_concentric','pat_concentric'],['t_pat_cross','pat_cross'],['t_pat_lightning','pat_lightning'],
+      ['btnFemModeSimple','femModeSimple'],['btnFemModeAdv','femModeAdv'],
+      ['t_femAdvSlicerTitle','femAdvSlicerTitle'],['t_femAdvViewTitle','femAdvViewTitle'],
+      ['t_femLineWLbl','femLineWLbl'],['t_femLayerHLbl','femLayerHLbl'],['t_femTopBotLbl','femTopBotLbl'],
+      ['t_femQualLbl','femQualLbl'],['t_femQualStd','femQualStd'],['t_femQualOpt','femQualOpt'],
+      ['t_femQualPoor','femQualPoor'],['t_femQualAnn','femQualAnn'],
       ['t_femOrientLbl','femOrientLbl'],['t_femOrientFlat','femOrientFlat'],['t_femOrientUp','femOrientUp'],
       ['t_femDurLbl','femDurLbl'],['t_femDurLong','femDurLong'],['t_femDurShort','femDurShort'],
       ['t_femExagLbl','femExagLbl'],['t_femLegTitle','femLegTitle'],
@@ -2283,8 +2312,11 @@
     }
     populateBoardMaterialDropdown(true);
     populateFilamentDropdown();
+    if (typeof syncFemModeUi === 'function') syncFemModeUi();
+    if (typeof syncInfillUi === 'function') syncInfillUi();
   }
 
+  let femAdvancedMode = false;
   let meshTimer = null;
   let femTimer = null;
   let lastGeoSignature = '';
@@ -2324,32 +2356,83 @@
     return dict[patId] || patId;
   }
 
+  function syncFemModeUi() {
+    const advPanel = document.getElementById('femAdvancedPanel');
+    const btnS = document.getElementById('btnFemModeSimple');
+    const btnA = document.getElementById('btnFemModeAdv');
+    if (advPanel) advPanel.classList.toggle('hidden', !femAdvancedMode);
+    if (btnS) btnS.classList.toggle('is-active', !femAdvancedMode);
+    if (btnA) btnA.classList.toggle('is-active', femAdvancedMode);
+
+    const sumEl = document.getElementById('femModeSummary');
+    if (sumEl) {
+      const patEl = document.getElementById('selFemInfillPattern');
+      const wallEl = document.getElementById('inpFemWalls');
+      const lwEl = document.getElementById('selFemLineWidth');
+      const lhEl = document.getElementById('selFemLayerH');
+      const qEl = document.getElementById('selFemQuality');
+      const fldEl = document.getElementById('selFemField');
+      const patName = getPatternShortName(patEl ? patEl.value : 'gyroid');
+      const walls = wallEl ? Math.round(clampNum(wallEl.value, 2, 10, 4)) : 4;
+      const lw = lwEl ? clampNum(lwEl.value, 0.3, 1.2, 0.42) : 0.42;
+      const lh = lhEl ? clampNum(lhEl.value, 0.08, 0.4, 0.20) : 0.20;
+      const q = qEl ? qEl.value : 'std';
+      const qTxt = q === 'optimal' ? 'Optimal' : (q === 'poor' ? 'Feucht' : (q === 'annealed' ? 'Annealed' : 'Std'));
+      const fldVal = fldEl ? fldEl.value : 'tsai_wu';
+      const fldName = fldVal === 'sigma1' ? 'σ₁' : (fldVal === 'sigma_z' ? 'σ_Layer' : (fldVal === 'eps1' ? 'ε₁' : (fldVal === 'vm' ? 'σ_v' : (fldVal === 'disp' ? 'u' : (fldVal === 'sf' ? 'SF' : 'Tsai-Wu')))));
+      sumEl.textContent = patName + ' • ' + walls + 'W×' + lw.toFixed(2) + 'mm • ' + lh.toFixed(2) + 'mm Layer • ' + qTxt + ' • ' + fldName;
+    }
+  }
+
   function syncInfillUi() {
     const patEl = document.getElementById('selFemInfillPattern');
     const pctEl = document.getElementById('inpFemInfillPct');
     const wallEl = document.getElementById('inpFemWalls');
+    const lwEl = document.getElementById('selFemLineWidth');
+    const lhEl = document.getElementById('selFemLayerH');
+    const tbEl = document.getElementById('inpFemTopBot');
+    const qEl = document.getElementById('selFemQuality');
     const orientEl = document.getElementById('selFemOrient');
+
     const pat = patEl ? patEl.value : 'gyroid';
     const pct = pctEl ? Math.round(clampNum(pctEl.value, 0, 100, 35)) : 35;
     const walls = wallEl ? Math.round(clampNum(wallEl.value, 2, 10, 4)) : 4;
+    const lw = lwEl ? clampNum(lwEl.value, 0.30, 1.20, 0.42) : 0.42;
+    const lh = lhEl ? clampNum(lhEl.value, 0.08, 0.40, 0.20) : 0.20;
+    const tb = tbEl ? Math.round(clampNum(tbEl.value, 2, 12, 5)) : 5;
+    const qual = qEl ? qEl.value : 'std';
     const orient = orientEl ? orientEl.value : 'flat';
 
     const valPct = document.getElementById('valFemInfillPct');
     if (valPct) valPct.textContent = pct + ' %';
     const valW = document.getElementById('valFemWalls');
-    if (valW) valW.textContent = walls + 'W · ' + (walls * 0.42).toFixed(1) + ' mm';
+    if (valW) valW.textContent = walls + 'W · ' + (walls * lw).toFixed(1) + ' mm';
+    const valTb = document.getElementById('valFemTopBot');
+    if (valTb) valTb.textContent = tb + '× · ' + (tb * lh).toFixed(1) + ' mm';
     document.querySelectorAll('.fem-infill-btn[data-infill]').forEach(btn => {
       btn.classList.toggle('is-active', Number(btn.dataset.infill) === pct);
     });
     const infoEl = document.getElementById('femInfillInfo');
     if (infoEl && typeof meshCore.resolveInfillSpec === 'function') {
-      const spec = meshCore.resolveInfillSpec({ infillPattern: pat, infillPct: pct, walls: walls, orientation: orient });
-      infoEl.textContent = 'Kern: ~' + Math.round(spec.coreRelE * 100) + ' % E';
+      const spec = meshCore.resolveInfillSpec({
+        infillPattern: pat, infillPct: pct, walls: walls,
+        lineWidthMm: lw, layerHeightMm: lh, topBotLayers: tb, printQuality: qual, orientation: orient
+      });
+      infoEl.textContent = 'Kern: ~' + Math.round(spec.coreRelE * 100) + ' % E • Wand: ' + spec.wallThickMm.toFixed(1) + ' mm';
     }
     const slInfill = document.getElementById('slInfill');
     if (slInfill && currentParams) {
       slInfill.textContent = pct + ' % ' + getPatternShortName(pat);
     }
+    const slWalls = document.getElementById('slWalls');
+    if (slWalls && currentParams) {
+      slWalls.textContent = walls + ' ' + tr('slWallsUnit') + ' (' + (walls * lw).toFixed(1) + ' mm)';
+    }
+    const slLayer = document.getElementById('slLayer');
+    if (slLayer && currentParams) {
+      slLayer.textContent = lh.toFixed(2) + ' mm • ' + tb + ' Top/Bot';
+    }
+    syncFemModeUi();
   }
 
   function getFemOpts() {
@@ -2358,6 +2441,10 @@
     const patEl = document.getElementById('selFemInfillPattern');
     const pctEl = document.getElementById('inpFemInfillPct');
     const wallEl = document.getElementById('inpFemWalls');
+    const lwEl = document.getElementById('selFemLineWidth');
+    const lhEl = document.getElementById('selFemLayerH');
+    const tbEl = document.getElementById('inpFemTopBot');
+    const qEl = document.getElementById('selFemQuality');
     return {
       matId: fil.id,
       matE: fil.E,
@@ -2375,6 +2462,10 @@
       infillPattern: patEl ? patEl.value : 'gyroid',
       infillPct: pctEl ? clampNum(pctEl.value, 0, 100, 35) : 35,
       walls: wallEl ? Math.round(clampNum(wallEl.value, 2, 10, 4)) : 4,
+      lineWidthMm: lwEl ? clampNum(lwEl.value, 0.30, 1.20, 0.42) : 0.42,
+      layerHeightMm: lhEl ? clampNum(lhEl.value, 0.08, 0.40, 0.20) : 0.20,
+      topBotLayers: tbEl ? Math.round(clampNum(tbEl.value, 2, 12, 5)) : 5,
+      printQuality: qEl ? qEl.value : 'std',
       orientation: (document.getElementById('selFemOrient') || {}).value || 'flat',
       loadDuration: (document.getElementById('selFemDuration') || {}).value || 'long'
     };
@@ -2508,6 +2599,7 @@
     const femOpts = getFemOpts();
     const sig = lastGeoSignature + '_' + p.targetLoadKg + '_' + p.boardMassKg.toFixed(2) + '_' + p.bracketCount + '_' +
       femOpts.matId + '_' + femOpts.loadPos + '_' + femOpts.infillPattern + '_' + femOpts.infillPct + '_' + femOpts.walls + '_' +
+      femOpts.lineWidthMm + '_' + femOpts.layerHeightMm + '_' + femOpts.topBotLayers + '_' + femOpts.printQuality + '_' +
       femOpts.orientation + '_' + femOpts.loadDuration + '_' + femOpts.tempC;
     if (sig === lastFemSig && lastFemResult) {
       applyFemResult(lastFemResult, p);
@@ -2692,13 +2784,19 @@
 
     document.getElementById('selectedMatTitle').textContent = sel.name;
     document.getElementById('slicerNozzleBadge').textContent = sel.nozzle;
-    document.getElementById('slWalls').textContent = p.recWalls + ' ' + tr('slWallsUnit') + ' (' + (p.recWalls * 0.42).toFixed(1) + ' mm)';
+    const lwS = clampNum((document.getElementById('selFemLineWidth') || {}).value, 0.30, 1.20, 0.42);
+    const lhS = clampNum((document.getElementById('selFemLayerH') || {}).value, 0.08, 0.40, 0.20);
+    const wallElS = document.getElementById('inpFemWalls');
+    const tbElS = document.getElementById('inpFemTopBot');
+    const activeW = wallElS ? Math.round(clampNum(wallElS.value, 2, 10, p.recWalls)) : p.recWalls;
+    const activeTb = tbElS ? Math.round(clampNum(tbElS.value, 2, 12, 5)) : 5;
+    document.getElementById('slWalls').textContent = activeW + ' ' + tr('slWallsUnit') + ' (' + (activeW * lwS).toFixed(1) + ' mm)';
     const patElS = document.getElementById('selFemInfillPattern');
     const pctElS = document.getElementById('inpFemInfillPct');
     const activePat = patElS ? patElS.value : 'gyroid';
     const activePct = pctElS ? Math.round(clampNum(pctElS.value, 0, 100, p.recInfill)) : p.recInfill;
     document.getElementById('slInfill').textContent = activePct + ' % ' + getPatternShortName(activePat);
-    document.getElementById('slLayer').textContent = '0.20 mm • 5 Top/Bot';
+    document.getElementById('slLayer').textContent = lhS.toFixed(2) + ' mm • ' + activeTb + ' Top/Bot';
     document.getElementById('slTemp').textContent = sel.temp;
     document.getElementById('slFan').textContent = tr('slFanLbl') + ': ' + sel.fan;
     const tipKey = p.designType === 'compact' ? 'slicerTipCompact' : (p.designType === 'topology' ? 'slicerTipTopo' : 'slicerTip');
@@ -3120,9 +3218,26 @@
     if (viewMode === 'stress') scheduleFemSolve(true);
   });
 
-  for (const id of ['selFemLoadPos', 'selFemInfillPattern', 'selFemOrient', 'selFemDuration']) {
+  const btnFemModeSimple = document.getElementById('btnFemModeSimple');
+  const btnFemModeAdv = document.getElementById('btnFemModeAdv');
+  if (btnFemModeSimple) btnFemModeSimple.addEventListener('click', () => { femAdvancedMode = false; syncFemModeUi(); });
+  if (btnFemModeAdv) btnFemModeAdv.addEventListener('click', () => { femAdvancedMode = true; syncFemModeUi(); });
+
+  for (const id of ['selFemLoadPos', 'selFemInfillPattern', 'selFemOrient', 'selFemDuration', 'selFemLineWidth', 'selFemLayerH', 'selFemQuality']) {
     const el = document.getElementById(id);
     if (el) el.addEventListener('change', () => {
+      syncInfillUi();
+      scheduleFemSolve(true);
+    });
+  }
+
+  const inpFemTopBot = document.getElementById('inpFemTopBot');
+  if (inpFemTopBot) {
+    inpFemTopBot.addEventListener('input', () => {
+      syncInfillUi();
+      scheduleFemSolve(false);
+    });
+    inpFemTopBot.addEventListener('change', () => {
       syncInfillUi();
       scheduleFemSolve(true);
     });
@@ -3162,7 +3277,10 @@
 
   for (const id of ['selFemField', 'selFemScale', 'chkFemNoSing']) {
     const el = document.getElementById(id);
-    if (el) el.addEventListener('change', refreshFemPresentation);
+    if (el) el.addEventListener('change', () => {
+      syncFemModeUi();
+      refreshFemPresentation();
+    });
   }
   for (const id of ['chkFemSymbols', 'chkFemGhost']) {
     const el = document.getElementById(id);
@@ -3268,6 +3386,7 @@
   populateBoardMaterialDropdown(false);
   populateFilamentDropdown();
   applyStaticTranslations();
+  syncFemModeUi();
   syncInfillUi();
   syncViewModeUi();
   updateAll(true);

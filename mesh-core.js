@@ -968,7 +968,7 @@ function createBionicMeshCore() {
     const dv = new DataView(buf);
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const side = p.mirrorZ ? 'R' : 'L';
-    const prefix = p.designType === 'compact' ? 'Compact Bracket v3.2 ' : (p.designType === 'topology' ? 'Topology Bracket v3.2 ' : 'Bionic Shelf Bracket v3.2 ');
+    const prefix = p.designType === 'compact' ? 'Compact Bracket v3.3 ' : (p.designType === 'topology' ? 'Topology Bracket v3.3 ' : 'Bionic Shelf Bracket v3.3 ');
     const hdr = prefix + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
     for (let i = 0; i < Math.min(79, hdr.length); i++) dv.setUint8(i, hdr.charCodeAt(i));
     dv.setUint32(80, triCount, true);
@@ -1102,7 +1102,7 @@ function createBionicMeshCore() {
       '  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n' +
       '</Relationships>\n';
 
-    const titlePrefix = p.designType === 'compact' ? 'Kompakt-Regalhalter v3.2 ' : (p.designType === 'topology' ? 'Topologie-Regalhalter v3.2 ' : 'Bionischer Regalhalter v3.2 ');
+    const titlePrefix = p.designType === 'compact' ? 'Kompakt-Regalhalter v3.3 ' : (p.designType === 'topology' ? 'Topologie-Regalhalter v3.3 ' : 'Bionischer Regalhalter v3.3 ');
     const parts = [];
     parts.push(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -1184,7 +1184,7 @@ function createBionicMeshCore() {
     const gapZ = Math.round(bf + 20);
     const isTopo = p.designType === 'topology';
     const isCompact = p.designType === 'compact';
-    const metaTitle = (isCompact ? 'Kompakt-Regalhalter v3.2 Paar L+R (' : (isTopo ? 'Topologie-Regalhalter v3.2 Paar L+R (' : 'Bionischer Regalhalter v3.2 Paar L+R (')) + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
+    const metaTitle = (isCompact ? 'Kompakt-Regalhalter v3.3 Paar L+R (' : (isTopo ? 'Topologie-Regalhalter v3.3 Paar L+R (' : 'Bionischer Regalhalter v3.3 Paar L+R (')) + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
     const objBase = isCompact ? 'Kompakt_Regalhalter' : (isTopo ? 'Topologie_Regalhalter' : 'Bionik_Regalhalter');
     const parts = [];
     parts.push(
@@ -1344,6 +1344,13 @@ function createBionicMeshCore() {
     lightning:      { kBase: 0.24, exp: 1.88, xy: 0.35, z: 0.45, shear: 0.24 }
   };
 
+  const PRINT_QUALITY_MAP = {
+    std:      { qSig: 1.00, qZ: 1.00, qE: 1.00, hdtAdd: 0 },
+    optimal:  { qSig: 1.08, qZ: 1.12, qE: 1.04, hdtAdd: 2 },
+    poor:     { qSig: 0.78, qZ: 0.62, qE: 0.88, hdtAdd: -3 },
+    annealed: { qSig: 1.12, qZ: 1.15, qE: 1.10, hdtAdd: 16 }
+  };
+
   function resolveInfillSpec(opts) {
     const o = opts || {};
     const leg = o.infillLevel || 'std';
@@ -1354,7 +1361,23 @@ function createBionicMeshCore() {
     const defWalls = leg === 'solid' ? 6 : (leg === 'strong' ? 6 : 4);
     const infillPct = clamp(Number(o.infillPct !== undefined ? o.infillPct : defPct), 0, 100, defPct);
     const walls = Math.round(clamp(Number(o.walls !== undefined ? o.walls : defWalls), 2, 10, defWalls));
-    const wallThickMm = walls * 0.42;
+    const lineWidthMm = clamp(Number(o.lineWidthMm !== undefined ? o.lineWidthMm : 0.42), 0.30, 1.20, 0.42);
+    const layerHeightMm = clamp(Number(o.layerHeightMm !== undefined ? o.layerHeightMm : 0.20), 0.08, 0.40, 0.20);
+    const topBotLayers = Math.round(clamp(Number(o.topBotLayers !== undefined ? o.topBotLayers : 5), 2, 12, 5));
+    const rawQual = String(o.printQuality || 'std');
+    const printQuality = Object.prototype.hasOwnProperty.call(PRINT_QUALITY_MAP, rawQual) ? rawQual : 'std';
+    const qm = PRINT_QUALITY_MAP[printQuality];
+
+    const wallThickMm = walls * lineWidthMm;
+    const tbThickMm = topBotLayers * layerHeightMm;
+    const aspect = layerHeightMm / lineWidthMm;
+    const wBonus = clamp(1.0 + (lineWidthMm - 0.42) * 0.25, 0.94, 1.14, 1.0);
+    const kVoid = clamp(0.96 + (lineWidthMm - 0.42) * 0.05, 0.93, 0.985, 0.96);
+    const kLayerZ = aspect <= 0.48
+      ? Math.min(1.04, 1.0 + (0.48 - aspect) * 0.14)
+      : Math.max(0.76, 1.0 - (aspect - 0.48) * 0.65);
+    const kNotchXY = aspect > 0.55 ? Math.max(0.88, 1.0 - (aspect - 0.55) * 0.35) : 1.0;
+
     const orientation = o.orientation || 'flat';
     const dirEff = orientation === 'upright' ? pat.z : pat.xy;
     let coreRelE = 1.0;
@@ -1368,15 +1391,30 @@ function createBionicMeshCore() {
       pat: pat,
       infillPct: infillPct,
       walls: walls,
+      lineWidthMm: lineWidthMm,
+      layerHeightMm: layerHeightMm,
+      topBotLayers: topBotLayers,
       wallThickMm: wallThickMm,
+      tbThickMm: tbThickMm,
+      wBonus: wBonus,
+      kVoid: kVoid,
+      kLayerZ: kLayerZ,
+      kNotchXY: kNotchXY,
+      printQuality: printQuality,
+      qSig: qm.qSig,
+      qZ: qm.qZ,
+      qE: qm.qE,
+      qHdtAdd: qm.hdtAdd,
       coreRelE: coreRelE
     };
   }
 
   function computeThermalMaterialState(opts, tempC) {
+    const infillSpec = resolveInfillSpec(opts);
     const matE = clamp(Number(opts.matE), 200, 200000, 2150);
     const matSigmaY = clamp(Number(opts.matSigmaY), 5, 500, 50);
-    const hdt = clamp(Number(opts.hdt), 40, 220, 72);
+    const baseHdt = clamp(Number(opts.hdt), 40, 220, 72);
+    const hdt = clamp(baseHdt + infillSpec.qHdtAdd, 38, 235, 72);
     const ecFrac = clamp(Number(opts.ecFrac), 0.12, 1.0, 0.48);
     const sigLongFrac = clamp(Number(opts.sigLongFrac), 0.10, 0.90, 0.32);
     const epsBreak23 = clamp(Number(opts.epsBreak23), 0.5, 40.0, 6.0);
@@ -1385,7 +1423,6 @@ function createBionicMeshCore() {
     const coldDrop = clamp(Number(opts.coldDrop), 0.02, 0.65, 0.20);
     const orientation = opts.orientation || 'flat';
     const loadDuration = opts.loadDuration || 'long';
-    const infillSpec = resolveInfillSpec(opts);
 
     const kOrientE = orientation === 'upright' ? 0.80 : 1.0;
 
@@ -1411,13 +1448,14 @@ function createBionicMeshCore() {
 
     const durE = loadDuration === 'long' ? ecFrac : 0.95;
     const eMatT = matE * durE * (tempC > 23.0 ? (heatSig * (0.45 + 0.55 * creepAcc)) : coldE);
-    const eShell = Math.max(25.0, eMatT * 0.96 * kOrientE);
+    const eShell = Math.max(25.0, eMatT * infillSpec.kVoid * infillSpec.qE * kOrientE);
     const eEff = eShell;
 
     const durSig = loadDuration === 'long' ? sigLongFrac : 0.85;
-    const xtAllow = Math.max(0.8, matSigmaY * durSig * (tempC > 23.0 ? (heatSig * creepAcc) : (coldSig * kColdNotch)));
+    const thermalSigFactor = tempC > 23.0 ? (heatSig * creepAcc) : (coldSig * kColdNotch);
+    const xtAllow = Math.max(0.8, matSigmaY * durSig * thermalSigFactor * infillSpec.kNotchXY * infillSpec.qSig);
     const xcAllow = xtAllow * 1.25;
-    const ztAllow = xtAllow * zFactor;
+    const ztAllow = Math.max(0.4, xtAllow * zFactor * infillSpec.wBonus * infillSpec.kLayerZ * (infillSpec.qZ / Math.max(0.1, infillSpec.qSig)));
     const zcAllow = xtAllow * 1.15;
     const sAllow = xtAllow * 0.58;
 
@@ -1576,18 +1614,31 @@ function createBionicMeshCore() {
       const ix = rem - iy * exN;
       const baseE = nElem * 8;
       let sdfSum = 0.0;
+      const g8 = new Float32Array(8);
       for (let c = 0; c < 8; c++) {
         const gIdx = (iz + hexOff[c][2]) * strideZ + (iy + hexOff[c][1]) * nx + (ix + hexOff[c][0]);
-        sdfSum += grid[gIdx];
+        const gv = grid[gIdx];
+        g8[c] = gv;
+        sdfSum += gv;
         let aIdx = nodeMap[gIdx];
         if (aIdx === -1) { aIdx = nActive++; nodeMap[gIdx] = aIdx; }
         elemList[baseE + c] = aIdx;
       }
       const depthMm = Math.max(0.0, -sdfSum * 0.125);
+      const gx = (g8[1] + g8[2] + g8[5] + g8[6]) - (g8[0] + g8[3] + g8[4] + g8[7]);
+      const gy = (g8[2] + g8[3] + g8[6] + g8[7]) - (g8[0] + g8[1] + g8[4] + g8[5]);
+      const gz = (g8[4] + g8[5] + g8[6] + g8[7]) - (g8[0] + g8[1] + g8[2] + g8[3]);
+      const gLen = Math.hypot(gx, gy, gz) || 1.0;
+      const nCap = Math.abs((orientation === 'upright' ? gy : gz) / gLen);
+      const wCap = nCap * nCap;
+      const effShellThickMm = infillSpec.wallThickMm * (1.0 - wCap) +
+        Math.max(infillSpec.wallThickMm * 0.35, infillSpec.tbThickMm) * wCap;
+
       const lo = Math.max(0.0, depthMm - 0.5 * h);
       const hi = depthMm + 0.5 * h;
       const spanIn = Math.max(0.25 * h, hi - lo);
-      const fShell = clamp((Math.min(infillSpec.wallThickMm, hi) - lo) / spanIn, 0.0, 1.0, 0.5);
+      const fShell = clamp((Math.min(effShellThickMm, hi) - lo) / spanIn, 0.0, 1.0, 0.5);
+
       const relE = Math.max(0.04, fShell + (1.0 - fShell) * infillSpec.coreRelE);
       elemShellFrac[nElem] = fShell;
       elemRelE[nElem] = relE;
@@ -2149,7 +2200,14 @@ function createBionicMeshCore() {
         patternId: infillSpec.patternId,
         infillPct: infillSpec.infillPct,
         walls: infillSpec.walls,
+        lineWidthMm: infillSpec.lineWidthMm,
+        layerHeightMm: infillSpec.layerHeightMm,
+        topBotLayers: infillSpec.topBotLayers,
         wallThickMm: infillSpec.wallThickMm,
+        tbThickMm: infillSpec.tbThickMm,
+        printQuality: infillSpec.printQuality,
+        kLayerZ: infillSpec.kLayerZ,
+        wBonus: infillSpec.wBonus,
         coreRelE: infillSpec.coreRelE,
         avgRelE: avgRelE
       },

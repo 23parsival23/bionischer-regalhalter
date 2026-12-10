@@ -355,6 +355,56 @@ details[open] .group-open\:rotate-180 { transform: rotate(180deg); }
   color: var(--primary-foreground);
   font-weight: 600;
 }
+.fem-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--card-border);
+}
+.fem-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border-radius: 0.45rem;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.fem-mode-btn {
+  padding: 0.18rem 0.55rem;
+  border-radius: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.fem-mode-btn:hover {
+  color: var(--foreground);
+}
+.fem-mode-btn.is-active {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+.fem-adv-panel {
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  border-radius: 0.45rem;
+  background-color: var(--secondary-30);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+}
+.fem-adv-section-lbl {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
 .fem-info-chip {
   padding: 0.125rem 0.45rem;
   border-radius: 0.375rem;
