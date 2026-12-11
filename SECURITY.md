@@ -1,4 +1,4 @@
-# Security Policy & Architecture (v3.6.0)
+# Security Policy & Architecture (v3.7.0)
 
 ## Security Architecture
 
@@ -11,8 +11,8 @@
 - **Resource & Memory Guards:**
   - Strict voxel caps (`45,000,000` in JS, `65,000,000` in Rust) and FEM PCG iteration caps (`280` iterations).
   - Non-blocking isolated Blob Web Workers (`mesh-core.js`) for browser 3D meshing, FEM, and export.
-  - Native Tauri IPC concurrency lock (`EXPORT_IN_PROGRESS` atomic guard) and strict filename stem sanitization before sibling `_L.stl` / `_R.stl` writes in [`src-tauri/src/lib.rs`](src-tauri/src/lib.rs).
-  - Least-privilege Tauri capability ([`default.json`](src-tauri/capabilities/default.json): `"core:default"` only) and least-privilege CI workflow ([`build-desktop.yml`](.github/workflows/build-desktop.yml)) with `cargo audit` & CycloneDX SBOM generation.
+  - Native Tauri IPC concurrency lock (`EXPORT_IN_PROGRESS` atomic guard), pure-Rust IEEE CRC-32 + `flate2` PKZIP `.3mf` writer (eliminating the `zip` crate CVE surface), and strict filename stem sanitization before sibling `_L.stl` / `_R.stl` writes in [`src-tauri/src/lib.rs`](src-tauri/src/lib.rs).
+  - Least-privilege Tauri capability ([`default.json`](src-tauri/capabilities/default.json): `"core:default"` only) and least-privilege CI workflow ([`build-desktop.yml`](.github/workflows/build-desktop.yml)) with `cargo audit`, `scripts/check-docs-sync.py`, and CycloneDX SBOM generation.
 
 ## EU CRA & TARA Documentation
 
@@ -28,4 +28,4 @@ Calculated structural capacities (analytical table & 3D-FEM) are engineering app
 In accordance with **EU CRA Annex I Part II**:
 1. Please do **not** disclose vulnerabilities in public issues before a fix is released.
 2. Report privately via **GitHub Security Advisories** (*Security → Advisories → Report a vulnerability*) or directly to the maintainer.
-3. Include reproduction steps, affected file(s), version (`v3.6.0`), and impact. Reports are acknowledged within **72 hours**, with remediation targets prioritized by CVSS/TARA severity.
+3. Include reproduction steps, affected file(s), version (`v3.7.0`), and impact. Reports are acknowledged within **72 hours**, with remediation targets prioritized by CVSS/TARA severity.

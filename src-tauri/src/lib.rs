@@ -107,6 +107,10 @@ async fn export_bracket_file(
         "streben_regalhalter"
     } else if params.is_truss() {
         "fachwerk_regalhalter"
+    } else if params.is_tough() {
+        "schwerlast_gusset"
+    } else if params.is_ttruss() {
+        "tprofil_kfachwerk"
     } else {
         "bionischer_regalhalter"
     };

@@ -1,0 +1,100 @@
+name: Update Documentation Screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture-screenshots:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python & Playwright Chromium
+        run: |
+          python3 -m pip install --upgrade pip playwright
+          python3 -m playwright install chromium
+
+      - name: Capture English UI & 3D-FEM Screenshots
+        run: |
+          python3 - << 'PYEOF'
+          import http.server, os, socketserver, threading, time
+          from playwright.sync_api import sync_playwright
+
+          os.makedirs("docs/screenshots", exist_ok=True)
+          handler = http.server.SimpleHTTPRequestHandler
+          httpd = socketserver.TCPServer(("127.0.0.1", 18941), handler)
+          threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+          def wait_mesh(page, pat):
+              page.wait_for_function(f"""() => {{
+                const d = (document.getElementById('specDims')?.textContent || '') + ' | ' + (document.getElementById('meshStatus')?.textContent || '');
+                return d.includes({pat!r}) && d.includes('ms');
+              }}""", timeout=25000)
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(args=[
+                  "--enable-webgl", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"
+              ])
+              page = browser.new_page(viewport={"width": 1440, "height": 1080})
+              page.goto("http://127.0.0.1:18941/index.html")
+              wait_mesh(page, "300")
+              page.select_option("#selLang", "en")
+              page.evaluate("window.scrollTo(0, 0)")
+              time.sleep(0.25)
+              page.screenshot(path="docs/screenshots/01-studio-overview.png")
+
+              page.click("#t_pre9")
+              wait_mesh(page, "200")
+              page.evaluate("document.getElementById('btnResetCam')?.click(); window.scrollTo(0, 0)")
+              time.sleep(0.25)
+              page.screenshot(path="docs/screenshots/02-design-g-heavy-gusset.png")
+
+              page.click("#t_pre10")
+              wait_mesh(page, "240")
+              page.evaluate("document.getElementById('btnResetCam')?.click(); window.scrollTo(0, 0)")
+              time.sleep(0.25)
+              page.screenshot(path="docs/screenshots/03-design-h-tbeam-truss.png")
+
+              page.evaluate("document.getElementById('femDeflText').textContent = 'FEM...';")
+              page.click("#btnDesignBionic")
+              page.click("#t_pre3")
+              page.click("#t_tabStress")
+              page.click("#btnFemModeAdv")
+              wait_mesh(page, "300")
+              page.wait_for_function("() => { const el = document.getElementById('femDeflText'); return el && el.textContent !== 'FEM...' && el.textContent.includes('mm'); }", timeout=25000)
+              page.evaluate("document.getElementById('btnResetCam')?.click(); window.scrollTo(0, 0)")
+              time.sleep(0.25)
+              page.screenshot(path="docs/screenshots/04-fem-stress-advanced.png")
+
+              page.click("#t_tabAssembly")
+              page.evaluate("document.getElementById('btnResetCam')?.click(); window.scrollTo(0, 0)")
+              time.sleep(0.3)
+              page.screenshot(path="docs/screenshots/05-shelf-assembly.png")
+
+              page.click("#t_pre10")
+              svg = page.evaluate("window.__BionikStudioApi.buildDrillTemplateSvg()")
+              with open("/tmp/drill_h.svg", "w", encoding="utf-8") as f:
+                  f.write(svg)
+              page.goto("file:///tmp/drill_h.svg")
+              time.sleep(0.25)
+              page.screenshot(path="docs/screenshots/06-drill-template-svg.png")
+              browser.close()
+          httpd.shutdown()
+          PYEOF
+
+      - name: Run Docs Sync Gate
+        run: python3 scripts/check-docs-sync.py
+
+      - name: Commit Updated Screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/*.png
+          if ! git diff --staged --quiet; then
+            git commit -m "docs: refresh automated UI & FEM screenshots"
+            git push
+          fi

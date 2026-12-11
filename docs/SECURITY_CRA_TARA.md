@@ -1,6 +1,6 @@
-# Sicherheitsanalyse, Schwachstellenprüfung, EU CRA & TARA (Stand v3.6.0)
+# Sicherheitsanalyse, Schwachstellenprüfung, EU CRA & TARA (Stand v3.7.0)
 
-Dieses Dokument fasst die technische Sicherheitsprüfung (**Code-Audit & Angriffsvektoren**), die Konformitätsanalyse nach dem **EU Cyber Resilience Act (Verordnung (EU) 2024/2847 – CRA)** sowie die strukturierte **Threat Analysis and Risk Assessment (TARA nach ISO/SAE 21434 & STRIDE)** für **Bionik-Regalhalter Studio (v3.6.0)** zusammen.
+Dieses Dokument fasst die technische Sicherheitsprüfung (**Code-Audit & Angriffsvektoren**), die Konformitätsanalyse nach dem **EU Cyber Resilience Act (Verordnung (EU) 2024/2847 – CRA)** sowie die strukturierte **Threat Analysis and Risk Assessment (TARA nach ISO/SAE 21434 & STRIDE)** für **Bionik-Regalhalter Studio (v3.7.0)** — 8 parametrische Design-Varianten `A`–`H` — zusammen.
 
 ---
 
@@ -40,8 +40,8 @@ flowchart LR
 | **V06** | **Concurrent Export DoS über Tauri IPC** | `src-tauri/src/lib.rs` | Mitigiert (neu v3.6) | Globale `AtomicBool` + RAII-Guard (`EXPORT_IN_PROGRESS` / `ExportBusyGuard`) verhindert parallele Multi-Millionen-Voxel-Läufe durch schnelles Doppelklicken oder geskriptete IPC-Aufrufe. |
 | **V07** | **Path Traversal bei paarweisem STL-Export (`L`+`R`)** | `src-tauri/src/lib.rs` | Gehärtet (v3.6) | Dateipfadwahl ausschließlich durch nativen OS-Save-Dialog (`tauri_plugin_dialog`). Der Dateistamm wird vor Erzeugung der `_L.stl` / `_R.stl` Geschwisterdateien auf ASCII-Alphanumerik (`_`, `-`) bereinigt; bei leerem Ergebnis greift ein sicherer Fallback-Stamm. |
 | **V08** | **Tauri Capabilities / Over-Privileged IPC** | `src-tauri/capabilities/default.json` | Minimal / Sicher | Ausschließlich `"core:default"`; kein `fs:allow-*`, kein `shell:allow-open`, kein `http:allow-*` aktiviert. Exponiert nur `get_app_info` und `export_bracket_file`. |
-| **V09** | **Cache-Poisoning / Origin-Leak im Service Worker** | `sw.js` | Sicher | Reagiert nur auf `GET`-Anfragen derselben Origin (`url.origin === self.location.origin`), versionierter Cache-Schlüssel (`bionik-studio-v3.6`), alte Caches werden beim Aktivieren bereinigt. |
-| **V10** | **GitHub Actions Token Over-Privilege & Supply Chain** | `.github/workflows/build-desktop.yml`, `src-tauri/Cargo.lock` | Gehärtet (neu v3.6) | Top-Level `permissions: contents: read` nach Minimalprinzip; `contents: write` ausschließlich auf dem Release-Job `build-desktop` bei Tag-Push / manuellem Start. `Cargo.lock` im Repo gepinnt (`zip 2` mit `default-features = false`, nur `deflate`), automatisches `cargo test`, `cargo audit` und SBOM-Artefakt in CI. **Hinweis:** Die ältere C#-Batch-Hilfsdatei `MeshGenerator3D.cs` ist nicht Teil der Desktop-App und muss vor Nutzung isoliert gehalten werden. |
+| **V09** | **Cache-Poisoning / Origin-Leak im Service Worker** | `sw.js` | Sicher | Reagiert nur auf `GET`-Anfragen derselben Origin (`url.origin === self.location.origin`), versionierter Cache-Schlüssel (`bionik-studio-v3.7`), alte Caches werden beim Aktivieren bereinigt. |
+| **V10** | **GitHub Actions Token Over-Privilege & Supply Chain** | `.github/workflows/build-desktop.yml`, `src-tauri/Cargo.toml` | Behoben (v3.7) | Top-Level `permissions: contents: read` nach Minimalprinzip; `contents: write` ausschließlich auf dem Release-Job `build-desktop` bei Tag-Push / manuellem Start. `zip 2.6.1` (6 gemeldete RUSTSEC-Advisories + transitive `chrono`-Warnung) in v3.7 komplett durch eigenen Pure-Rust-PKZIP-Writer + `flate2` ersetzt; automatisches `cargo test`, strikt fehlschlagendes `cargo audit`, `check-docs-sync.py` und CycloneDX-SBOM-Artefakt in CI. **Hinweis:** Die ältere C#-Batch-Hilfsdatei `MeshGenerator3D.cs` ist nicht Teil der Desktop-App und muss vor Nutzung isoliert gehalten werden. |
 
 ---
 
@@ -64,7 +64,7 @@ flowchart LR
 | **2(e) Verfügbarkeit / Resilienz (DoS)** | Schutz gegen Überlastung und Verweigerung wesentlicher Funktionen | **Erfüllt** | `MAX_VOXELS`-Limits in JS (`45 Mio.`) & Rust (`65 Mio.`), FEM-Iterationslimit (`280`), File-Upload-Größenlimit (`32 KB`), Rust Export-Concurrency-Lock (`EXPORT_IN_PROGRESS`). |
 | **2(f) Minimale Auswirkungen auf andere Dienste** | Keine negative Beeinträchtigung verbundener Netze/Geräte | **Erfüllt** | 0 ausgehende Verbindungen (`default-src 'none'`). |
 | **2(g) Angriffsflächen-Begrenzung** | Minimierung von Schnittstellen & Privilegien | **Erfüllt** | Nur 2 Tauri-IPC-Commands (`get_app_info`, `export_bracket_file`), keine Shell-/Network-Plugins aktiviert. |
-| **2(h)–(l) Protokollierung, Diagnose & Sicheres Löschen** | Logging, Sicherheitsupdates, Reset | **Erfüllt / Vorbereitet** | `#btnResetProject` löscht gespeicherte `localStorage`-Daten rückstandsfrei. Updates über neue signierte Releases / GitHub Releases; Service-Worker-Cache rotiert per Versionsnummer (`bionik-studio-v3.6`). |
+| **2(h)–(l) Protokollierung, Diagnose & Sicheres Löschen** | Logging, Sicherheitsupdates, Reset | **Erfüllt / Vorbereitet** | `#btnResetProject` löscht gespeicherte `localStorage`-Daten rückstandsfrei. Updates über neue signierte Releases / GitHub Releases; Service-Worker-Cache rotiert per Versionsnummer (`bionik-studio-v3.7`). |
 
 ### 3.3 Bewertung nach Anhang I Teil II — Schwachstellenbehandlung & Dokumentation
 
@@ -80,12 +80,12 @@ flowchart LR
 
 | Komponente | Ökosystem | Version / Constraint | Lizenz | Netzwerk- / Sicherheitsrolle |
 | :--- | :--- | :--- | :--- | :--- |
-| Web-UI & 3D/FEM-Core (`app.js`, `mesh-core.js`, `styles.css`) | Vanilla ES / WebGL1 / CSS | `v3.6.0` (Eigenentwicklung) | MIT | 0 Drittanbieter-Bibliotheken; läuft in Browser & Blob-WebWorker |
-| `tauri` | Rust (`crates.io`) | `2.x` (`Cargo.lock`) | Apache-2.0 / MIT | Desktop-Fenster, WebView-Isolation & CSP-Durchsetzung |
-| `tauri-plugin-dialog` | Rust (`crates.io`) | `2.x` (`Cargo.lock`) | Apache-2.0 / MIT | Nativer OS „Speichern unter“-Dialog |
-| `serde` / `serde_json` | Rust (`crates.io`) | `1.x` (`Cargo.lock`) | MIT / Apache-2.0 | Typsichere IPC-Parameter-Deserialisierung |
-| `rayon` | Rust (`crates.io`) | `1.10.x` (`Cargo.lock`) | MIT / Apache-2.0 | Datenparallele Voxel-Auswertung |
-| `zip` | Rust (`crates.io`) | `2.x` (`default-features = false`, `deflate`) | MIT | Schreiben von `.3mf`-ZIP-Archiven (ohne ungenutzte Krypto/Bzip2-Codecs) |
+| Web-UI & 3D/FEM-Core (`app.js`, `mesh-core.js`, `styles.css`) | Vanilla ES / WebGL1 / CSS | `v3.7.0` (Eigenentwicklung) | MIT | 0 Drittanbieter-Bibliotheken; läuft in Browser & Blob-WebWorker |
+| `tauri` | Rust (`crates.io`) | `2.x` (`Cargo.toml`) | Apache-2.0 / MIT | Desktop-Fenster, WebView-Isolation & CSP-Durchsetzung |
+| `tauri-plugin-dialog` | Rust (`crates.io`) | `2.x` (`Cargo.toml`) | Apache-2.0 / MIT | Nativer OS „Speichern unter“-Dialog |
+| `serde` / `serde_json` | Rust (`crates.io`) | `1.x` (`Cargo.toml`) | MIT / Apache-2.0 | Typsichere IPC-Parameter-Deserialisierung |
+| `rayon` | Rust (`crates.io`) | `1.10.x` (`Cargo.toml`) | MIT / Apache-2.0 | Datenparallele Voxel-Auswertung |
+| `flate2` + Pure-Rust PKZIP | Rust (`crates.io` + Eigenanteil) | `1.x` | MIT / Apache-2.0 | DEFLATE-Kompression für `.3mf`-Archive ohne `zip`-Crate (`0` bekannte CVEs) |
 
 ---
 

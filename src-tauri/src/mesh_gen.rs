@@ -1,11 +1,121 @@
+use flate2::write::DeflateEncoder;
+use flate2::Compression;
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::Path;
-use zip::write::SimpleFileOptions;
-use zip::{CompressionMethod, ZipWriter};
 
 use crate::bionic_core::{BracketParams, True3DBionicField, Vec3f};
+
+// Pure-Rust IEEE 802.3 CRC-32 + PKZIP DEFLATE writer (replaces `zip` crate with zero CVE surface)
+fn crc32_ieee(data: &[u8]) -> u32 {
+    let mut crc = 0xFFFF_FFFF_u32;
+    for &b in data {
+        crc ^= u32::from(b);
+        for _ in 0..8 {
+            let mask = (crc & 1).wrapping_neg();
+            crc = (crc >> 1) ^ (0xEDB8_8320_u32 & mask);
+        }
+    }
+    !crc
+}
+
+fn write_zip_deflate(path: &Path, entries: &[(&str, &[u8])]) -> Result<u64, String> {
+    struct PreparedEntry {
+        name: Vec<u8>,
+        crc: u32,
+        uncomp_size: u32,
+        comp: Vec<u8>,
+        local_offset: u32,
+    }
+
+    let mut prepared = Vec::with_capacity(entries.len());
+    for (name, data) in entries {
+        let name_bytes = name.as_bytes().to_vec();
+        let uncomp_size = u32::try_from(data.len()).map_err(|_| "ZIP entry exceeds 4 GiB limit")?;
+        let crc = crc32_ieee(data);
+        let mut enc = DeflateEncoder::new(Vec::new(), Compression::default());
+        enc.write_all(data).map_err(|e| format!("DEFLATE encode failed: {e}"))?;
+        let comp = enc.finish().map_err(|e| format!("DEFLATE finish failed: {e}"))?;
+        prepared.push(PreparedEntry {
+            name: name_bytes,
+            crc,
+            uncomp_size,
+            comp,
+            local_offset: 0,
+        });
+    }
+
+    let file = File::create(path).map_err(|e| format!("Failed to create 3MF file: {e}"))?;
+    let mut bw = BufWriter::with_capacity(65_536, file);
+    let mut pos: u32 = 0;
+
+    for e in &mut prepared {
+        e.local_offset = pos;
+        let comp_size = u32::try_from(e.comp.len()).map_err(|_| "Compressed ZIP entry exceeds 4 GiB")?;
+        let name_len = u16::try_from(e.name.len()).map_err(|_| "ZIP entry filename too long")?;
+
+        bw.write_all(&0x0403_4B50_u32.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&20_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0x0800_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&8_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0x5421_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&e.crc.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&comp_size.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&e.uncomp_size.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&name_len.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&e.name).map_err(|err| err.to_string())?;
+        bw.write_all(&e.comp).map_err(|err| err.to_string())?;
+        pos = pos
+            .checked_add(30 + u32::from(name_len) + comp_size)
+            .ok_or_else(|| "ZIP archive exceeds 4 GiB limit".to_string())?;
+    }
+
+    let cd_start = pos;
+    for e in &prepared {
+        let comp_size = u32::try_from(e.comp.len()).map_err(|_| "Compressed ZIP entry exceeds 4 GiB")?;
+        let name_len = u16::try_from(e.name.len()).map_err(|_| "ZIP entry filename too long")?;
+
+        bw.write_all(&0x0201_4B50_u32.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&20_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&20_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0x0800_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&8_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0x5421_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&e.crc.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&comp_size.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&e.uncomp_size.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&name_len.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&0_u32.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&e.local_offset.to_le_bytes()).map_err(|err| err.to_string())?;
+        bw.write_all(&e.name).map_err(|err| err.to_string())?;
+        pos = pos
+            .checked_add(46 + u32::from(name_len))
+            .ok_or_else(|| "ZIP central directory exceeds 4 GiB limit".to_string())?;
+    }
+
+    let cd_size = pos - cd_start;
+    let count = u16::try_from(prepared.len()).map_err(|_| "Too many ZIP entries")?;
+    bw.write_all(&0x0605_4B50_u32.to_le_bytes()).map_err(|err| err.to_string())?;
+    bw.write_all(&0_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+    bw.write_all(&0_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+    bw.write_all(&count.to_le_bytes()).map_err(|err| err.to_string())?;
+    bw.write_all(&count.to_le_bytes()).map_err(|err| err.to_string())?;
+    bw.write_all(&cd_size.to_le_bytes()).map_err(|err| err.to_string())?;
+    bw.write_all(&cd_start.to_le_bytes()).map_err(|err| err.to_string())?;
+    bw.write_all(&0_u16.to_le_bytes()).map_err(|err| err.to_string())?;
+
+    bw.flush().map_err(|err| err.to_string())?;
+    let total_written = u64::from(pos) + 22;
+    Ok(total_written)
+}
 
 const MC_HEX: &str = "|083|019|183981|12a|08312a|92a029|2832a8a98|3b2|0b28b0|19023b|1b219b98b|3a1ba3|0a108a8ba|3903b9ba9|98aa8b|478|430734|019847|419471731|12a847|34730412a|92a902847|2a9297273794|8473b2|b47b24204|90184723b|47b94b9b2921|3a13ba784|1ba14b1047b4|47890b9bab03|47b4b99ba|954|954083|054150|854835315|12a954|30812a495|52a542402|2a5325354348|95423b|0b208b495|05401523b|21525828b485|a3ba13954|4950818a18ba|54050b5bab03|54858aa8b|978579|930953573|078017157|153357|978957a12|a12950530573|802825857a52|2a5253357|7957893b2|95797292027b|23b018178157|b21b17715|958857a13a3b|5705097b010aba0|ba0b03a50807570|ba57b5|a65|0835a6|9015a6|1831985a6|165261|165126308|965906026|598582526328|23ba65|b08b20a65|01923b5a6|5a61929b298b|63b653513|08b0b50515b6|3b6036065059|65969bb98|5a6478|43047365a|1905a6847|a65197173794|612651478|125526304347|847905065026|739794329596269|3b2784a65|5a647242027b|01947823b5a6|9219b294b7b45a6|8473b53515b6|51b5b610b7b404b|059065036b63847|65969b4797b9|a4964a|4a649a083|a01a60640|83181686461a|149124264|308129249264|024426|832824426|a49a64b23|08228b49a4a6|3b201606461a|64161a48121b8b1|964936913b63|8b1810b61914641|3b6360064|648b68|7a678a89a|0730a709a67a|a671a7178180|a67a71173|126168189867|269291679093739|780706602|732672|23ba68a89867|20727b09767a9a7|1801781a767a23b|b21b17a61671|896867916b63136|091b67|7807063b0b60|7b6|76b|308b76|019b76|819831b76|a126b7|12a3086b7|2902a96b7|6b72a3a83a98|723627|708760620|276237019|162186198876|a76a17137|a7617a187108|03707a0a96a7|76a7a88a9|684b86|36b306046|86b846901|946963931b36|6846b82a1|12a30b06b046|4b846b0292a9|a93a32943b36463|823842462|042462|190234246438|194142246|8138618466a1|a10a06604|4634386a3039a93|a946a4|49576b|083495b76|50154076b|b76834354315|954a1276b|6b712a083495|76b54a42a402|348354325a52b76|723762549|954086062687|362376150540|628687218485158|954a16176137|16a176107870954|40a4a503a6a737a|76a7a854a48a|6956b9b89|36b063056095|0b805b01556b|6b3635531|12a95b9b8b56|0b306b09656912a|b85b56805a52025|6b36352a3a53|589528562382|956960062|158180568382628|156216|13616a386569896|a10a06950560|03856a|a56|b5a75b|b5ab75830|5b75ab190|a75ab7981831|b12b71751|08312717572b|9759279022b7|75272b592328982|25a235375|820852875a25|9015a35373a2|982921872a25752|135375|087071175|903935537|987597|5845a8ab8|5045b05abb30|01984a8aba45|ab4a45b34941314|2512852b8458|04b0b345b2b151b|0250592b5458b85|9452b3|25a352345384|5a2524420|3a235a385458019|5a2524192942|845853351|045105|845853905035|945|4b749b9ab|0834979b79ab|1ab1b414074b|3143481a474bab4|4b79b492b912|9749b791b2b1083|b74b42240|b74b42834324|29a279237749|9a7974a27870207|37a3a274a1a040a|1a2874|491417713|491417081871|403743|487|9a8ab8|30939bb9a|01a0a88ab|31ab3a|12b1b99b8|30939b1292b9|02b80b|32b|23828aa89|9a2092|23828a0181a8|1a2|138918|091|038|";
 
@@ -304,6 +414,10 @@ fn design_labels(p: &BracketParams) -> (&'static str, &'static str) {
         ("Streben-Regalhalter", "Streben_Regalhalter")
     } else if p.is_truss() {
         ("Fachwerk-Regalhalter", "Fachwerk_Regalhalter")
+    } else if p.is_tough() {
+        ("Schwerlast-Winkel G", "Schwerlast_Winkel_G")
+    } else if p.is_ttruss() {
+        ("T-Profil-Fachwerk H", "TProfil_Fachwerk_H")
     } else {
         ("Bionischer Regalhalter", "Bionik_Regalhalter")
     }
@@ -360,7 +474,7 @@ pub fn write_binary_stl(path: &Path, mesh_in: &Mesh3D, p: &BracketParams) -> Res
     let side = if p.mirror_z { "R" } else { "L" };
     let (prefix, _) = design_labels(p);
     let title = format!(
-        "{} v3.6 {:.0}x{:.0}x{:.0}mm ({} Side)",
+        "{} v3.7 {:.0}x{:.0}x{:.0}mm ({} Side)",
         prefix, p.l, p.h, p.b_flange, side
     );
     let title_bytes = title.as_bytes();
@@ -433,65 +547,51 @@ fn write_3mf_with_objects(
     title: &str,
     objects: &[(u32, &str, &Mesh3D, Option<String>)],
 ) -> Result<u64, String> {
-    let file = File::create(path).map_err(|e| format!("Failed to create 3MF file: {e}"))?;
-    let mut zip = ZipWriter::new(file);
-    let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+    let content_types = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n\
+  <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n\
+  <Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>\n\
+</Types>\n";
 
-    zip.start_file("[Content_Types].xml", opts)
-        .map_err(|e| e.to_string())?;
-    zip.write_all(
-        b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
-          <Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n\
-          \x20 <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n\
-          \x20 <Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>\n\
-          </Types>\n",
+    let rels = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n\
+  <Relationship Target=\"/3D/3dmodel.model\" Id=\"rel0\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/>\n\
+</Relationships>\n";
+
+    let mut model_buf: Vec<u8> = Vec::with_capacity(262_144);
+    writeln!(
+        model_buf,
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+         <model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n\
+         \x20 <metadata name=\"Title\">{}</metadata>\n\
+         \x20 <resources>",
+        escape_xml(title)
     )
     .map_err(|e| e.to_string())?;
 
-    zip.start_file("_rels/.rels", opts)
-        .map_err(|e| e.to_string())?;
-    zip.write_all(
-        b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
-          <Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n\
-          \x20 <Relationship Target=\"/3D/3dmodel.model\" Id=\"rel0\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/>\n\
-          </Relationships>\n",
-    )
-    .map_err(|e| e.to_string())?;
-
-    zip.start_file("3D/3dmodel.model", opts)
-        .map_err(|e| e.to_string())?;
-    {
-        let mut bw = BufWriter::with_capacity(65_536, &mut zip);
-        writeln!(
-            bw,
-            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
-             <model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n\
-             \x20 <metadata name=\"Title\">{}</metadata>\n\
-             \x20 <resources>",
-            escape_xml(title)
-        )
-        .map_err(|e| e.to_string())?;
-
-        for (id, name, mesh, _) in objects {
-            write_3mf_object(&mut bw, *id, name, mesh)?;
-        }
-
-        writeln!(bw, "  </resources>\n  <build>").map_err(|e| e.to_string())?;
-        for (id, _, _, transform) in objects {
-            if let Some(tf) = transform {
-                writeln!(bw, "    <item objectid=\"{}\" transform=\"{}\"/>", id, tf)
-                    .map_err(|e| e.to_string())?;
-            } else {
-                writeln!(bw, "    <item objectid=\"{}\"/>", id).map_err(|e| e.to_string())?;
-            }
-        }
-        writeln!(bw, "  </build>\n</model>").map_err(|e| e.to_string())?;
-        bw.flush().map_err(|e| e.to_string())?;
+    for (id, name, mesh, _) in objects {
+        write_3mf_object(&mut model_buf, *id, name, mesh)?;
     }
 
-    let finished = zip.finish().map_err(|e| e.to_string())?;
-    let meta = finished.metadata().map_err(|e| e.to_string())?;
-    Ok(meta.len())
+    writeln!(model_buf, "  </resources>\n  <build>").map_err(|e| e.to_string())?;
+    for (id, _, _, transform) in objects {
+        if let Some(tf) = transform {
+            writeln!(model_buf, "    <item objectid=\"{}\" transform=\"{}\"/>", id, tf)
+                .map_err(|e| e.to_string())?;
+        } else {
+            writeln!(model_buf, "    <item objectid=\"{}\"/>", id).map_err(|e| e.to_string())?;
+        }
+    }
+    writeln!(model_buf, "  </build>\n</model>").map_err(|e| e.to_string())?;
+
+    write_zip_deflate(
+        path,
+        &[
+            ("[Content_Types].xml", content_types),
+            ("_rels/.rels", rels),
+            ("3D/3dmodel.model", &model_buf),
+        ],
+    )
 }
 
 pub fn write_3mf(path: &Path, mesh_in: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
@@ -499,7 +599,7 @@ pub fn write_3mf(path: &Path, mesh_in: &Mesh3D, p: &BracketParams) -> Result<u64
     let side = if p.mirror_z { "R" } else { "L" };
     let (prefix, obj_base) = design_labels(p);
     let title = format!(
-        "{} v3.6 {} ({:.0}x{:.0}x{:.0}mm)",
+        "{} v3.7 {} ({:.0}x{:.0}x{:.0}mm)",
         prefix, side, p.l, p.h, p.b_flange
     );
     let obj_name = format!(
@@ -520,7 +620,7 @@ pub fn write_3mf_pair(
     let mesh_r = orient_mesh_for_export(mesh_r_in, p);
     let (prefix, obj_base) = design_labels(p);
     let title = format!(
-        "{} v3.6 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
+        "{} v3.7 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
         prefix, p.l, p.h, p.b_flange
     );
     let name_l = format!("{obj_base}_Links");
@@ -637,16 +737,18 @@ mod tests {
             ("genarch", 105.0, "flat_washer", "flat"),
             ("brace", 180.0, "countersink", "upright"),
             ("truss", 170.0, "flat_washer", "flat"),
+            ("tough", 200.0, "flat_washer", "flat"),
+            ("ttruss", 240.0, "countersink", "upright"),
         ] {
             let mut p = BracketParams::default();
             p.design_type = design.to_string();
             p.shelf_depth_mm = depth;
             p.screw_head = head.to_string();
             p.export_orient = orient.to_string();
-            p.target_load_kg = 35.0;
+            p.target_load_kg = 45.0;
             p.compute_adaptive();
 
-            let mesh = generate_mesh(p.clone(), 1.6, 4).expect("design D/E/F mesh should succeed");
+            let mesh = generate_mesh(p.clone(), 1.8, 4).expect("design D-H mesh should succeed");
             assert!(
                 mesh.watertight,
                 "design {design} must be watertight (bnd={}, nm={})",

@@ -106,6 +106,10 @@ function createBionicMeshCore() {
     return Math.min(a, b) - h * h * h * k * (1 / 6);
   }
 
+  function smaxCubic(a, b, k) {
+    return -sminCubic(-a, -b, k);
+  }
+
   function sdRoundedBox2D(u, v, hu, hv, r) {
     const qu = Math.abs(u) - (hu - r);
     const qv = Math.abs(v) - (hv - r);
@@ -191,7 +195,10 @@ function createBionicMeshCore() {
   ];
 
   function normalizeDesignType(raw) {
-    if (raw === 'topology' || raw === 'compact' || raw === 'genarch' || raw === 'brace' || raw === 'truss') {
+    if (
+      raw === 'topology' || raw === 'compact' || raw === 'genarch' ||
+      raw === 'brace' || raw === 'truss' || raw === 'tough' || raw === 'ttruss'
+    ) {
       return raw;
     }
     return 'bionic';
@@ -210,9 +217,15 @@ function createBionicMeshCore() {
   function getBracketHoleLayout(p) {
     const designType = normalizeDesignType(p.designType);
     const L = clamp(Number(p.L), 100, 600, 300);
-    const defaultH = designType === 'compact' || designType === 'brace'
+    const defaultH = designType === 'compact' || designType === 'brace' || designType === 'tough'
       ? L
-      : (designType === 'topology' ? Math.round(L * 0.75) : (designType === 'genarch' ? Math.round(L * (128.0 / 105.0)) : (designType === 'truss' ? Math.round(L * (175.5 / 170.0)) : 205)));
+      : (designType === 'topology'
+        ? Math.round(L * 0.75)
+        : (designType === 'genarch'
+          ? Math.round(L * (128.0 / 105.0))
+          : (designType === 'truss'
+            ? Math.round(L * (175.5 / 170.0))
+            : (designType === 'ttruss' ? Math.round(L * (193.56 / 240.0)) : 205))));
     const H = clamp(Number(p.H), 80, 620, defaultH);
     const B = clamp(Number(p.B), 16, 60, 30);
     const BFlange = clamp(Number(p.BFlange) || Math.max(42, Math.round(Math.max(42, B + 12))), 24, 72, 42);
@@ -314,6 +327,49 @@ function createBionicMeshCore() {
         { axis: 'x', y: yTopW, z: hwFlange, d: dAccW },
         { axis: 'y', x: xRearS, z: hwFlange, d: dAccS }
       ];
+    } else if (designType === 'tough') {
+      const sx = L / 200.0, sy = H / 200.0;
+      const dAccW = Math.max(6.2, rWallOuter + 1.2) * 2.0;
+      const dAccS = Math.max(6.2, rShelfOuter + 1.2) * 2.0;
+      const yTopW = H - Math.max(12.0, 24.0 * sy);
+      const yMidW = H - 92.6 * sy;
+      const yBotW = Math.max(Math.max(10.0, rWallOuter + 2.5), H - 178.0 * sy);
+      const xMidS = Math.max(TPlate + 12.0, 93.0 * sx);
+      const xFrontS = Math.min(L - Math.max(10.0, rShelfOuter + 2.5), 175.0 * sx);
+      wallHoles = [
+        { y: yTopW, z: hwFlange, d: wallScrewD },
+        { y: yMidW, z: hwFlange, d: wallScrewD },
+        { y: yBotW, z: hwFlange, d: wallScrewD, accessD: dAccW }
+      ];
+      shelfHoles = [
+        { x: xMidS, z: hwFlange, d: shelfScrewD },
+        { x: xFrontS, z: hwFlange, d: shelfScrewD, accessD: dAccS }
+      ];
+      accessBores = [
+        { axis: 'x', y: yBotW, z: hwFlange, d: dAccW },
+        { axis: 'y', x: xFrontS, z: hwFlange, d: dAccS }
+      ];
+    } else if (designType === 'ttruss') {
+      const sx = L / 240.0, sy = H / 193.56;
+      const bWebHalf = clamp(5.0 * Math.pow(sx, 0.45) * Math.pow(loadScale, 0.30), 3.4, Math.max(4.0, hwFlange - 6.0));
+      const zOffW = Math.max(bWebHalf + rWallOuter + 1.2, Math.min(hwFlange - rWallOuter - 1.5, Math.max(hwFlange * 0.66, 13.5 * (BFlange / 40.0))));
+      const zOffS = Math.max(bWebHalf + rShelfOuter + 1.2, Math.min(hwFlange - rShelfOuter - 1.5, Math.max(hwFlange * 0.66, 13.5 * (BFlange / 40.0))));
+      const yTopW = H - Math.max(TPlate + 12.0, 49.4 * sy);
+      const yBotW = Math.max(Math.max(18.0, rWallOuter + 3.0), H - 151.5 * sy);
+      const xRearS = Math.max(TPlate + 12.0, 37.5 * sx);
+      const xFrontS = Math.min(L - Math.max(18.0, rShelfOuter + 3.0), 178.5 * sx);
+      wallHoles = [
+        { y: yTopW, z: hwFlange - zOffW, d: wallScrewD },
+        { y: yTopW, z: hwFlange + zOffW, d: wallScrewD },
+        { y: yBotW, z: hwFlange - zOffW, d: wallScrewD },
+        { y: yBotW, z: hwFlange + zOffW, d: wallScrewD }
+      ];
+      shelfHoles = [
+        { x: xRearS, z: hwFlange - zOffS, d: shelfScrewD },
+        { x: xRearS, z: hwFlange + zOffS, d: shelfScrewD },
+        { x: xFrontS, z: hwFlange - zOffS, d: shelfScrewD },
+        { x: xFrontS, z: hwFlange + zOffS, d: shelfScrewD }
+      ];
     } else {
       const sx = L / 300.0, sy = H / 205.0;
       const hScale = Math.pow(sx, 0.55) * Math.pow(loadScale, 0.35);
@@ -347,6 +403,8 @@ function createBionicMeshCore() {
     const isGenArch = designType === 'genarch';
     const isBrace = designType === 'brace';
     const isTruss = designType === 'truss';
+    const isTough = designType === 'tough';
+    const isTTruss = designType === 'ttruss';
     const L = holeLayout.L;
     const H = holeLayout.H;
     const B = holeLayout.B;
@@ -1102,6 +1160,206 @@ function createBionicMeshCore() {
           }
         }
       }
+    } else if (isTough) {
+      // =========================================================================
+      // DESIGN G: HEAVY-DUTY FULL-WIDTH GUSSET BRACKET (Ref 200x200x40, 2 Windows + Coaxial Access Bores)
+      // =========================================================================
+      const sx = L / 200.0, sy = H / 200.0;
+      const scG = Math.sqrt(sx * sy);
+      const invDiag = 1.0 / (Math.hypot(L, H) || 1.0);
+      const tW = Math.min(TPlate, 0.22 * L);
+      const tS = Math.min(TPlate, 0.22 * H);
+      const tDiag = Math.max(10.5, TPlate * 0.96);
+      const halfStrut = 9.0 * Math.pow(scG, 0.55) * Math.pow(loadScale, 0.30);
+      const kWin = Math.min(12.0 * scG, Math.min(L, H) * 0.085);
+      const rEdge = Math.min(1.25, hwFlange * 0.12);
+
+      const wh = holeLayout.wallHoles;
+      const sh = holeLayout.shelfHoles;
+      const rAccW = Math.max(6.2, rWallOuter + 1.2);
+      const rAccS = Math.max(6.2, rShelfOuter + 1.2);
+
+      const tri2D = new Float32Array(n2D);
+      for (let iy = 0; iy < ny; iy++) {
+        const y = minY + iy * step3D;
+        const d = H - y;
+        const row = iy * nx;
+        for (let ix = 0; ix < nx; ix++) {
+          const x = minX + ix * step3D;
+          const dHyp = (x * H + d * L - L * H) * invDiag;
+          const dTriRaw = Math.max(-x, -d, dHyp);
+          const dTri2D = Math.max(dTriRaw, x - (L - 3.0 * sx), d - (H - 3.0 * sy));
+
+          const bChord = dHyp + tDiag;
+          const perpMid = (x * H - d * L) * invDiag;
+          const dWinWall = smaxCubic(smaxCubic(tW - x, bChord, kWin), perpMid + halfStrut, kWin);
+          const dWinShelf = smaxCubic(smaxCubic(tS - d, bChord, kWin), -perpMid + halfStrut, kWin);
+
+          tri2D[row + ix] = Math.max(dTri2D, -dWinWall, -dWinShelf);
+        }
+      }
+
+      for (let iz = 0; iz < nz; iz++) {
+        const zShift = minZ + iz * step3D;
+        const zLocal = mirrorZ ? (BFlange - zShift) : zShift;
+        const dz = zLocal - hwFlange;
+        const dZ = Math.abs(dz) - hwFlange;
+
+        for (let iy = 0; iy < ny; iy++) {
+          const y = minY + iy * step3D;
+          const row2 = iy * nx;
+          const row3 = iz * strideZ + row2;
+
+          for (let ix = 0; ix < nx; ix++) {
+            const x = minX + ix * step3D;
+            const d2 = tri2D[row2 + ix];
+            const q1 = d2 + rEdge, q2 = dZ + rEdge;
+            let dSolid = Math.hypot(Math.max(q1, 0), Math.max(q2, 0)) + Math.min(Math.max(q1, q2), 0) - rEdge;
+
+            // 3 Wall Screw Holes
+            if (x <= tW + 6.0 && Math.abs(dz) <= rWallOuter + 1.5) {
+              for (let s = 0; s < wh.length; s++) {
+                const dy = y - wh[s].y;
+                if (Math.abs(dy) > rWallOuter + 1.5) continue;
+                const r = Math.hypot(dy, dz);
+                const rProf = evalScrewHoleR(x, tW, rWallShaft, rWallHead, isFlatWasher);
+                const dHole = Math.max(r - rProf, x - (tW + 4.0));
+                if (-dHole > dSolid) dSolid = -dHole;
+              }
+            }
+            // Coaxial Screwdriver Access Bore for Lower Wall Nose Hole
+            if (wh.length >= 3 && x > tW - 0.5 && Math.abs(y - wh[2].y) <= rAccW + 1.5 && Math.abs(dz) <= rAccW + 1.5) {
+              const dAcc = Math.hypot(y - wh[2].y, dz) - rAccW;
+              const dBox = Math.max(dAcc, (tW - 0.5) - x, x - (L + 4.0));
+              if (-dBox > dSolid) dSolid = -dBox;
+            }
+
+            // 2 Shelf Screw Holes
+            if (y >= H - tS - 6.0 && Math.abs(dz) <= rShelfOuter + 1.5) {
+              const depth = H - y;
+              for (let s = 0; s < sh.length; s++) {
+                const dx = x - sh[s].x;
+                if (Math.abs(dx) > rShelfOuter + 1.5) continue;
+                const r = Math.hypot(dx, dz);
+                const rProf = evalScrewHoleR(depth, tS, rShelfShaft, rShelfHead, isFlatWasher);
+                const dHole = Math.max(r - rProf, depth - (tS + 4.0));
+                if (-dHole > dSolid) dSolid = -dHole;
+              }
+            }
+            // Coaxial Screwdriver Access Bore for Front Shelf Tip Hole
+            if (sh.length >= 2 && y < H - tS + 0.5 && Math.abs(x - sh[1].x) <= rAccS + 1.5 && Math.abs(dz) <= rAccS + 1.5) {
+              const dAccS = Math.hypot(x - sh[1].x, dz) - rAccS;
+              const dBoxS = Math.max(dAccS, y - (H - tS + 0.5), -4.0 - y);
+              if (-dBoxS > dSolid) dSolid = -dBoxS;
+            }
+
+            grid[row3 + ix] = dSolid;
+          }
+        }
+      }
+    } else if (isTTruss) {
+      // =========================================================================
+      // DESIGN H: T-PROFILE K-TRUSS BRACKET (Ref 240x194x40, Flanged 4+4 Holes)
+      // =========================================================================
+      const sx = L / 240.0, sy = H / 193.56;
+      const scH = Math.sqrt(sx * sy);
+      const invDiag = 1.0 / (Math.hypot(L, H) || 1.0);
+      const bWebHalf = clamp(5.0 * Math.pow(sx, 0.45) * Math.pow(loadScale, 0.30), 3.4, Math.max(4.0, hwFlange - 6.0));
+      const kFillet = Math.min(8.5 * scH, Math.max(2.0, (hwFlange - bWebHalf) * 0.65));
+      const tFrameW = TPlate + 17.5 * sx;
+      const tFrameS = TPlate + 17.5 * sy;
+      const tChord = 17.5 * scH;
+      const halfStrut = 4.8 * scH;
+      const kWin = 7.5 * scH;
+      const xSplit = 0.48 * L;
+      const dSplit = 0.48 * H;
+      const rEdge = 0.8;
+
+      const wh = holeLayout.wallHoles;
+      const sh = holeLayout.shelfHoles;
+
+      const triOut2D = new Float32Array(n2D);
+      const web2D = new Float32Array(n2D);
+      for (let iy = 0; iy < ny; iy++) {
+        const y = minY + iy * step3D;
+        const d = H - y;
+        const row = iy * nx;
+        for (let ix = 0; ix < nx; ix++) {
+          const x = minX + ix * step3D;
+          const dHyp = (x * H + d * L - L * H) * invDiag;
+          const dOut = Math.max(-x, x - L, -d, d - H, dHyp);
+          triOut2D[row + ix] = dOut;
+
+          const bChord = dHyp + tChord;
+          const perpSpoke = (x * H - d * L) * invDiag;
+          const w1 = smaxCubic(smaxCubic(tFrameW - x, (dSplit + halfStrut) - d, kWin), bChord, kWin);
+          const w2 = smaxCubic(smaxCubic(tFrameW - x, d - (dSplit - halfStrut), kWin), perpSpoke + halfStrut, kWin);
+          const w3 = smaxCubic(smaxCubic(tFrameS - d, x - (xSplit - halfStrut), kWin), -perpSpoke + halfStrut, kWin);
+          const w4 = smaxCubic(smaxCubic(tFrameS - d, (xSplit + halfStrut) - x, kWin), bChord, kWin);
+
+          web2D[row + ix] = Math.max(dOut, -w1, -w2, -w3, -w4);
+        }
+      }
+
+      for (let iz = 0; iz < nz; iz++) {
+        const zShift = minZ + iz * step3D;
+        const zLocal = mirrorZ ? (BFlange - zShift) : zShift;
+        const absZ = Math.abs(zLocal - hwFlange);
+        const dZFlange = absZ - hwFlange;
+        const dZWeb = absZ - bWebHalf;
+
+        for (let iy = 0; iy < ny; iy++) {
+          const y = minY + iy * step3D;
+          const d = H - y;
+          const row2 = iy * nx;
+          const row3 = iz * strideZ + row2;
+
+          for (let ix = 0; ix < nx; ix++) {
+            const x = minX + ix * step3D;
+            const dOut = triOut2D[row2 + ix];
+            const dW2 = web2D[row2 + ix];
+
+            const dWallPl = Math.max(-x, x - TPlate);
+            const dShelfPl = Math.max(-d, d - TPlate);
+            const dFlangeRaw = Math.max(Math.min(dWallPl, dShelfPl), dOut, dZFlange);
+            const qw1 = dW2 + rEdge, qw2 = dZWeb + rEdge;
+            const dWeb3D = Math.hypot(Math.max(qw1, 0), Math.max(qw2, 0)) + Math.min(Math.max(qw1, qw2), 0) - rEdge;
+
+            let dSolid = Math.max(sminCubic(dFlangeRaw, dWeb3D, kFillet), dOut, dZFlange);
+
+            // 4 Wall Flange Holes (2 pairs Left/Right of web)
+            if (x <= TPlate + 10.0) {
+              for (let s = 0; s < wh.length; s++) {
+                const dy = y - wh[s].y;
+                if (Math.abs(dy) > rWallOuter + 1.5) continue;
+                const dz = zLocal - wh[s].z;
+                if (Math.abs(dz) > rWallOuter + 1.5) continue;
+                const r = Math.hypot(dy, dz);
+                const rProf = evalScrewHoleR(x, TPlate, rWallShaft, rWallHead, isFlatWasher);
+                const dHole = Math.max(r - rProf, x - (TPlate + 8.0));
+                if (-dHole > dSolid) dSolid = -dHole;
+              }
+            }
+
+            // 4 Shelf Flange Holes (2 pairs Left/Right of web)
+            if (y >= H - TPlate - 10.0) {
+              const depth = H - y;
+              for (let s = 0; s < sh.length; s++) {
+                const dx = x - sh[s].x;
+                if (Math.abs(dx) > rShelfOuter + 1.5) continue;
+                const dz = zLocal - sh[s].z;
+                if (Math.abs(dz) > rShelfOuter + 1.5) continue;
+                const r = Math.hypot(dx, dz);
+                const rProf = evalScrewHoleR(depth, TPlate, rShelfShaft, rShelfHead, isFlatWasher);
+                const dHole = Math.max(r - rProf, depth - (TPlate + 8.0));
+                if (-dHole > dSolid) dSolid = -dHole;
+              }
+            }
+
+            grid[row3 + ix] = dSolid;
+          }
+        }
+      }
     } else {
       // =========================================================================
       // DESIGN A: ORGANIC ROUND-TUBE BIONIC BRACKET (Asymmetric 42 mm Offset Flange)
@@ -1548,12 +1806,14 @@ function createBionicMeshCore() {
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const side = p.mirrorZ ? 'R' : 'L';
     const designPrefixes = {
-      compact: 'Compact Bracket v3.6 ',
-      topology: 'Topology Bracket v3.6 ',
-      genarch: 'GenArch X-Bracket v3.6 ',
-      brace: 'Heavy Brace Bracket v3.6 ',
-      truss: 'Rib Truss Bracket v3.6 ',
-      bionic: 'Bionic Shelf Bracket v3.6 '
+      compact: 'Compact Bracket v3.7 ',
+      topology: 'Topology Bracket v3.7 ',
+      genarch: 'GenArch X-Bracket v3.7 ',
+      brace: 'Heavy Brace Bracket v3.7 ',
+      truss: 'Rib Truss Bracket v3.7 ',
+      tough: 'Heavy Gusset Bracket v3.7 ',
+      ttruss: 'T-Profile K-Truss v3.7 ',
+      bionic: 'Bionic Shelf Bracket v3.7 '
     };
     const prefix = designPrefixes[normalizeDesignType(p.designType)];
     const hdr = prefix + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
@@ -1691,12 +1951,14 @@ function createBionicMeshCore() {
       '</Relationships>\n';
 
     const titlePrefixes = {
-      compact: 'Kompakt-Regalhalter v3.6 ',
-      topology: 'Topologie-Regalhalter v3.6 ',
-      genarch: 'X-Bogen-Regalhalter v3.6 ',
-      brace: 'Streben-Regalhalter v3.6 ',
-      truss: 'Fachwerk-Regalhalter v3.6 ',
-      bionic: 'Bionischer Regalhalter v3.6 '
+      compact: 'Kompakt-Regalhalter v3.7 ',
+      topology: 'Topologie-Regalhalter v3.7 ',
+      genarch: 'X-Bogen-Regalhalter v3.7 ',
+      brace: 'Streben-Regalhalter v3.7 ',
+      truss: 'Fachwerk-Regalhalter v3.7 ',
+      tough: 'Schwerlast-Winkel G v3.7 ',
+      ttruss: 'T-Profil-Fachwerk H v3.7 ',
+      bionic: 'Bionischer Regalhalter v3.7 '
     };
     const titlePrefix = titlePrefixes[normalizeDesignType(p.designType)];
     const parts = [];
@@ -1781,12 +2043,14 @@ function createBionicMeshCore() {
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const dt = normalizeDesignType(p.designType);
     const metaTitles = {
-      compact: 'Kompakt-Regalhalter v3.6 Paar L+R (',
-      topology: 'Topologie-Regalhalter v3.6 Paar L+R (',
-      genarch: 'X-Bogen-Regalhalter v3.6 Paar L+R (',
-      brace: 'Streben-Regalhalter v3.6 Paar L+R (',
-      truss: 'Fachwerk-Regalhalter v3.6 Paar L+R (',
-      bionic: 'Bionischer Regalhalter v3.6 Paar L+R ('
+      compact: 'Kompakt-Regalhalter v3.7 Paar L+R (',
+      topology: 'Topologie-Regalhalter v3.7 Paar L+R (',
+      genarch: 'X-Bogen-Regalhalter v3.7 Paar L+R (',
+      brace: 'Streben-Regalhalter v3.7 Paar L+R (',
+      truss: 'Fachwerk-Regalhalter v3.7 Paar L+R (',
+      tough: 'Schwerlast-Winkel G v3.7 Paar L+R (',
+      ttruss: 'T-Profil-Fachwerk H v3.7 Paar L+R (',
+      bionic: 'Bionischer Regalhalter v3.7 Paar L+R ('
     };
     const objBases = {
       compact: 'Kompakt_Regalhalter',
@@ -1794,6 +2058,8 @@ function createBionicMeshCore() {
       genarch: 'XBogen_Regalhalter',
       brace: 'Streben_Regalhalter',
       truss: 'Fachwerk_Regalhalter',
+      tough: 'Schwerlast_Winkel_G',
+      ttruss: 'TProfil_Fachwerk_H',
       bionic: 'Bionik_Regalhalter'
     };
     const metaTitle = metaTitles[dt] + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
@@ -2158,7 +2424,17 @@ function createBionicMeshCore() {
     const isGenArch = dtFem === 'genarch';
     const isBrace = dtFem === 'brace';
     const isTruss = dtFem === 'truss';
-    const defHFem = isCompact || isBrace ? L0 : (isTopo ? Math.round(L0 * 0.75) : (isGenArch ? Math.round(L0 * (128.0 / 105.0)) : (isTruss ? Math.round(L0 * (175.5 / 170.0)) : 205)));
+    const isTough = dtFem === 'tough';
+    const isTTruss = dtFem === 'ttruss';
+    const defHFem = isCompact || isBrace || isTough
+      ? L0
+      : (isTopo
+        ? Math.round(L0 * 0.75)
+        : (isGenArch
+          ? Math.round(L0 * (128.0 / 105.0))
+          : (isTruss
+            ? Math.round(L0 * (175.5 / 170.0))
+            : (isTTruss ? Math.round(L0 * (193.56 / 240.0)) : 205))));
     const H0 = clamp(Number(p.H), 80, 620, defHFem);
     const B0 = clamp(Number(p.B), 16, 60, 30);
     const BF0 = clamp(Number(p.BFlange) || Math.max(42, Math.round(Math.max(42, B0 + 12))), 24, 72, 42);
@@ -2657,10 +2933,14 @@ function createBionicMeshCore() {
           ? (0.748 * H)
           : (isTruss
             ? (H - Math.max(15.0, 18.8 * (H / 175.5)))
-            : (isTopo ? (H - Math.max(22.0, 25.0 * (H / 150.0))) : (0.757 * H)))));
+            : (isTough
+              ? (H - Math.max(12.0, 24.0 * (H / 200.0)))
+              : (isTTruss
+                ? (H - Math.max(sdf.TPlate + 12.0, 49.4 * (H / 193.56)))
+                : (isTopo ? (H - Math.max(22.0, 25.0 * (H / 150.0))) : (0.757 * H)))))));
     const loadArmFrac = loadPos === 'edge' ? 0.86 : (loadPos === 'front' ? 0.72 : 0.52);
     const anchorForceN = (totalLoadN * (L * loadArmFrac)) / Math.max(30.0, topArmMm);
-    const nTopScrews = (isCompact || isGenArch) ? 2 : 1;
+    const nTopScrews = (isCompact || isGenArch || isTTruss) ? 2 : 1;
     const rBoltBear = sdf.isFlatWasher ? sdf.rWallOuter : sdf.rWallHead;
     const aWasherMm2 = Math.max(12.0, Math.PI * (rBoltBear * rBoltBear - sdf.rWallShaft * sdf.rWallShaft) * nTopScrews);
     const boltBearingMpa = anchorForceN / aWasherMm2;

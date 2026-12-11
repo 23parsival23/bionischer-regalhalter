@@ -52,12 +52,16 @@ jobs:
       - name: Run Rust 3D SDF & Mesh unit tests
         run: cargo test --manifest-path src-tauri/Cargo.toml
 
-      - name: Verify Cargo.lock dependency advisories (EU CRA Supply Chain)
+      - name: Verify Documentation & Screenshot Sync Gate
+        run: python3 scripts/check-docs-sync.py
+
+      - name: Verify Cargo dependency advisories (EU CRA Supply Chain)
+        working-directory: src-tauri
         run: |
-          cargo install --locked cargo-audit || true
-          if command -v cargo-audit >/dev/null 2>&1; then
-            cargo audit --file src-tauri/Cargo.lock
+          if ! command -v cargo-audit >/dev/null 2>&1; then
+            cargo install --locked cargo-audit
           fi
+          cargo audit
 
       - name: Generate EU CRA SBOM (Cargo metadata + CycloneDX if available)
         shell: bash
@@ -92,13 +96,9 @@ jobs:
             label: windows-x64
             args: ''
           - platform: macos-latest
-            label: macos-arm64
-            args: '--target aarch64-apple-darwin'
-            rust_target: aarch64-apple-darwin
-          - platform: macos-latest
-            label: macos-x64
-            args: '--target x86_64-apple-darwin'
-            rust_target: x86_64-apple-darwin
+            label: macos-universal
+            args: '--target universal-apple-darwin'
+            rust_target: 'aarch64-apple-darwin,x86_64-apple-darwin'
 
     runs-on: ${{ matrix.platform }}
 
@@ -143,9 +143,9 @@ jobs:
           projectPath: src-tauri
           args: ${{ matrix.args }}
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
-          releaseName: 'Bionik-Regalhalter Studio ${{ github.ref_name }}'
-          releaseBody: 'Native Desktop-Installer (Windows, Linux, macOS) mit multi-threaded Rust 3D-SDF-Kern.'
-          releaseDraft: true
+          releaseName: 'Bionic Shelf Bracket Studio ${{ github.ref_name }}'
+          releaseBody: 'Cross-platform offline desktop installers (Windows x64, Linux x64, macOS Universal) powered by Tauri v2 + multi-threaded Rust 3D-SDF core. Zero telemetry, zero external runtime dependencies.'
+          releaseDraft: false
           prerelease: false
 
       - name: Upload built installers as workflow artifacts
