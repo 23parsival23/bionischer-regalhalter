@@ -1,4 +1,4 @@
-/* Bionik-Regalhalter Studio v3.5 - 6 Parametric Designs (A..F), Simple/Advanced FEM View & Slicer Physics */
+/* Bionik-Regalhalter Studio v3.6 - Flat-Washer Head, Export Print Orientation, 1:1 SVG Template, Table-FEM Sync, Persistence & Hardened Security */
 (() => {
   'use strict';
   if (typeof document === 'undefined' || !window.BionicMeshCore) return;
@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.5 • Offline PWA • 6 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.5 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.6 • Offline PWA • 6 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.6 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -235,8 +235,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.5 • Offline PWA • 6 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.5 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.6 • Offline PWA • 6 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.6 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -454,8 +454,8 @@
     },
     es: {
       appTitle: "Estudio de Soporte Biónico",
-      appBadge: "v3.5 • PWA Offline • 6 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.5 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.6 • PWA Offline • 6 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.6 Escritorio • Rust 3D • 3D-FEM",
       appSub: "Generador CAD 3D orgánico con propiedades editables del tablero, ajustes FDM y tabla de carga",
       dlStl: "Descargar .STL",
       dlStlPair: "Par .STL (I+D ZIP)",
@@ -584,8 +584,8 @@
     },
     fr: {
       appTitle: "Studio d'Équerre Bionique",
-      appBadge: "v3.5 • PWA Hors-ligne • 6 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.5 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.6 • PWA Hors-ligne • 6 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.6 Bureau • Rust 3D • 3D-FEM",
       appSub: "Conception 3D organique fidèle au modèle avec valeurs de planche éditables, profil FDM et tableau de charge",
       dlStl: "Télécharger .STL",
       dlStlPair: "Paire .STL (G+D ZIP)",
@@ -717,8 +717,8 @@
     },
     pt: {
       appTitle: "Estúdio de Suporte Biônico",
-      appBadge: "v3.5 • PWA Offline • 6 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.5 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.6 • PWA Offline • 6 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.6 Desktop • Rust 3D • 3D-FEM",
       appSub: "Geração automática 3D fiel ao design de referência com propriedades editáveis da prateleira e tabela de carga",
       dlStl: "Baixar .STL",
       dlStlPair: "Par .STL (E+D ZIP)",
@@ -847,8 +847,8 @@
     },
     zh: {
       appTitle: "仿生层板托架设计工作室",
-      appBadge: "v3.5 • 离线PWA • 6套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.5 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.6 • 离线PWA • 6套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.6 桌面版 • Rust 3D • 3D-FEM",
       appSub: "1:1还原参考图有机圆管T型翼缘造型，支持板材参数自定义、FDM切片建议与材料承重对比表",
       dlStl: "下载 .STL",
       dlStlPair: "下载 .STL 成对 (L+R ZIP)",
@@ -977,8 +977,8 @@
     },
     ja: {
       appTitle: "バイオニック棚受けスタジオ",
-      appBadge: "v3.5 • オフラインPWA • 6デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.5 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.6 • オフラインPWA • 6デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.6 デスクトップ • Rust 3D • 3D-FEM",
       appSub: "参考デザインを忠実に再現した有機3D設計・棚板物性カスタム編集・FDM推奨設定＆耐荷重比較表",
       dlStl: ".STL を保存",
       dlStlPair: ".STL ペア保存 (L+R ZIP)",
@@ -1107,6 +1107,85 @@
     }
   };
 
+  // Complete v3.3-v3.6 keys across all 7 languages (zero missing-key fallbacks)
+  const EXTRA_I18N = {
+    de: {
+      btnDrillSvg: "1:1 Bohrschablone (.SVG)", btnSaveProj: "Speichern (.JSON)", btnLoadProj: "Laden", btnResetProj: "Reset",
+      lblScrewHead: "Schraubenkopf-Form", optScrewCsk: "Senkkopf 90° (DIN 7997)", optScrewFlat: "Flachkopf / U-Scheibe (DIN 9021)",
+      lblExportOrient: "Export-Drucklage (STL/3MF)", optExpFlat: "Seitenlage (optimal X/Y)", optExpUp: "Wandplatte flach (stützfrei)",
+      projSaved: "Projekt gespeichert", projLoaded: "Projekt geladen", projReset: "Standard wiederhergestellt", projInvalid: "Ungültige Projektdatei"
+    },
+    en: {
+      btnDrillSvg: "1:1 Drill Template (.SVG)", btnSaveProj: "Save (.JSON)", btnLoadProj: "Load", btnResetProj: "Reset",
+      lblScrewHead: "Screw Head Type", optScrewCsk: "Countersunk 90° (DIN 7997)", optScrewFlat: "Pan / Washer Bore (DIN 9021)",
+      lblExportOrient: "Export Print Bed Pose", optExpFlat: "Side-Lying (Optimal X/Y)", optExpUp: "Wall Plate Down (Support-Free)",
+      projSaved: "Project saved", projLoaded: "Project loaded", projReset: "Defaults restored", projInvalid: "Invalid project file"
+    },
+    es: {
+      btnDrillSvg: "Plantilla 1:1 (.SVG)", btnSaveProj: "Guardar (.JSON)", btnLoadProj: "Cargar", btnResetProj: "Restaurar",
+      lblScrewHead: "Cabeza de tornillo", optScrewCsk: "Avellanado 90° (DIN 7997)", optScrewFlat: "Arandela plana (DIN 9021)",
+      lblExportOrient: "Orientación exportación", optExpFlat: "De lado (óptimo X/Y)", optExpUp: "Placa mural abajo (sin soporte)",
+      projSaved: "Proyecto guardado", projLoaded: "Proyecto cargado", projReset: "Valores restaurados", projInvalid: "Archivo JSON no válido",
+      pre6: "D: Arco X 105×128 (20 kg)", pre7: "E: Puntal 45° 240×240 (75 kg)", pre8: "F: Celosía 170×175 Ø10 (35 kg)",
+      optDesignD: "Diseño D: Arco X 105×128", optDesignE: "Diseño E: Puntal 45° (240×240)", optDesignF: "Diseño F: Celosía Ø10 (170×175)",
+      desDTitle: "D: Arco X 3D", desDSub: "Esquina abierta • 3+3", desETitle: "E: Puntal 45°", desESub: "Macizo 1:1 • 2+2", desFTitle: "F: Celosía 1:1", desFSub: "Acceso Ø10 • 2+2",
+      femModeSimple: "Simple", femModeAdv: "Experto / Avanzado",
+      femInfillPatLbl: "Patrón relleno", femInfillPctLbl: "Relleno:", femWallsLbl: "Paredes:",
+      femTempLbl: "Temperatura:", femTempW: "Invierno 0°C", femTempR: "Sala 23°C", femTempS: "Verano 40°C", femTempH: "Sol 50°C"
+    },
+    fr: {
+      btnDrillSvg: "Gabarit 1:1 (.SVG)", btnSaveProj: "Enregistrer (.JSON)", btnLoadProj: "Charger", btnResetProj: "Réinitialiser",
+      lblScrewHead: "Tête de vis", optScrewCsk: "Fraisée 90° (DIN 7997)", optScrewFlat: "Tête plate / Rondelle (DIN 9021)",
+      lblExportOrient: "Orientation export STL/3MF", optExpFlat: "Sur le flanc (optimal X/Y)", optExpUp: "Platine murale à plat",
+      projSaved: "Projet enregistré", projLoaded: "Projet chargé", projReset: "Réglages réinitialisés", projInvalid: "Fichier JSON invalide",
+      pre6: "D : Arche X 105×128 (20 kg)", pre7: "E : Jambe 45° 240×240 (75 kg)", pre8: "F : Treillis 170×175 Ø10 (35 kg)",
+      optDesignD: "Design D : Arche X 105×128", optDesignE: "Design E : Jambe 45° (240×240)", optDesignF: "Design F : Treillis Ø10 (170×175)",
+      desDTitle: "D : Arche X", desDSub: "Angle ouvert • 3+3", desETitle: "E : Jambe 45°", desESub: "Massif 1:1 • 2+2", desFTitle: "F : Treillis 1:1", desFSub: "Accès Ø10 • 2+2",
+      femModeSimple: "Simple", femModeAdv: "Expert / Avancé",
+      femInfillPatLbl: "Motif", femInfillPctLbl: "Taux:", femWallsLbl: "Parois:",
+      femTempLbl: "Température :", femTempW: "Hiver 0°C", femTempR: "Pièce 23°C", femTempS: "Été 40°C", femTempH: "Soleil 50°C"
+    },
+    pt: {
+      btnDrillSvg: "Gabarito 1:1 (.SVG)", btnSaveProj: "Salvar (.JSON)", btnLoadProj: "Carregar", btnResetProj: "Reset",
+      lblScrewHead: "Cabeça do parafuso", optScrewCsk: "Escareada 90° (DIN 7997)", optScrewFlat: "Arruela plana (DIN 9021)",
+      lblExportOrient: "Orientação exportação", optExpFlat: "Deitado de lado (X/Y)", optExpUp: "Flange parede na mesa",
+      projSaved: "Projeto salvo", projLoaded: "Projeto carregado", projReset: "Padrões restaurados", projInvalid: "Arquivo JSON inválido",
+      pre6: "D: Arco X 105×128 (20 kg)", pre7: "E: Mão francesa 240×240 (75 kg)", pre8: "F: Treliça 170×175 Ø10 (35 kg)",
+      optDesignD: "Design D: Arco X 105×128", optDesignE: "Design E: Mão francesa 45°", optDesignF: "Design F: Treliça Ø10 (170×175)",
+      desDTitle: "D: Arco X 3D", desDSub: "Canto aberto • 3+3", desETitle: "E: Escora 45°", desESub: "Robusto 1:1 • 2+2", desFTitle: "F: Treliça 1:1", desFSub: "Acesso Ø10 • 2+2",
+      femModeSimple: "Simples", femModeAdv: "Avançado",
+      femInfillPatLbl: "Padrão", femInfillPctLbl: "Enchimento:", femWallsLbl: "Paredes:",
+      femTempLbl: "Temperatura:", femTempW: "Inverno 0°C", femTempR: "Sala 23°C", femTempS: "Verão 40°C", femTempH: "Sol 50°C"
+    },
+    zh: {
+      btnDrillSvg: "1:1 钻孔模板 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "导入", btnResetProj: "重置",
+      lblScrewHead: "螺丝沉孔形式", optScrewCsk: "90° 沉头锥孔 (DIN 7997)", optScrewFlat: "平头/垫片平底孔 (DIN 9021)",
+      lblExportOrient: "导出打印摆放方向", optExpFlat: "侧卧摆放 (X/Y最优强度)", optExpUp: "墙板平贴热床 (免支撑)",
+      projSaved: "项目已保存", projLoaded: "项目已载入", projReset: "已恢复默认设置", projInvalid: "无效的 JSON 项目文件",
+      pre6: "D：X交叉拱 105×128 (20 kg)", pre7: "E：45°斜撑 240×240 (75 kg)", pre8: "F：桁架 Ø10通道 170×175 (35 kg)",
+      optDesignD: "方案D：X交叉拱 (105×128)", optDesignE: "方案E：重载45°斜撑 (240×240)", optDesignF: "方案F：肋片桁架 Ø10 (170×175)",
+      desDTitle: "D：X交叉拱", desDSub: "开放内角 • 3+3孔", desETitle: "E：45°厚斜撑", desESub: "实心1:1 • 2+2孔", desFTitle: "F：肋片桁架", desFSub: "Ø10批头孔 • 2+2",
+      femModeSimple: "简洁模式", femModeAdv: "专家模式 / Advanced",
+      femInfillPatLbl: "填充图案", femInfillPctLbl: "填充:", femWallsLbl: "壁厚:",
+      femTempLbl: "环境温度:", femTempW: "冬季 0°C", femTempR: "室温 23°C", femTempS: "夏季 40°C", femTempH: "日照 50°C"
+    },
+    ja: {
+      btnDrillSvg: "1:1 穴あけ型紙 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "読込", btnResetProj: "リセット",
+      lblScrewHead: "ネジ頭形状", optScrewCsk: "皿ネジ90° (DIN 7997)", optScrewFlat: "平座金 / ナベ頭 (DIN 9021)",
+      lblExportOrient: "エクスポート造形向き", optExpFlat: "横置き (X/Y最適強)", optExpUp: "壁板を下にフラット (サポート不要)",
+      projSaved: "設定を保存しました", projLoaded: "設定を読み込みました", projReset: "初期値に戻しました", projInvalid: "無効なJSONファイルです",
+      pre6: "D: Xアーチ 105×128 (20 kg)", pre7: "E: 45°支柱 240×240 (75 kg)", pre8: "F: リブトラス Ø10 (35 kg)",
+      optDesignD: "案D：Xアーチ (105×128)", optDesignE: "案E：重量45°支柱 (240×240)", optDesignF: "案F：リブトラス Ø10 (170×175)",
+      desDTitle: "D：Xアーチ 3D", desDSub: "解放角 • 3+3穴", desETitle: "E：45°支柱", desESub: "高強度 1:1 • 2+2穴", desFTitle: "F：トラス 1:1", desFSub: "Ø10貫通 • 2+2穴",
+      femModeSimple: "シンプル", femModeAdv: "詳細 / エキスパート",
+      femInfillPatLbl: "パターン", femInfillPctLbl: "充填率:", femWallsLbl: "壁:",
+      femTempLbl: "環境温度:", femTempW: "冬 0°C", femTempR: "室温 23°C", femTempS: "夏 40°C", femTempH: "直射 50°C"
+    }
+  };
+  for (const lk of Object.keys(I18N)) {
+    Object.assign(I18N[lk], EXTRA_I18N[lk] || {});
+  }
+
   let curLang = 'de';
   function tr(key, vars) {
     const dict = I18N[curLang] || I18N.de;
@@ -1125,6 +1204,12 @@
 
   function sanitizeFilenamePart(val) {
     return String(val).replace(/[^a-zA-Z0-9_.-]/g, '');
+  }
+
+  function escapeXml(str) {
+    return String(str).replace(/[&<>"']/g, c => (
+      c === '&' ? '&amp;' : (c === '<' ? '&lt;' : (c === '>' ? '&gt;' : (c === '"' ? '&quot;' : '&apos;')))
+    ));
   }
 
   // =========================================================================
@@ -1252,6 +1337,10 @@
     const mirrorZ = sideMode === 'right';
     const wallScrewD = clampNum(document.getElementById('inpWallScrew').value, 2.5, 10.0, 4.0);
     const shelfScrewD = clampNum(document.getElementById('inpShelfScrew').value, 2.0, 8.0, 2.5);
+    const rawHead = (document.getElementById('selScrewHead') || {}).value;
+    const screwHead = rawHead === 'flat_washer' ? 'flat_washer' : 'countersink';
+    const rawExpOrient = (document.getElementById('selExportOrient') || {}).value;
+    const exportOrient = rawExpOrient === 'upright' ? 'upright' : 'flat';
 
     const boardMassKg = (shelfDepth / 1000) * (shelfLength / 1000) * (boardThick / 1000) * boardRho;
     const totalMassKg = targetLoadKg + boardMassKg;
@@ -1327,7 +1416,7 @@
       boardThick, boardRho, boardE, boardSigma, boardMatId, boardRgb: bmRef.rgb,
       boardMassKg, totalMassKg, boardSagMm, sigmaBoardMpa, clearSpanMm,
       L, H, B, BFlange, designType, sideMode, mirrorZ, offsetZ, TPlate, sizeScale, loadScale,
-      forcePerBracketN, momentNm, distFactor, wallScrewD, shelfScrewD,
+      forcePerBracketN, momentNm, distFactor, wallScrewD, shelfScrewD, screwHead, exportOrient,
       recWalls, recInfill
     };
   }
@@ -1401,21 +1490,41 @@
     }
 
     const areaStrapNet = ((p.BFlange || p.B) - 2.0 * (p.shelfScrewD + 1.0)) * p.TPlate;
-    const etaStrap = Math.min(0.96, (2 * wallThickMm / p.TPlate) + 0.6 * infillFrac * 0.4);
+    const fOpts = typeof getFemOpts === 'function' ? getFemOpts() : { tempC: 23, infillPattern: 'gyroid', infillPct: 35, walls: 4, lineWidthMm: 0.42, layerHeightMm: 0.20, topBotLayers: 5, printQuality: 'std', orientation: 'flat', loadDuration: 'long' };
+    const wallThickMmAct = fOpts.walls * fOpts.lineWidthMm;
+    const infFracAct = clampNum(fOpts.infillPct, 0, 100, 35) / 100.0;
+    const etaStrap = Math.min(0.96, (2 * wallThickMmAct / p.TPlate) + 0.6 * infFracAct * 0.45);
+    const ratioToDurLong = 1.0 / Math.max(0.18, 0.85); // Normalize SF 2.5 / 1.65 vs FEM thermal allowances
 
     return FILAMENTS.map(mat => {
-      const sigmaLong = (mat.sigmaY * mat.creep) / 2.5;
-      const sigmaShort = (mat.sigmaY * 0.92) / 1.65;
+      const matOpts = Object.assign({}, fOpts, {
+        matId: mat.id,
+        matE: mat.E,
+        matSigmaY: mat.sigmaY,
+        hdt: mat.hdt,
+        ecFrac: mat.ecFrac,
+        sigLongFrac: mat.sigLongFrac,
+        epsBreak23: mat.epsBreak23,
+        epsCreepLim: mat.epsCreepLim,
+        zFactor: mat.zFactor,
+        coldDrop: mat.coldDrop
+      });
+      const stLong = meshCore.computeThermalMaterialState(matOpts, fOpts.tempC);
+      const stShort = meshCore.computeThermalMaterialState(Object.assign({}, matOpts, { loadDuration: 'short' }), fOpts.tempC);
+      const isUp = fOpts.orientation === 'upright';
+      // When printed upright on wall flange, bending strap tension pulls directly across Z layers!
+      const sigmaTensLong = isUp ? Math.min(stLong.xtAllow, stLong.ztAllow * 1.15) : stLong.xtAllow;
+      const sigmaTensShort = (isUp ? Math.min(stShort.xtAllow, stShort.ztAllow * 1.15) : stShort.xtAllow) * ratioToDurLong * 1.15;
 
-      const fTensLong = areaStrapNet * etaStrap * sigmaLong;
-      const fCompLong = areaArchFull * etaArch * sigmaLong * 0.78;
+      const fTensLong = areaStrapNet * etaStrap * sigmaTensLong;
+      const fCompLong = areaArchFull * etaArch * stLong.xcAllow * 0.72;
       const mStressLong = Math.min(fTensLong, fCompLong) * hLeverMm;
 
-      const mStressShort = Math.min(areaStrapNet * etaStrap * sigmaShort, areaArchFull * etaArch * sigmaShort * 0.78) * hLeverMm;
+      const mStressShort = Math.min(areaStrapNet * etaStrap * sigmaTensShort, areaArchFull * etaArch * stShort.xcAllow * 0.85) * hLeverMm;
 
       const lEff = 0.65 * archLenMm;
-      const fCritBuckle = (Math.PI * Math.PI * (mat.E * (0.65 + 0.35 * mat.creep)) * iMinArchMm4) / (lEff * lEff);
-      const mBuckleSafe = (fCritBuckle / 2.8) * hLeverMm * 0.74;
+      const fCritBuckle = (Math.PI * Math.PI * stLong.eShell * iMinArchMm4) / (lEff * lEff);
+      const mBuckleSafe = (fCritBuckle / 2.6) * hLeverMm * 0.74;
 
       const safeMoment = Math.min(mStressLong, mBuckleSafe);
       const shortMoment = Math.min(mStressShort, mBuckleSafe * 1.65);
@@ -1427,10 +1536,9 @@
       const safePayloadKg = Math.max(0, Math.round(safeTotKg - p.boardMassKg));
       const shortPayloadKg = Math.max(safePayloadKg, Math.round(shortTotKg - p.boardMassKg));
 
-      const eEff = mat.E * 0.75;
-      const tipDeflMm = (p.forcePerBracketN * Math.pow(p.L, 3)) / (3.0 * eEff * (p.B * Math.pow(hLeverMm * 0.38, 3) / 12.0));
+      const tipDeflMm = (p.forcePerBracketN * Math.pow(p.L, 3)) / (3.0 * Math.max(40.0, stLong.eShell) * (p.B * Math.pow(hLeverMm * 0.38, 3) / 12.0));
 
-      const gPerBracket = Math.round(effVolCm3 * mat.rho);
+      const gPerBracket = Math.round((shellVol + Math.max(0, volCm3 - shellVol) * infFracAct + 5.5) * mat.rho);
       const gTotal = gPerBracket * p.bracketCount;
 
       const ratio = safePayloadKg / Math.max(1, p.targetLoadKg);
@@ -2414,6 +2522,9 @@
       ['t_sideBarLbl','sideBarLbl'],['btnSideLeft','sideBtnL'],['btnSideRight','sideBtnR'],['btnSidePair','sideBtnPair'],
       ['t_lblBeef','lblBeef'],
       ['t_lblWallScrew','lblWallScrew'],['t_lblShelfScrew','lblShelfScrew'],
+      ['t_btnDrillSvg','btnDrillSvg'],['t_btnSaveProj','btnSaveProj'],['t_btnLoadProj','btnLoadProj'],['t_btnResetProj','btnResetProj'],
+      ['t_lblScrewHead','lblScrewHead'],['t_optScrewCsk','optScrewCsk'],['t_optScrewFlat','optScrewFlat'],
+      ['t_lblExportOrient','lblExportOrient'],['t_optExpFlat','optExpFlat'],['t_optExpUp','optExpUp'],
       ['t_tabSingle','tabSingle'],['t_tabAssembly','tabAssembly'],['t_tabStress','tabStress'],['t_tabBed','tabBed'],
       ['t_femLoadLbl','femLoadLbl'],['t_femLoadUniform','femLoadUniform'],['t_femLoadFront','femLoadFront'],['t_femLoadEdge','femLoadEdge'],
       ['t_femInfillPatLbl','femInfillPatLbl'],['t_femInfillPctLbl','femInfillPctLbl'],['t_femWallsLbl','femWallsLbl'],
@@ -2893,7 +3004,7 @@
     const sagOk = p.boardSagMm <= sagLimitMm && p.sigmaBoardMpa <= p.boardSigma;
     renderBoardMechanicsInfo(document.getElementById('boardMechanicsInfo'), p, sagLimitMm, sagOk);
 
-    const geoSig = p.designType + '_' + p.L + '_' + p.H + '_' + p.B + '_' + p.BFlange + '_' + p.TPlate + '_' + p.loadScale.toFixed(3) + '_' + p.wallScrewD + '_' + p.shelfScrewD;
+    const geoSig = p.designType + '_' + p.L + '_' + p.H + '_' + p.B + '_' + p.BFlange + '_' + p.TPlate + '_' + p.loadScale.toFixed(3) + '_' + p.wallScrewD + '_' + p.shelfScrewD + '_' + p.screwHead;
     const rebuildMesh = () => {
       if (geoSig !== lastGeoSignature || bracketVertCount === 0) {
         const t0 = performance.now();
@@ -2926,6 +3037,7 @@
       meshTimer = setTimeout(rebuildMesh, 45);
       if (viewMode === 'stress' && geoSig === lastGeoSignature) scheduleFemSolve(false);
     }
+    if (typeof scheduleSaveProject === 'function') scheduleSaveProject();
   }
 
   function renderSlicerAndMaterialTable(p, volCm3, areaCm2) {
@@ -2953,6 +3065,13 @@
     document.getElementById('slFan').textContent = tr('slFanLbl') + ': ' + sel.fan;
     const tipKey = DESIGN_UI_KEYS[normalizeDesignType(p.designType)].tip;
     document.getElementById('slicerAdviceText').textContent = tr(tipKey, { mat: sel.name });
+
+    const syncEl = document.getElementById('tableFemSyncBadge');
+    if (syncEl) {
+      const fSync = getFemOpts();
+      const orTxt = fSync.orientation === 'upright' ? 'Stehend' : 'Liegend';
+      syncEl.textContent = Math.round(fSync.tempC) + ' °C • ' + fSync.walls + 'W/' + Math.round(fSync.infillPct) + '% ' + getPatternShortName(fSync.infillPattern) + ' • ' + orTxt;
+    }
 
     const okCount = rows.filter(r => r.safePayloadKg >= p.targetLoadKg).length;
     const loadSummaryKg = formatKgCompact(p.targetLoadKg);
@@ -3196,7 +3315,9 @@
               mirrorZ: p.mirrorZ,
               designType: p.designType,
               wallScrewD: p.wallScrewD,
-              shelfScrewD: p.shelfScrewD
+              shelfScrewD: p.shelfScrewD,
+              screwHead: p.screwHead,
+              exportOrient: p.exportOrient
             }
           }
         });
@@ -3258,6 +3379,192 @@
       btn3mf.disabled = false;
       exportBusy = false;
     }
+  }
+
+  // =========================================================================
+  // 7B. 1:1 PRINTABLE DRILLING TEMPLATE (.SVG) & HARDENED PROJECT PERSISTENCE
+  // =========================================================================
+  const STORAGE_KEY = 'bionik_regalhalter_studio_v36';
+  let saveTimer = null;
+  let statusBadgeTimer = null;
+
+  function showProjectStatus(msgKey, isError) {
+    const el = document.getElementById('projectStatusBadge');
+    if (!el) return;
+    el.textContent = tr(msgKey);
+    el.className = 'px-2 py-0.5 text-xs font-medium rounded-md bg-[var(--secondary)] ' + (isError ? 'text-[var(--error)]' : 'text-[var(--success)]');
+    clearTimeout(statusBadgeTimer);
+    statusBadgeTimer = setTimeout(() => { el.classList.add('hidden'); }, 3500);
+  }
+
+  function buildDrillTemplateSvg(p) {
+    const lay = meshCore.getBracketHoleLayout(p);
+    const padL = 22, padT = 26, padR = 54, padB = 34;
+    const plateH = lay.wallTopY;
+    const svgW = Math.round(Math.max(168, padL + lay.BFlange + padR) * 10) / 10;
+    const svgH = Math.round((padT + plateH + padB) * 10) / 10;
+    const mirror = Boolean(p.mirrorZ);
+
+    const out = [];
+    out.push('<?xml version="1.0" encoding="UTF-8"?>\n');
+    out.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + svgW + 'mm" height="' + svgH + 'mm" viewBox="0 0 ' + svgW + ' ' + svgH + '">\n');
+    out.push('  <rect x="0" y="0" width="' + svgW + '" height="' + svgH + '" fill="#ffffff"/>\n');
+    out.push('  <g font-family="Arial, Helvetica, sans-serif" fill="#0f172a">\n');
+    out.push('    <text x="' + padL + '" y="9" font-size="3.8" font-weight="bold">Bionik-Regalhalter Studio v3.6 — 1:1 Wand-Bohrschablone</text>\n');
+    out.push('    <text x="' + padL + '" y="14.5" font-size="3.1" fill="#475569">' +
+      escapeXml('Design ' + lay.designType.toUpperCase() + ' | ' + lay.L + 'x' + lay.H + 'x' + lay.BFlange + ' mm (' + (mirror ? 'Rechts' : 'Links') + ') | Schraubenkopf: ' + (lay.isFlatWasher ? 'DIN 9021 U-Scheibe' : 'Senkkopf')) +
+      '</text>\n');
+    out.push('    <line x1="' + padL + '" y1="' + padT + '" x2="' + (padL + lay.BFlange + 18) + '" y2="' + padT + '" stroke="#dc2626" stroke-width="0.45" stroke-dasharray="2.5,1.5"/>\n');
+    out.push('    <text x="' + (padL + lay.BFlange + 2) + '" y="' + (padT - 1.5) + '" font-size="2.9" fill="#dc2626">Regalboden-Unterkante (y=0)</text>\n');
+    out.push('    <rect x="' + padL + '" y="' + padT + '" width="' + lay.BFlange + '" height="' + plateH.toFixed(2) + '" rx="3" fill="none" stroke="#0f172a" stroke-width="0.55"/>\n');
+
+    for (let i = 0; i < lay.wallHoles.length; i++) {
+      const h = lay.wallHoles[i];
+      const zDraw = mirror ? (lay.BFlange - h.z) : h.z;
+      const distFromTop = lay.H - h.y;
+      const cx = padL + zDraw;
+      const cy = padT + distFromTop;
+      const r = h.d * 0.5;
+      out.push('    <circle cx="' + cx.toFixed(2) + '" cy="' + cy.toFixed(2) + '" r="' + r.toFixed(2) + '" fill="none" stroke="#2563eb" stroke-width="0.45"/>\n');
+      out.push('    <line x1="' + (cx - r - 2.5).toFixed(2) + '" y1="' + cy.toFixed(2) + '" x2="' + (cx + r + 2.5).toFixed(2) + '" y2="' + cy.toFixed(2) + '" stroke="#2563eb" stroke-width="0.28"/>\n');
+      out.push('    <line x1="' + cx.toFixed(2) + '" y1="' + (cy - r - 2.5).toFixed(2) + '" x2="' + cx.toFixed(2) + '" y2="' + (cy + r + 2.5).toFixed(2) + '" stroke="#2563eb" stroke-width="0.28"/>\n');
+      if (h.accessD) {
+        out.push('    <circle cx="' + cx.toFixed(2) + '" cy="' + cy.toFixed(2) + '" r="' + (h.accessD * 0.5).toFixed(2) + '" fill="none" stroke="#94a3b8" stroke-width="0.25" stroke-dasharray="1.2,1.2"/>\n');
+      }
+      out.push('    <text x="' + (padL + lay.BFlange + 2.5).toFixed(2) + '" y="' + (cy + 1.0).toFixed(2) + '" font-size="2.9">' +
+        escapeXml('Loch ' + (i + 1) + ': Ø' + h.d.toFixed(1) + ' | x=' + zDraw.toFixed(1) + ' mm | y=' + distFromTop.toFixed(1) + ' mm') +
+        '</text>\n');
+    }
+
+    // 100 mm x 8 mm Calibration Ruler at bottom (or full available width)
+    const calLen = Math.min(100, svgW - padL - 10);
+    const ry = padT + plateH + 10;
+    out.push('    <rect x="' + padL + '" y="' + ry.toFixed(2) + '" width="' + calLen + '" height="6" fill="none" stroke="#0f172a" stroke-width="0.4"/>\n');
+    for (let tx = 0; tx <= calLen; tx += 10) {
+      out.push('    <line x1="' + (padL + tx) + '" y1="' + ry.toFixed(2) + '" x2="' + (padL + tx) + '" y2="' + (ry + (tx % 50 === 0 ? 6 : 3)).toFixed(2) + '" stroke="#0f172a" stroke-width="0.3"/>\n');
+    }
+    out.push('    <text x="' + padL + '" y="' + (ry + 10.5).toFixed(2) + '" font-size="2.7" font-weight="bold">Kalibrierung: ' + calLen + ' mm (100 % Skalierung prüfen!) • Abstand Halter: ~' + Math.round(p.clearSpanMm) + ' mm (' + p.bracketCount + 'x)</text>\n');
+    out.push('  </g>\n</svg>\n');
+    return out.join('');
+  }
+
+  function serializeProjectState() {
+    const p = computeBracketParams();
+    const f = getFemOpts();
+    return {
+      app: 'bionik-regalhalter-studio',
+      schemaVersion: 1,
+      designType: p.designType,
+      shelfDepth: p.shelfDepth,
+      shelfLength: p.shelfLength,
+      loadRaw: p.loadRaw,
+      loadUnit: p.loadUnit,
+      bracketCount: p.bracketCount,
+      boardThick: p.boardThick,
+      boardMatId: p.boardMatId,
+      boardRho: p.boardRho,
+      boardE: p.boardE,
+      boardSigma: p.boardSigma,
+      filamentId: selectedMatId,
+      beefPct: Math.round(clampNum(document.getElementById('inpBeef').value, 80, 135, 100)),
+      sideMode: p.sideMode,
+      wallScrewD: p.wallScrewD,
+      shelfScrewD: p.shelfScrewD,
+      screwHead: p.screwHead,
+      exportOrient: p.exportOrient,
+      fem: {
+        loadPos: f.loadPos,
+        infillPattern: f.infillPattern,
+        infillPct: f.infillPct,
+        walls: f.walls,
+        lineWidthMm: f.lineWidthMm,
+        layerHeightMm: f.layerHeightMm,
+        topBotLayers: f.topBotLayers,
+        printQuality: f.printQuality,
+        orientation: f.orientation,
+        loadDuration: f.loadDuration,
+        tempC: f.tempC
+      }
+    };
+  }
+
+  function applyProjectState(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    if (Object.prototype.hasOwnProperty.call(raw, '__proto__') || Object.prototype.hasOwnProperty.call(raw, 'constructor')) {
+      return false;
+    }
+    const ALLOWED_UNITS = ['kg', '10kg', 'kn', 'n', 'lbs'];
+    const ALLOWED_HEADS = ['countersink', 'flat_washer'];
+    const ALLOWED_OR = ['flat', 'upright'];
+    const ALLOWED_SIDES = ['left', 'right', 'pair'];
+    const ALLOWED_LOAD_POS = ['uniform', 'front', 'edge'];
+    const ALLOWED_QUAL = ['std', 'optimal', 'poor', 'annealed'];
+    const ALLOWED_DUR = ['long', 'short'];
+
+    if (raw.designType) selectedDesignType = normalizeDesignType(String(raw.designType));
+    document.getElementById('inpDepth').value = String(clampNum(raw.shelfDepth, 105, 420, 300));
+    document.getElementById('inpLength').value = String(clampNum(raw.shelfLength, 300, 2400, 1000));
+    const selU = document.getElementById('selLoadUnit');
+    if (selU) selU.value = ALLOWED_UNITS.includes(raw.loadUnit) ? raw.loadUnit : 'kg';
+    document.getElementById('inpLoad').value = String(clampNum(raw.loadRaw, 5, 250, 50));
+    document.getElementById('inpCount').value = String(Math.round(clampNum(raw.bracketCount, 2, 6, 2)));
+
+    const bThk = clampNum(raw.boardThick, 6, 80, 25);
+    inpBoardThickCustom.value = String(bThk);
+    selBoardThick.value = [...selBoardThick.options].some(o => Number(o.value) === bThk) ? String(bThk) : 'custom';
+
+    const bm = BOARD_MATERIALS.find(b => b.id === raw.boardMatId) || BOARD_MATERIALS[0];
+    selBoardMat.value = bm.id;
+    inpBoardRho.value = String(clampNum(raw.boardRho, 100, 8000, bm.rho));
+    inpBoardE.value = String(clampNum(raw.boardE, 200, 210000, bm.E));
+    inpBoardSigma.value = String(clampNum(raw.boardSigma, 1, 500, bm.sigma));
+
+    if (FILAMENTS.some(f => f.id === raw.filamentId)) selectedMatId = raw.filamentId;
+    document.getElementById('inpBeef').value = String(clampNum(raw.beefPct, 80, 135, 100));
+    const side = ALLOWED_SIDES.includes(raw.sideMode) ? raw.sideMode : 'left';
+    syncSideUi(side);
+    const setOptVal = (id, v, fb) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const sv = String(v);
+      el.value = [...el.options].some(o => Number(o.value) === Number(v) || o.value === sv) ? sv : fb;
+    };
+    setOptVal('inpWallScrew', clampNum(raw.wallScrewD, 2.5, 10, 4.0).toFixed(1), '4.0');
+    setOptVal('inpShelfScrew', clampNum(raw.shelfScrewD, 2.0, 8, 2.5).toFixed(1), '2.5');
+    const selHead = document.getElementById('selScrewHead');
+    if (selHead) selHead.value = ALLOWED_HEADS.includes(raw.screwHead) ? raw.screwHead : 'countersink';
+    const selExp = document.getElementById('selExportOrient');
+    if (selExp) selExp.value = ALLOWED_OR.includes(raw.exportOrient) ? raw.exportOrient : 'flat';
+
+    if (raw.fem && typeof raw.fem === 'object' && !Array.isArray(raw.fem)) {
+      const fm = raw.fem;
+      const setId = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+      if (ALLOWED_LOAD_POS.includes(fm.loadPos)) setId('selFemLoadPos', fm.loadPos);
+      if (meshCore.INFILL_PATTERNS && Object.prototype.hasOwnProperty.call(meshCore.INFILL_PATTERNS, fm.infillPattern)) setId('selFemInfillPattern', fm.infillPattern);
+      setId('inpFemInfillPct', Math.round(clampNum(fm.infillPct, 0, 100, 35)));
+      setId('inpFemWalls', Math.round(clampNum(fm.walls, 2, 10, 4)));
+      setOptVal('selFemLineWidth', clampNum(fm.lineWidthMm, 0.3, 1.2, 0.42).toFixed(2), '0.42');
+      setOptVal('selFemLayerH', clampNum(fm.layerHeightMm, 0.08, 0.4, 0.20).toFixed(2), '0.20');
+      setId('inpFemTopBot', Math.round(clampNum(fm.topBotLayers, 2, 12, 5)));
+      if (ALLOWED_QUAL.includes(fm.printQuality)) setId('selFemQuality', fm.printQuality);
+      if (ALLOWED_OR.includes(fm.orientation)) setId('selFemOrient', fm.orientation);
+      if (ALLOWED_DUR.includes(fm.loadDuration)) setId('selFemDuration', fm.loadDuration);
+      if (typeof syncTempButtons === 'function') syncTempButtons(clampNum(fm.tempC, -10, 60, 23));
+    }
+    syncDesignUi(selectedDesignType);
+    populateFilamentDropdown();
+    syncInfillUi();
+    updateAll(true);
+    return true;
+  }
+
+  function scheduleSaveProject() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeProjectState()));
+      } catch (_e) {}
+    }, 250);
   }
 
   // =========================================================================
@@ -3352,6 +3659,14 @@
   if (selLoadUnitEl) {
     selLoadUnitEl.addEventListener('change', () => updateAll(true));
   }
+  const selScrewHeadEl = document.getElementById('selScrewHead');
+  if (selScrewHeadEl) {
+    selScrewHeadEl.addEventListener('change', () => updateAll(true));
+  }
+  const selExportOrientEl = document.getElementById('selExportOrient');
+  if (selExportOrientEl) {
+    selExportOrientEl.addEventListener('change', scheduleSaveProject);
+  }
 
   document.getElementById('selSide').addEventListener('change', e => {
     syncSideUi(e.target.value);
@@ -3383,6 +3698,8 @@
     const el = document.getElementById(id);
     if (el) el.addEventListener('change', () => {
       syncInfillUi();
+      if (currentParams) renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
+      scheduleSaveProject();
       scheduleFemSolve(true);
     });
   }
@@ -3391,10 +3708,13 @@
   if (inpFemTopBot) {
     inpFemTopBot.addEventListener('input', () => {
       syncInfillUi();
+      if (currentParams) renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
       scheduleFemSolve(false);
     });
     inpFemTopBot.addEventListener('change', () => {
       syncInfillUi();
+      if (currentParams) renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
+      scheduleSaveProject();
       scheduleFemSolve(true);
     });
   }
@@ -3403,10 +3723,13 @@
   if (inpFemInfillPct) {
     inpFemInfillPct.addEventListener('input', () => {
       syncInfillUi();
+      if (currentParams) renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
       scheduleFemSolve(false);
     });
     inpFemInfillPct.addEventListener('change', () => {
       syncInfillUi();
+      if (currentParams) renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
+      scheduleSaveProject();
       scheduleFemSolve(true);
     });
   }
@@ -3415,6 +3738,8 @@
       const pctEl = document.getElementById('inpFemInfillPct');
       if (pctEl) pctEl.value = btn.dataset.infill;
       syncInfillUi();
+      if (currentParams) renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
+      scheduleSaveProject();
       scheduleFemSolve(true);
     });
   });
@@ -3423,10 +3748,13 @@
   if (inpFemWalls) {
     inpFemWalls.addEventListener('input', () => {
       syncInfillUi();
+      if (currentParams) renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
       scheduleFemSolve(false);
     });
     inpFemWalls.addEventListener('change', () => {
       syncInfillUi();
+      if (currentParams) renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
+      scheduleSaveProject();
       scheduleFemSolve(true);
     });
   }
@@ -3457,16 +3785,21 @@
   if (inpFemTemp) {
     inpFemTemp.addEventListener('input', e => {
       syncTempButtons(e.target.value);
+      if (currentParams) renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
       scheduleFemSolve(false);
     });
     inpFemTemp.addEventListener('change', e => {
       syncTempButtons(e.target.value);
+      if (currentParams) renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
+      scheduleSaveProject();
       scheduleFemSolve(true);
     });
   }
   document.querySelectorAll('.fem-temp-btn[data-temp]').forEach(btn => {
     btn.addEventListener('click', () => {
       syncTempButtons(btn.dataset.temp);
+      if (currentParams) renderSlicerAndMaterialTable(currentParams, lastVolumeCm3, lastAreaCm2);
+      scheduleSaveProject();
       scheduleFemSolve(true);
     });
   });
@@ -3534,6 +3867,78 @@
   document.getElementById('btnExportStl').addEventListener('click', () => handleExport('stl'));
   document.getElementById('btnExport3mf').addEventListener('click', () => handleExport('3mf'));
 
+  const btnDrillSvg = document.getElementById('btnExportDrillSvg');
+  if (btnDrillSvg) {
+    btnDrillSvg.addEventListener('click', () => {
+      const p = computeBracketParams();
+      const svg = buildDrillTemplateSvg(p);
+      const fname = 'bohrschablone_1zu1_' + sanitizeFilenamePart(p.designType) + '_' + sanitizeFilenamePart(p.L) + 'x' + sanitizeFilenamePart(p.H) + 'mm.svg';
+      triggerBinaryDownload(new TextEncoder().encode(svg), 'image/svg+xml;charset=utf-8', fname);
+    });
+  }
+
+  const btnSaveProj = document.getElementById('btnSaveProject');
+  if (btnSaveProj) {
+    btnSaveProj.addEventListener('click', () => {
+      const jsonStr = JSON.stringify(serializeProjectState(), null, 2);
+      const p = computeBracketParams();
+      triggerBinaryDownload(new TextEncoder().encode(jsonStr), 'application/json;charset=utf-8', 'regalhalter_' + sanitizeFilenamePart(p.designType) + '_' + sanitizeFilenamePart(p.L) + 'mm.json');
+      showProjectStatus('projSaved', false);
+    });
+  }
+
+  const btnLoadProj = document.getElementById('btnLoadProject');
+  const inpLoadProj = document.getElementById('inpLoadProject');
+  if (btnLoadProj && inpLoadProj) {
+    btnLoadProj.addEventListener('click', () => inpLoadProj.click());
+    inpLoadProj.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (file.size > 32768) { showProjectStatus('projInvalid', true); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+          if (applyProjectState(parsed)) {
+            scheduleSaveProject();
+            showProjectStatus('projLoaded', false);
+          } else {
+            showProjectStatus('projInvalid', true);
+          }
+        } catch (_err) {
+          showProjectStatus('projInvalid', true);
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  const btnResetProj = document.getElementById('btnResetProject');
+  if (btnResetProj) {
+    btnResetProj.addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_e) {}
+      applyProjectState({
+        designType: 'bionic', shelfDepth: 300, shelfLength: 1000, loadRaw: 50, loadUnit: 'kg',
+        bracketCount: 2, boardThick: 25, boardMatId: 'oak', boardRho: 690, boardE: 11500, boardSigma: 14,
+        filamentId: 'petg', beefPct: 100, sideMode: 'left', wallScrewD: 4.0, shelfScrewD: 2.5,
+        screwHead: 'countersink', exportOrient: 'flat',
+        fem: { loadPos: 'uniform', infillPattern: 'gyroid', infillPct: 35, walls: 4, lineWidthMm: 0.42, layerHeightMm: 0.20, topBotLayers: 5, printQuality: 'std', orientation: 'flat', loadDuration: 'long', tempC: 23 }
+      });
+      clearTimeout(saveTimer);
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_e) {}
+      showProjectStatus('projReset', false);
+      resetCamera();
+    });
+  }
+
+  // Expose pure helpers on window only for safe automated testing of SVG / persistence
+  window.__BionikStudioApi = {
+    buildDrillTemplateSvg: () => buildDrillTemplateSvg(computeBracketParams()),
+    serializeProjectState,
+    applyProjectState
+  };
+
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
@@ -3544,9 +3949,22 @@
   populateBoardMaterialDropdown(false);
   populateFilamentDropdown();
   applyStaticTranslations();
-  syncFemModeUi();
-  syncInfillUi();
-  syncViewModeUi();
-  updateAll(true);
+  let restored = false;
+  try {
+    const savedStr = localStorage.getItem(STORAGE_KEY);
+    if (savedStr && savedStr.length <= 32768) {
+      const parsed = JSON.parse(savedStr, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+      restored = applyProjectState(parsed);
+    }
+  } catch (_e) {}
+  if (!restored) {
+    syncFemModeUi();
+    syncInfillUi();
+    syncViewModeUi();
+    updateAll(true);
+  } else {
+    syncFemModeUi();
+    syncViewModeUi();
+  }
   resetCamera();
 })();

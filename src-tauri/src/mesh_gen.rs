@@ -293,21 +293,74 @@ pub fn mirror_mesh_z(mesh: &Mesh3D, b_flange: f64) -> Mesh3D {
     }
 }
 
-pub fn write_binary_stl(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
+fn design_labels(p: &BracketParams) -> (&'static str, &'static str) {
+    if p.is_compact() {
+        ("Kompakt-Regalhalter", "Kompakt_Regalhalter")
+    } else if p.is_topology() {
+        ("Topologie-Regalhalter", "Topologie_Regalhalter")
+    } else if p.is_genarch() {
+        ("X-Bogen-Regalhalter", "XBogen_Regalhalter")
+    } else if p.is_brace() {
+        ("Streben-Regalhalter", "Streben_Regalhalter")
+    } else if p.is_truss() {
+        ("Fachwerk-Regalhalter", "Fachwerk_Regalhalter")
+    } else {
+        ("Bionischer Regalhalter", "Bionik_Regalhalter")
+    }
+}
+
+fn escape_xml(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&apos;"),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+pub fn orient_mesh_for_export(mesh: &Mesh3D, p: &BracketParams) -> Mesh3D {
+    let bf = p.b_flange as f32;
+    let verts = if p.is_export_upright() {
+        let min_x = mesh.verts.iter().map(|v| v.x).fold(f32::INFINITY, f32::min);
+        let shift = if min_x.is_finite() { min_x } else { 0.0 };
+        mesh.verts
+            .iter()
+            .map(|v| Vec3f::new(bf - v.z, v.y, v.x - shift))
+            .collect()
+    } else {
+        let min_z = mesh.verts.iter().map(|v| v.z).fold(f32::INFINITY, f32::min);
+        let shift = if min_z.is_finite() { min_z } else { 0.0 };
+        mesh.verts
+            .iter()
+            .map(|v| Vec3f::new(v.x, v.y, v.z - shift))
+            .collect()
+    };
+    Mesh3D {
+        verts,
+        tris: mesh.tris.clone(),
+        vol_cm3: mesh.vol_cm3,
+        watertight: mesh.watertight,
+        boundary_edges: mesh.boundary_edges,
+        non_manifold_edges: mesh.non_manifold_edges,
+    }
+}
+
+pub fn write_binary_stl(path: &Path, mesh_in: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
+    let mesh = orient_mesh_for_export(mesh_in, p);
     let file = File::create(path).map_err(|e| format!("Failed to create STL file: {e}"))?;
     let mut bw = BufWriter::with_capacity(65_536, file);
 
     let mut hdr = [0_u8; 80];
     let side = if p.mirror_z { "R" } else { "L" };
-    let prefix = if p.is_compact() {
-        "Kompakt-Regalhalter"
-    } else if p.is_topology() {
-        "Topologie-Regalhalter"
-    } else {
-        "Bionischer Regalhalter"
-    };
+    let (prefix, _) = design_labels(p);
     let title = format!(
-        "{} v2.7 {:.0}x{:.0}x{:.0}mm ({} Side)",
+        "{} v3.6 {:.0}x{:.0}x{:.0}mm ({} Side)",
         prefix, p.l, p.h, p.b_flange, side
     );
     let title_bytes = title.as_bytes();
@@ -345,7 +398,7 @@ fn write_3mf_object<W: Write>(
     writeln!(
         bw,
         "    <object id=\"{}\" name=\"{}\" type=\"model\">\n      <mesh>\n        <vertices>",
-        id, name
+        id, escape_xml(name)
     )
     .map_err(|e| e.to_string())?;
 
@@ -415,7 +468,7 @@ fn write_3mf_with_objects(
              <model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n\
              \x20 <metadata name=\"Title\">{}</metadata>\n\
              \x20 <resources>",
-            title
+            escape_xml(title)
         )
         .map_err(|e| e.to_string())?;
 
@@ -441,68 +494,48 @@ fn write_3mf_with_objects(
     Ok(meta.len())
 }
 
-pub fn write_3mf(path: &Path, mesh: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
+pub fn write_3mf(path: &Path, mesh_in: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
+    let mesh = orient_mesh_for_export(mesh_in, p);
     let side = if p.mirror_z { "R" } else { "L" };
-    let prefix = if p.is_compact() {
-        "Kompakt-Regalhalter"
-    } else if p.is_topology() {
-        "Topologie-Regalhalter"
-    } else {
-        "Bionischer Regalhalter"
-    };
+    let (prefix, obj_base) = design_labels(p);
     let title = format!(
-        "{} v2.7 {} ({:.0}x{:.0}x{:.0}mm)",
+        "{} v3.6 {} ({:.0}x{:.0}x{:.0}mm)",
         prefix, side, p.l, p.h, p.b_flange
     );
-    let obj_base = if p.is_compact() {
-        "Kompakt_Regalhalter"
-    } else if p.is_topology() {
-        "Topologie_Regalhalter"
-    } else {
-        "Bionik_Regalhalter"
-    };
     let obj_name = format!(
         "{}_{}",
         obj_base,
         if p.mirror_z { "Rechts" } else { "Links" }
     );
-    write_3mf_with_objects(path, &title, &[(1, &obj_name, mesh, None)])
+    write_3mf_with_objects(path, &title, &[(1, &obj_name, &mesh, None)])
 }
 
 pub fn write_3mf_pair(
     path: &Path,
-    mesh_l: &Mesh3D,
-    mesh_r: &Mesh3D,
+    mesh_l_in: &Mesh3D,
+    mesh_r_in: &Mesh3D,
     p: &BracketParams,
 ) -> Result<u64, String> {
-    let prefix = if p.is_compact() {
-        "Kompakt-Regalhalter"
-    } else if p.is_topology() {
-        "Topologie-Regalhalter"
-    } else {
-        "Bionischer Regalhalter"
-    };
+    let mesh_l = orient_mesh_for_export(mesh_l_in, p);
+    let mesh_r = orient_mesh_for_export(mesh_r_in, p);
+    let (prefix, obj_base) = design_labels(p);
     let title = format!(
-        "{} v2.7 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
+        "{} v3.6 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
         prefix, p.l, p.h, p.b_flange
     );
-    let obj_base = if p.is_compact() {
-        "Kompakt_Regalhalter"
-    } else if p.is_topology() {
-        "Topologie_Regalhalter"
-    } else {
-        "Bionik_Regalhalter"
-    };
     let name_l = format!("{obj_base}_Links");
     let name_r = format!("{obj_base}_Rechts");
-    let gap_z = p.b_flange + 20.0;
-    let tf_r = format!("1 0 0 0 1 0 0 0 1 0 0 {:.2}", gap_z);
+    let tf_r = if p.is_export_upright() {
+        format!("1 0 0 0 1 0 0 0 1 {:.2} 0 0", p.b_flange + 18.0)
+    } else {
+        format!("1 0 0 0 1 0 0 0 1 0 {:.2} 0", p.h + 18.0)
+    };
     write_3mf_with_objects(
         path,
         &title,
         &[
-            (1, &name_l, mesh_l, None),
-            (2, &name_r, mesh_r, Some(tf_r)),
+            (1, &name_l, &mesh_l, None),
+            (2, &name_r, &mesh_r, Some(tf_r)),
         ],
     )
 }
@@ -596,6 +629,34 @@ mod tests {
             mesh.non_manifold_edges
         );
         assert!(mesh.tris.len() > 2500, "unexpectedly small triangle count: {}", mesh.tris.len());
+    }
+
+    #[test]
+    fn test_designs_d_e_f_and_options_watertight() {
+        for (design, depth, head, orient) in [
+            ("genarch", 105.0, "flat_washer", "flat"),
+            ("brace", 180.0, "countersink", "upright"),
+            ("truss", 170.0, "flat_washer", "flat"),
+        ] {
+            let mut p = BracketParams::default();
+            p.design_type = design.to_string();
+            p.shelf_depth_mm = depth;
+            p.screw_head = head.to_string();
+            p.export_orient = orient.to_string();
+            p.target_load_kg = 35.0;
+            p.compute_adaptive();
+
+            let mesh = generate_mesh(p.clone(), 1.6, 4).expect("design D/E/F mesh should succeed");
+            assert!(
+                mesh.watertight,
+                "design {design} must be watertight (bnd={}, nm={})",
+                mesh.boundary_edges,
+                mesh.non_manifold_edges
+            );
+            let oriented = orient_mesh_for_export(&mesh, &p);
+            let min_z = oriented.verts.iter().map(|v| v.z).fold(f32::INFINITY, f32::min);
+            assert!(min_z.abs() < 1e-3, "oriented mesh must sit on z=0 bed (min_z={min_z})");
+        }
     }
 
     #[test]

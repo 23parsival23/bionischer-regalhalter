@@ -197,25 +197,169 @@ function createBionicMeshCore() {
     return 'bionic';
   }
 
-  function buildBracketSdfGrid(p, rawStep3D) {
+  function evalScrewHoleR(depth, tPlate, rShaft, rHead, isFlatWasher) {
+    if (isFlatWasher) {
+      const rWasher = Math.max(rHead * 1.18, rShaft * 2.55);
+      const seatDepth = Math.max(2.2, Math.min(tPlate - 1.2, tPlate * 0.55));
+      return depth < seatDepth ? rShaft : rWasher;
+    }
+    const coneStart = Math.max(1.5, tPlate - (rHead - rShaft));
+    return depth < coneStart ? rShaft : (depth < tPlate + 0.1 ? rShaft + (depth - coneStart) : rHead + 0.4);
+  }
+
+  function getBracketHoleLayout(p) {
     const designType = normalizeDesignType(p.designType);
+    const L = clamp(Number(p.L), 100, 600, 300);
+    const defaultH = designType === 'compact' || designType === 'brace'
+      ? L
+      : (designType === 'topology' ? Math.round(L * 0.75) : (designType === 'genarch' ? Math.round(L * (128.0 / 105.0)) : (designType === 'truss' ? Math.round(L * (175.5 / 170.0)) : 205)));
+    const H = clamp(Number(p.H), 80, 620, defaultH);
+    const B = clamp(Number(p.B), 16, 60, 30);
+    const BFlange = clamp(Number(p.BFlange) || Math.max(42, Math.round(Math.max(42, B + 12))), 24, 72, 42);
+    const hwFlange = BFlange * 0.5;
+    const TPlate = clamp(Number(p.TPlate), 4, 32, 7.2);
+    const loadScale = clamp(Number(p.loadScale), 0.7, 1.8, 1.0);
+    const wallScrewD = clamp(Number(p.wallScrewD), 2.5, 10.0, 4.0);
+    const shelfScrewD = clamp(Number(p.shelfScrewD), 2.0, 8.0, 2.5);
+    const isFlatWasher = p.screwHead === 'flat_washer';
+
+    const rWallShaft = (wallScrewD + 0.4) * 0.5;
+    const rWallHead = (wallScrewD * 2.0 + 0.8) * 0.5;
+    const rShelfShaft = (shelfScrewD + 0.4) * 0.5;
+    const rShelfHead = (shelfScrewD * 2.0 + 0.8) * 0.5;
+    const rWallOuter = isFlatWasher ? Math.max(rWallHead * 1.18, rWallShaft * 2.55) : rWallHead;
+    const rShelfOuter = isFlatWasher ? Math.max(rShelfHead * 1.18, rShelfShaft * 2.55) : rShelfHead;
+
+    let wallTopY = H, shelfStartX = 0.0;
+    let wallHoles = [], shelfHoles = [], accessBores = [];
+
+    if (designType === 'topology') {
+      const sy = H / 150.0, sx = L / 200.0;
+      const yTop = H - Math.max(22.0, 25.0 * sy);
+      const yBot = Math.max(18.0, 20.0 * sy);
+      wallHoles = [
+        { y: yTop, z: hwFlange, d: wallScrewD },
+        { y: yBot, z: hwFlange, d: wallScrewD }
+      ];
+      shelfHoles = [
+        { x: Math.max(24.0, 26.0 * sx), z: hwFlange, d: shelfScrewD },
+        { x: Math.min(L - 18.0, 178.0 * sx), z: hwFlange, d: shelfScrewD }
+      ];
+    } else if (designType === 'compact') {
+      const sx = L / 125.0, sy = H / 125.0;
+      wallTopY = 102.0 * sy;
+      shelfStartX = 23.0 * sx;
+      const zEdgeW = Math.max(7.2, rWallHead + 2.2);
+      const yTopW = Math.min(wallTopY - Math.max(7.5, rWallHead + 2.2), 93.0 * sy);
+      const yBotW = Math.max(8.5 * sy, rWallHead + 2.2);
+      wallHoles = [
+        { y: yTopW, z: zEdgeW, d: wallScrewD },
+        { y: yTopW, z: BFlange - zEdgeW, d: wallScrewD },
+        { y: yBotW, z: hwFlange, d: wallScrewD }
+      ];
+      const zEdgeS = Math.max(7.2, rShelfHead + 2.2);
+      const xRearS = shelfStartX + Math.max(8.5, rShelfHead + 2.2);
+      const xFrontS = Math.min(L - (rShelfHead + 2.2), L - 8.5 * sx);
+      shelfHoles = [
+        { x: xRearS, z: zEdgeS, d: shelfScrewD },
+        { x: xRearS, z: BFlange - zEdgeS, d: shelfScrewD },
+        { x: xFrontS, z: hwFlange, d: shelfScrewD }
+      ];
+    } else if (designType === 'genarch') {
+      const sx = L / 105.0, sy = H / 128.0;
+      wallTopY = 103.0 * sy;
+      shelfStartX = 22.6 * sx;
+      const zEdgeW = Math.max(7.5, rWallHead + 2.4);
+      const yTopW = Math.min(wallTopY - Math.max(7.5, rWallHead + 2.4), 92.5 * sy);
+      const yBotW = Math.max(7.5 * sy, rWallHead + 2.2);
+      wallHoles = [
+        { y: yTopW, z: zEdgeW, d: wallScrewD },
+        { y: yTopW, z: BFlange - zEdgeW, d: wallScrewD },
+        { y: yBotW, z: hwFlange, d: wallScrewD }
+      ];
+      const zEdgeS = Math.max(7.5, rShelfHead + 2.4);
+      const xRearS = shelfStartX + Math.max(10.0 * sx, rShelfHead + 2.4);
+      const xFrontS = Math.min(L - (rShelfHead + 2.2), 97.6 * sx);
+      shelfHoles = [
+        { x: xRearS, z: zEdgeS, d: shelfScrewD },
+        { x: xRearS, z: BFlange - zEdgeS, d: shelfScrewD },
+        { x: xFrontS, z: hwFlange, d: shelfScrewD }
+      ];
+    } else if (designType === 'brace') {
+      wallHoles = [
+        { y: 0.748 * H, z: hwFlange, d: wallScrewD },
+        { y: 0.165 * H, z: hwFlange, d: wallScrewD }
+      ];
+      shelfHoles = [
+        { x: 0.334 * L, z: hwFlange, d: shelfScrewD },
+        { x: 0.876 * L, z: hwFlange, d: shelfScrewD }
+      ];
+    } else if (designType === 'truss') {
+      const scF = L / 170.0;
+      const yTopW = H - Math.max(15.0, 18.8 * (H / 175.5));
+      const yBotW = Math.max(Math.max(6.5, rWallHead + 1.8), H - 165.5 * (H / 175.5));
+      const xRearS = Math.max(16.0, 20.1 * scF);
+      const xFrontS = Math.min(L - Math.max(6.5, rShelfHead + 1.8), 160.1 * scF);
+      const dAccW = Math.max(5.0, rWallHead + 0.8) * 2.0;
+      const dAccS = Math.max(5.0, rShelfHead + 0.8) * 2.0;
+      wallHoles = [
+        { y: yTopW, z: hwFlange, d: wallScrewD, accessD: dAccW },
+        { y: yBotW, z: hwFlange, d: wallScrewD }
+      ];
+      shelfHoles = [
+        { x: xRearS, z: hwFlange, d: shelfScrewD, accessD: dAccS },
+        { x: xFrontS, z: hwFlange, d: shelfScrewD }
+      ];
+      accessBores = [
+        { axis: 'x', y: yTopW, z: hwFlange, d: dAccW },
+        { axis: 'y', x: xRearS, z: hwFlange, d: dAccS }
+      ];
+    } else {
+      const sx = L / 300.0, sy = H / 205.0;
+      const hScale = Math.pow(sx, 0.55) * Math.pow(loadScale, 0.35);
+      const zWeb = Math.min(hwFlange - 2.0, Math.max(9.2, 10.2 * hScale));
+      const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
+      const zHole = Math.max(zWeb + hFlareMax + 10.5, BFlange - 10.5);
+      wallHoles = [
+        { y: 166.0 * sy, z: zHole, d: wallScrewD },
+        { y: 108.0 * sy, z: zHole, d: wallScrewD },
+        { y: 18.0 * sy, z: zHole, d: wallScrewD }
+      ];
+      shelfHoles = [
+        { x: 52.0 * sx, z: zHole, d: shelfScrewD },
+        { x: 274.0 * sx, z: hwFlange, d: shelfScrewD }
+      ];
+    }
+
+    return {
+      designType, L, H, B, BFlange, hwFlange, TPlate, loadScale,
+      wallScrewD, shelfScrewD, isFlatWasher,
+      rWallShaft, rWallHead, rShelfShaft, rShelfHead, rWallOuter, rShelfOuter,
+      wallTopY, shelfStartX, wallHoles, shelfHoles, accessBores
+    };
+  }
+
+  function buildBracketSdfGrid(p, rawStep3D) {
+    const holeLayout = getBracketHoleLayout(p);
+    const designType = holeLayout.designType;
     const isTopo = designType === 'topology';
     const isCompact = designType === 'compact';
     const isGenArch = designType === 'genarch';
     const isBrace = designType === 'brace';
     const isTruss = designType === 'truss';
-    const L = clamp(Number(p.L), 100, 600, 300);
-    const defaultH = isCompact || isBrace ? L : (isTopo ? Math.round(L * 0.75) : (isGenArch ? Math.round(L * (128.0 / 105.0)) : (isTruss ? Math.round(L * (175.5 / 170.0)) : 205)));
-    const H = clamp(Number(p.H), 80, 620, defaultH);
-    const B = clamp(Number(p.B), 16, 60, 30);
-    const BFlange = clamp(Number(p.BFlange) || Math.max(42, Math.round(Math.max(42, B + 12))), 24, 72, 42);
+    const L = holeLayout.L;
+    const H = holeLayout.H;
+    const B = holeLayout.B;
+    const BFlange = holeLayout.BFlange;
     const mirrorZ = Boolean(p.mirrorZ);
-    const TPlate = clamp(Number(p.TPlate), 4, 32, 7.2);
-    const loadScale = clamp(Number(p.loadScale), 0.7, 1.8, 1.0);
-    const wallScrewD = clamp(Number(p.wallScrewD), 2.5, 10.0, 4.0);
-    const shelfScrewD = clamp(Number(p.shelfScrewD), 2.0, 8.0, 2.5);
-
-    const hwFlange = BFlange * 0.5;
+    const TPlate = holeLayout.TPlate;
+    const loadScale = holeLayout.loadScale;
+    const wallScrewD = holeLayout.wallScrewD;
+    const shelfScrewD = holeLayout.shelfScrewD;
+    const isFlatWasher = holeLayout.isFlatWasher;
+    const hwFlange = holeLayout.hwFlange;
+    const rWallShaft = holeLayout.rWallShaft, rWallHead = holeLayout.rWallHead, rWallOuter = holeLayout.rWallOuter;
+    const rShelfShaft = holeLayout.rShelfShaft, rShelfHead = holeLayout.rShelfHead, rShelfOuter = holeLayout.rShelfOuter;
     let step3D = clamp(Number(rawStep3D), 0.35, 7.5, 1.5);
 
     const minX = -2.2, maxX = L + 2.2;
@@ -238,9 +382,6 @@ function createBionicMeshCore() {
     const n2D = nx * ny;
     const strideZ = n2D;
     const grid = new Float32Array(nx * ny * nz);
-
-    const rWallShaft = (wallScrewD + 0.4) * 0.5, rWallHead = (wallScrewD * 2.0 + 0.8) * 0.5;
-    const rShelfShaft = (shelfScrewD + 0.4) * 0.5, rShelfHead = (shelfScrewD * 2.0 + 0.8) * 0.5;
 
     if (isTopo) {
       // =========================================================================
@@ -379,30 +520,28 @@ function createBionicMeshCore() {
 
             dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZFlange - hwFlange)));
 
-            // 2 Centered Wall Countersunk Holes (z = hwFlange)
-            if (x < TPlate + 20.0 && Math.abs(zLocal - hwFlange) <= rWallHead + 1.5) {
+            // 2 Centered Wall Holes (z = hwFlange)
+            if (x < TPlate + 20.0 && Math.abs(zLocal - hwFlange) <= rWallOuter + 1.5) {
               const dz = zLocal - hwFlange;
-              const coneStart = Math.max(1.6, TPlate - (rWallHead - rWallShaft));
               for (let s = 0; s < 2; s++) {
                 const dy = y - wallY[s];
-                if (Math.abs(dy) > rWallHead + 1.5) continue;
+                if (Math.abs(dy) > rWallOuter + 1.5) continue;
                 const r = Math.hypot(dy, dz);
-                const rProf = x < coneStart ? rWallShaft : (x < TPlate + 0.1 ? rWallShaft + (x - coneStart) : rWallHead + 0.4);
+                const rProf = evalScrewHoleR(x, TPlate, rWallShaft, rWallHead, isFlatWasher);
                 const dHole = Math.max(r - rProf, x - (TPlate + 18.0));
                 if (-dHole > dSolid) dSolid = -dHole;
               }
             }
 
-            // 2 Centered Shelf Countersunk Holes (z = hwFlange)
-            if (y > H - TPlate - 20.0 && Math.abs(zLocal - hwFlange) <= rShelfHead + 1.5) {
+            // 2 Centered Shelf Holes (z = hwFlange)
+            if (y > H - TPlate - 20.0 && Math.abs(zLocal - hwFlange) <= rShelfOuter + 1.5) {
               const depth = H - y;
               const dz = zLocal - hwFlange;
-              const coneStart = Math.max(1.6, TPlate - (rShelfHead - rShelfShaft));
               for (let s = 0; s < 2; s++) {
                 const dx = x - shelfX[s];
-                if (Math.abs(dx) > rShelfHead + 1.5) continue;
+                if (Math.abs(dx) > rShelfOuter + 1.5) continue;
                 const r = Math.hypot(dx, dz);
-                const rProf = depth < coneStart ? rShelfShaft : (depth < TPlate + 0.1 ? rShelfShaft + (depth - coneStart) : rShelfHead + 0.4);
+                const rProf = evalScrewHoleR(depth, TPlate, rShelfShaft, rShelfHead, isFlatWasher);
                 const dHole = Math.max(r - rProf, depth - (TPlate + 18.0));
                 if (-dHole > dSolid) dSolid = -dHole;
               }
@@ -572,32 +711,30 @@ function createBionicMeshCore() {
 
             dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZFlange - hwFlange)));
 
-            // 3 Wall Countersunk Holes (2 upper corners + 1 lower center)
+            // 3 Wall Holes (2 upper corners + 1 lower center)
             if (x < TPlate + 16.0 && y <= wallTopY + 2.0) {
-              const coneStartW = Math.max(1.6, TPlate - (rWallHead - rWallShaft));
               for (let h = 0; h < 3; h++) {
                 const dy = y - wallHoles[h][0];
-                if (Math.abs(dy) > rWallHead + 1.5) continue;
+                if (Math.abs(dy) > rWallOuter + 1.5) continue;
                 const dz = zLocal - wallHoles[h][1];
-                if (Math.abs(dz) > rWallHead + 1.5) continue;
+                if (Math.abs(dz) > rWallOuter + 1.5) continue;
                 const r = Math.hypot(dy, dz);
-                const rProf = x < coneStartW ? rWallShaft : (x < TPlate + 0.1 ? rWallShaft + (x - coneStartW) : rWallHead + 0.4);
+                const rProf = evalScrewHoleR(x, TPlate, rWallShaft, rWallHead, isFlatWasher);
                 const dHole = Math.max(r - rProf, x - (TPlate + 14.0));
                 if (-dHole > dSolid) dSolid = -dHole;
               }
             }
 
-            // 3 Shelf Countersunk Holes (2 rear corners + 1 front center)
+            // 3 Shelf Holes (2 rear corners + 1 front center)
             if (y > H - TPlate - 16.0 && x >= shelfStartX - 2.0) {
               const depth = H - y;
-              const coneStartS = Math.max(1.6, TPlate - (rShelfHead - rShelfShaft));
               for (let h = 0; h < 3; h++) {
                 const dx = x - shelfHoles[h][0];
-                if (Math.abs(dx) > rShelfHead + 1.5) continue;
+                if (Math.abs(dx) > rShelfOuter + 1.5) continue;
                 const dz = zLocal - shelfHoles[h][1];
-                if (Math.abs(dz) > rShelfHead + 1.5) continue;
+                if (Math.abs(dz) > rShelfOuter + 1.5) continue;
                 const r = Math.hypot(dx, dz);
-                const rProf = depth < coneStartS ? rShelfShaft : (depth < TPlate + 0.1 ? rShelfShaft + (depth - coneStartS) : rShelfHead + 0.4);
+                const rProf = evalScrewHoleR(depth, TPlate, rShelfShaft, rShelfHead, isFlatWasher);
                 const dHole = Math.max(r - rProf, depth - (TPlate + 14.0));
                 if (-dHole > dSolid) dSolid = -dHole;
               }
@@ -735,32 +872,30 @@ function createBionicMeshCore() {
 
             dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZFlange - hwFlange)));
 
-            // 3 Wall Countersunk Holes (2 upper corners + 1 lower center)
+            // 3 Wall Holes (2 upper corners + 1 lower center)
             if (x < TPlate + 16.0 && y <= wallTopY + 2.0) {
-              const coneStartW = Math.max(1.6, TPlate - (rWallHead - rWallShaft));
               for (let h = 0; h < 3; h++) {
                 const dy = y - wallHoles[h][0];
-                if (Math.abs(dy) > rWallHead + 1.5) continue;
+                if (Math.abs(dy) > rWallOuter + 1.5) continue;
                 const dz = zLocal - wallHoles[h][1];
-                if (Math.abs(dz) > rWallHead + 1.5) continue;
+                if (Math.abs(dz) > rWallOuter + 1.5) continue;
                 const r = Math.hypot(dy, dz);
-                const rProf = x < coneStartW ? rWallShaft : (x < TPlate + 0.1 ? rWallShaft + (x - coneStartW) : rWallHead + 0.4);
+                const rProf = evalScrewHoleR(x, TPlate, rWallShaft, rWallHead, isFlatWasher);
                 const dHole = Math.max(r - rProf, x - (TPlate + 14.0));
                 if (-dHole > dSolid) dSolid = -dHole;
               }
             }
 
-            // 3 Shelf Countersunk Holes (2 rear corners + 1 front center)
+            // 3 Shelf Holes (2 rear corners + 1 front center)
             if (y > H - TPlate - 16.0 && x >= shelfStartX - 2.0) {
               const depth = H - y;
-              const coneStartS = Math.max(1.6, TPlate - (rShelfHead - rShelfShaft));
               for (let h = 0; h < 3; h++) {
                 const dx = x - shelfHoles[h][0];
-                if (Math.abs(dx) > rShelfHead + 1.5) continue;
+                if (Math.abs(dx) > rShelfOuter + 1.5) continue;
                 const dz = zLocal - shelfHoles[h][1];
-                if (Math.abs(dz) > rShelfHead + 1.5) continue;
+                if (Math.abs(dz) > rShelfOuter + 1.5) continue;
                 const r = Math.hypot(dx, dz);
-                const rProf = depth < coneStartS ? rShelfShaft : (depth < TPlate + 0.1 ? rShelfShaft + (depth - coneStartS) : rShelfHead + 0.4);
+                const rProf = evalScrewHoleR(depth, TPlate, rShelfShaft, rShelfHead, isFlatWasher);
                 const dHole = Math.max(r - rProf, depth - (TPlate + 14.0));
                 if (-dHole > dSolid) dSolid = -dHole;
               }
@@ -784,8 +919,8 @@ function createBionicMeshCore() {
 
       const wallY = [0.748 * H, 0.165 * H];
       const shelfX = [0.334 * L, 0.876 * L];
-      const rCbW = Math.max(rWallHead * 1.12, wallScrewD * 1.35);
-      const rCbS = Math.max(rShelfHead * 1.12, shelfScrewD * 1.35);
+      const rCbW = isFlatWasher ? rWallOuter : Math.max(rWallHead * 1.12, wallScrewD * 1.35);
+      const rCbS = isFlatWasher ? rShelfOuter : Math.max(rShelfHead * 1.12, shelfScrewD * 1.35);
       const depthThroughW = Math.max(4.0, TPlate * 0.42);
       const depthThroughS = Math.max(4.0, TPlate * 0.42);
 
@@ -925,13 +1060,12 @@ function createBionicMeshCore() {
             let dSolid = Math.hypot(Math.max(q1, 0), Math.max(q2, 0)) + Math.min(Math.max(q1, q2), 0) - rEdge;
 
             // 2 Wall Screw Holes
-            if (x < TPlate + 14.0 && Math.abs(dz) <= rWallHead + 1.5) {
-              const coneStartW = Math.max(1.5, TPlate - (rWallHead - rWallShaft));
+            if (x < TPlate + 14.0 && Math.abs(dz) <= rWallOuter + 1.5) {
               for (let s = 0; s < 2; s++) {
                 const dy = y - wallY[s];
-                if (Math.abs(dy) > rWallHead + 1.5) continue;
+                if (Math.abs(dy) > rWallOuter + 1.5) continue;
                 const r = Math.hypot(dy, dz);
-                const rProf = x < coneStartW ? rWallShaft : (x < TPlate + 0.1 ? rWallShaft + (x - coneStartW) : rWallHead + 0.4);
+                const rProf = evalScrewHoleR(x, TPlate, rWallShaft, rWallHead, isFlatWasher);
                 const dHole = Math.max(r - rProf, x - (TPlate + 12.0));
                 if (-dHole > dSolid) dSolid = -dHole;
               }
@@ -945,14 +1079,13 @@ function createBionicMeshCore() {
             }
 
             // 2 Shelf Screw Holes
-            if (y > H - TPlate - 14.0 && Math.abs(dz) <= rShelfHead + 1.5) {
+            if (y > H - TPlate - 14.0 && Math.abs(dz) <= rShelfOuter + 1.5) {
               const depth = H - y;
-              const coneStartS = Math.max(1.5, TPlate - (rShelfHead - rShelfShaft));
               for (let s = 0; s < 2; s++) {
                 const dx = x - shelfX[s];
-                if (Math.abs(dx) > rShelfHead + 1.5) continue;
+                if (Math.abs(dx) > rShelfOuter + 1.5) continue;
                 const r = Math.hypot(dx, dz);
-                const rProf = depth < coneStartS ? rShelfShaft : (depth < TPlate + 0.1 ? rShelfShaft + (depth - coneStartS) : rShelfHead + 0.4);
+                const rProf = evalScrewHoleR(depth, TPlate, rShelfShaft, rShelfHead, isFlatWasher);
                 const dHole = Math.max(r - rProf, depth - (TPlate + 12.0));
                 if (-dHole > dSolid) dSolid = -dHole;
               }
@@ -1117,14 +1250,13 @@ function createBionicMeshCore() {
             dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZFlange - hwFlange)));
 
             if (x < TPlate + 22) {
-              const coneStart = Math.max(1.8, TPlate - (rWallHead - rWallShaft));
               for (let s = 0; s < 3; s++) {
                 const dy = y - wallPos[s][0];
-                if (Math.abs(dy) > rWallHead + 1.5) continue;
+                if (Math.abs(dy) > rWallOuter + 1.5) continue;
                 const dz = zLocal - wallPos[s][1];
-                if (Math.abs(dz) > rWallHead + 1.5) continue;
+                if (Math.abs(dz) > rWallOuter + 1.5) continue;
                 const r = Math.hypot(dy, dz);
-                const rProf = x < coneStart ? rWallShaft : (x < TPlate + 0.1 ? rWallShaft + (x - coneStart) : rWallHead + 0.4);
+                const rProf = evalScrewHoleR(x, TPlate, rWallShaft, rWallHead, isFlatWasher);
                 const dHole = Math.max(r - rProf, x - (TPlate + 20));
                 if (-dHole > dSolid) dSolid = -dHole;
               }
@@ -1132,14 +1264,13 @@ function createBionicMeshCore() {
 
             if (y > H - TPlate - 20) {
               const depth = H - y;
-              const coneStart = Math.max(1.8, TPlate - (rShelfHead - rShelfShaft));
               for (let s = 0; s < 2; s++) {
                 const dx = x - shelfPos[s][0];
-                if (Math.abs(dx) > rShelfHead + 1.5) continue;
+                if (Math.abs(dx) > rShelfOuter + 1.5) continue;
                 const dz = zLocal - shelfPos[s][1];
-                if (Math.abs(dz) > rShelfHead + 1.5) continue;
+                if (Math.abs(dz) > rShelfOuter + 1.5) continue;
                 const r = Math.hypot(dx, dz);
-                const rProf = depth < coneStart ? rShelfShaft : (depth < TPlate + 0.1 ? rShelfShaft + (depth - coneStart) : rShelfHead + 0.4);
+                const rProf = evalScrewHoleR(depth, TPlate, rShelfShaft, rShelfHead, isFlatWasher);
                 const dHole = Math.max(r - rProf, depth - (TPlate + 18));
                 if (-dHole > dSolid) dSolid = -dHole;
               }
@@ -1157,7 +1288,10 @@ function createBionicMeshCore() {
       L: L, H: H, B: B, BFlange: BFlange, hwFlange: hwFlange,
       TPlate: TPlate, mirrorZ: mirrorZ, designType: designType,
       loadScale: loadScale, wallScrewD: wallScrewD, shelfScrewD: shelfScrewD,
-      rWallShaft: rWallShaft, rWallHead: rWallHead, rShelfShaft: rShelfShaft, rShelfHead: rShelfHead
+      isFlatWasher: isFlatWasher,
+      rWallShaft: rWallShaft, rWallHead: rWallHead, rWallOuter: rWallOuter,
+      rShelfShaft: rShelfShaft, rShelfHead: rShelfHead, rShelfOuter: rShelfOuter,
+      holeLayout: holeLayout
     };
   }
 
@@ -1359,19 +1493,67 @@ function createBionicMeshCore() {
     };
   }
 
-  function buildBinaryStlBuffer(mesh, p) {
+  function orientMeshForExport(mesh, p) {
+    const isUp = p && p.exportOrient === 'upright';
+    const nv = mesh.nv;
+    const srcV = mesh.verts;
+    const dstV = new Float32Array(srcV.length);
+    const bf = clamp(Number(p && p.BFlange), 10, 200, 42);
+    if (isUp) {
+      // Right-handed +90 deg rotation around Y: (x, y, z) -> (bf - z, y, x), shifted to z_min = 0
+      let minZOut = 1e9;
+      for (let i = 0; i < nv; i++) {
+        const x = srcV[i * 3];
+        if (x < minZOut) minZOut = x;
+      }
+      if (!Number.isFinite(minZOut)) minZOut = 0;
+      for (let i = 0; i < nv; i++) {
+        const ix3 = i * 3;
+        dstV[ix3] = bf - srcV[ix3 + 2];
+        dstV[ix3 + 1] = srcV[ix3 + 1];
+        dstV[ix3 + 2] = srcV[ix3] - minZOut;
+      }
+    } else {
+      // Optimal side-lying print orientation (X/Y tensile loops), seated flat on z = 0
+      let minZOut = 1e9;
+      for (let i = 0; i < nv; i++) {
+        const z = srcV[i * 3 + 2];
+        if (z < minZOut) minZOut = z;
+      }
+      if (!Number.isFinite(minZOut)) minZOut = 0;
+      for (let i = 0; i < nv; i++) {
+        const ix3 = i * 3;
+        dstV[ix3] = srcV[ix3];
+        dstV[ix3 + 1] = srcV[ix3 + 1];
+        dstV[ix3 + 2] = srcV[ix3 + 2] - minZOut;
+      }
+    }
+    return {
+      verts: dstV,
+      vnorm: mesh.vnorm,
+      tris: mesh.tris,
+      nv: nv,
+      nt: mesh.nt,
+      stepUsed: mesh.stepUsed,
+      volCm3: mesh.volCm3,
+      areaCm2: mesh.areaCm2
+    };
+  }
+
+  function buildBinaryStlBuffer(meshIn, p) {
+    const mesh = orientMeshForExport(meshIn, p);
     const triCount = mesh.nt;
     const buf = new ArrayBuffer(84 + triCount * 50);
     const dv = new DataView(buf);
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const side = p.mirrorZ ? 'R' : 'L';
     const designPrefixes = {
-      compact: 'Compact Bracket v3.5 ',
-      topology: 'Topology Bracket v3.5 ',
-      genarch: 'GenArch X-Bracket v3.5 ',
-      brace: 'Heavy Brace Bracket v3.5 ',
-      truss: 'Rib Truss Bracket v3.5 ',
-      bionic: 'Bionic Shelf Bracket v3.5 '
+      compact: 'Compact Bracket v3.6 ',
+      topology: 'Topology Bracket v3.6 ',
+      genarch: 'GenArch X-Bracket v3.6 ',
+      brace: 'Heavy Brace Bracket v3.6 ',
+      truss: 'Rib Truss Bracket v3.6 ',
+      bionic: 'Bionic Shelf Bracket v3.6 '
     };
     const prefix = designPrefixes[normalizeDesignType(p.designType)];
     const hdr = prefix + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
@@ -1493,7 +1675,8 @@ function createBionicMeshCore() {
     return out.buffer;
   }
 
-  function build3mfBuffer(mesh, p) {
+  function build3mfBuffer(meshIn, p) {
+    const mesh = orientMeshForExport(meshIn, p);
     const contentTypesXml =
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
@@ -1508,12 +1691,12 @@ function createBionicMeshCore() {
       '</Relationships>\n';
 
     const titlePrefixes = {
-      compact: 'Kompakt-Regalhalter v3.5 ',
-      topology: 'Topologie-Regalhalter v3.5 ',
-      genarch: 'X-Bogen-Regalhalter v3.5 ',
-      brace: 'Streben-Regalhalter v3.5 ',
-      truss: 'Fachwerk-Regalhalter v3.5 ',
-      bionic: 'Bionischer Regalhalter v3.5 '
+      compact: 'Kompakt-Regalhalter v3.6 ',
+      topology: 'Topologie-Regalhalter v3.6 ',
+      genarch: 'X-Bogen-Regalhalter v3.6 ',
+      brace: 'Streben-Regalhalter v3.6 ',
+      truss: 'Fachwerk-Regalhalter v3.6 ',
+      bionic: 'Bionischer Regalhalter v3.6 '
     };
     const titlePrefix = titlePrefixes[normalizeDesignType(p.designType)];
     const parts = [];
@@ -1579,7 +1762,9 @@ function createBionicMeshCore() {
     parts.push('        </triangles>\n      </mesh>\n    </object>\n');
   }
 
-  function build3mfPairBuffer(meshL, meshR, p) {
+  function build3mfPairBuffer(meshLIn, meshRIn, p) {
+    const meshL = orientMeshForExport(meshLIn, p);
+    const meshR = orientMeshForExport(meshRIn, p);
     const contentTypesXml =
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
@@ -1594,15 +1779,14 @@ function createBionicMeshCore() {
       '</Relationships>\n';
 
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
-    const gapZ = Math.round(bf + 20);
     const dt = normalizeDesignType(p.designType);
     const metaTitles = {
-      compact: 'Kompakt-Regalhalter v3.5 Paar L+R (',
-      topology: 'Topologie-Regalhalter v3.5 Paar L+R (',
-      genarch: 'X-Bogen-Regalhalter v3.5 Paar L+R (',
-      brace: 'Streben-Regalhalter v3.5 Paar L+R (',
-      truss: 'Fachwerk-Regalhalter v3.5 Paar L+R (',
-      bionic: 'Bionischer Regalhalter v3.5 Paar L+R ('
+      compact: 'Kompakt-Regalhalter v3.6 Paar L+R (',
+      topology: 'Topologie-Regalhalter v3.6 Paar L+R (',
+      genarch: 'X-Bogen-Regalhalter v3.6 Paar L+R (',
+      brace: 'Streben-Regalhalter v3.6 Paar L+R (',
+      truss: 'Fachwerk-Regalhalter v3.6 Paar L+R (',
+      bionic: 'Bionischer Regalhalter v3.6 Paar L+R ('
     };
     const objBases = {
       compact: 'Kompakt_Regalhalter',
@@ -1625,11 +1809,17 @@ function createBionicMeshCore() {
     append3mfObjectXml(parts, 1, objBase + '_Links', meshL);
     append3mfObjectXml(parts, 2, objBase + '_Rechts', meshR);
 
+    // Side-by-side placement flat on build plate (z = 0)
+    const isUp = p && p.exportOrient === 'upright';
+    const pairTransform = isUp
+      ? ('1 0 0 0 1 0 0 0 1 ' + Math.round(bf + 18) + ' 0 0')
+      : ('1 0 0 0 1 0 0 0 1 0 ' + Math.round((Number(p.H) || 180) + 18) + ' 0');
+
     parts.push(
       '  </resources>\n' +
       '  <build>\n' +
       '    <item objectid="1"/>\n' +
-      '    <item objectid="2" transform="1 0 0 0 1 0 0 0 1 0 0 ' + gapZ + '"/>\n' +
+      '    <item objectid="2" transform="' + pairTransform + '"/>\n' +
       '  </build>\n' +
       '</model>\n'
     );
@@ -2099,36 +2289,7 @@ function createBionicMeshCore() {
     const fixedDof = new Uint8Array(nDof);
     const force = new Float64Array(nDof);
 
-    let wallHoles;
-    if (isCompact) {
-      const sx = L / 125.0, sy = H / 125.0;
-      const zEdgeW = Math.max(7.2, sdf.rWallHead + 2.2);
-      const yTopW = Math.min(102.0 * sy - Math.max(7.5, sdf.rWallHead + 2.2), 93.0 * sy);
-      const yBotW = Math.max(8.5 * sy, sdf.rWallHead + 2.2);
-      wallHoles = [[yTopW, zEdgeW], [yTopW, BFlange - zEdgeW], [yBotW, hwFlange]];
-    } else if (isGenArch) {
-      const sy = H / 128.0;
-      const zEdgeW = Math.max(7.5, sdf.rWallHead + 2.4);
-      const yTopW = Math.min(103.0 * sy - Math.max(7.5, sdf.rWallHead + 2.4), 92.5 * sy);
-      const yBotW = Math.max(7.5 * sy, sdf.rWallHead + 2.2);
-      wallHoles = [[yTopW, zEdgeW], [yTopW, BFlange - zEdgeW], [yBotW, hwFlange]];
-    } else if (isBrace) {
-      wallHoles = [[0.748 * H, hwFlange], [0.165 * H, hwFlange]];
-    } else if (isTruss) {
-      const yTopW = H - Math.max(15.0, 18.8 * (H / 175.5));
-      const yBotW = Math.max(Math.max(6.5, sdf.rWallHead + 1.8), H - 165.5 * (H / 175.5));
-      wallHoles = [[yTopW, hwFlange], [yBotW, hwFlange]];
-    } else if (isTopo) {
-      const sy = H / 150.0;
-      wallHoles = [[H - Math.max(22.0, 25.0 * sy), hwFlange], [Math.max(18.0, 20.0 * sy), hwFlange]];
-    } else {
-      const sx = L / 300.0, sy = H / 205.0;
-      const hScale = Math.pow(sx, 0.55) * Math.pow(sdf.loadScale, 0.35);
-      const zWeb = Math.min(hwFlange - 2.0, Math.max(9.2, 10.2 * hScale));
-      const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
-      const zHole = Math.max(BFlange - 10.5, zWeb + hFlareMax + 10.5);
-      wallHoles = [[166.0 * sy, zHole], [108.0 * sy, zHole], [18.0 * sy, zHole]];
-    }
+    const wallHoles = sdf.holeLayout.wallHoles.map(function (wh) { return [wh.y, wh.z]; });
 
     let minAxActive = 1e9, maxAyActive = -1e9;
     for (let a = 0; a < nActive; a++) {
@@ -2137,9 +2298,9 @@ function createBionicMeshCore() {
       if (ay > maxAyActive) maxAyActive = ay;
     }
 
-    const rFixWall = Math.max(sdf.rWallHead + h * 1.15, h * 1.55);
+    const rFixWall = Math.max(sdf.rWallOuter + h * 1.15, h * 1.55);
     const xWallMax = minAxActive + h * 0.65;
-    const compTopY = (isCompact ? 102.0 * (H / 125.0) : (isGenArch ? 103.0 * (H / 128.0) : H)) * 0.55;
+    const compTopY = sdf.holeLayout.wallTopY * 0.55;
     let fixedPinCount = 0;
 
     for (let a = 0; a < nActive; a++) {
@@ -2500,7 +2661,8 @@ function createBionicMeshCore() {
     const loadArmFrac = loadPos === 'edge' ? 0.86 : (loadPos === 'front' ? 0.72 : 0.52);
     const anchorForceN = (totalLoadN * (L * loadArmFrac)) / Math.max(30.0, topArmMm);
     const nTopScrews = (isCompact || isGenArch) ? 2 : 1;
-    const aWasherMm2 = Math.max(12.0, Math.PI * (sdf.rWallHead * sdf.rWallHead - sdf.rWallShaft * sdf.rWallShaft) * nTopScrews);
+    const rBoltBear = sdf.isFlatWasher ? sdf.rWallOuter : sdf.rWallHead;
+    const aWasherMm2 = Math.max(12.0, Math.PI * (rBoltBear * rBoltBear - sdf.rWallShaft * sdf.rWallShaft) * nTopScrews);
     const boltBearingMpa = anchorForceN / aWasherMm2;
     const boltBearingWarn = boltBearingMpa > xcAllow * 0.85;
 
@@ -2707,6 +2869,9 @@ function createBionicMeshCore() {
     MAX_VOXELS: MAX_VOXELS,
     INFILL_PATTERNS: INFILL_PATTERNS,
     resolveInfillSpec: resolveInfillSpec,
+    computeThermalMaterialState: computeThermalMaterialState,
+    getBracketHoleLayout: getBracketHoleLayout,
+    orientMeshForExport: orientMeshForExport,
     generateTrue3DMesh: generateTrue3DMesh,
     mirrorMeshZ: mirrorMeshZ,
     solveBracketFEM: solveBracketFEM,

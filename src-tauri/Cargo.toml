@@ -1,6 +1,6 @@
 [package]
 name = "bionik-regalhalter-studio"
-version = "2.5.0"
+version = "3.6.0"
 description = "100% Offline 3D-CAD Generator & Statik-Studio fuer bionische Regalhalter (STL & 3MF)"
 authors = ["Bionik-Regalhalter Studio Contributors"]
 license = "MIT"

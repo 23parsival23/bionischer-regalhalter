@@ -1,16 +1,86 @@
-name: Build Desktop Installers (Windows, Linux, macOS)
+name: Build Desktop Installers & CRA Security Checks
 
 on:
-  workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  ci-security-and-tests:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux system dependencies for Tauri v2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            build-essential \
+            libssl-dev \
+            pkg-config
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies & target artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Stage lightweight web assets into src-tauri/dist
+        shell: bash
+        run: |
+          mkdir -p src-tauri/dist
+          cp index.html styles.css mesh-core.js app.js manifest.webmanifest sw.js icon.svg src-tauri/dist/
+
+      - name: Run Rust 3D SDF & Mesh unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Verify Cargo.lock dependency advisories (EU CRA Supply Chain)
+        run: |
+          cargo install --locked cargo-audit || true
+          if command -v cargo-audit >/dev/null 2>&1; then
+            cargo audit --file src-tauri/Cargo.lock
+          fi
+
+      - name: Generate EU CRA SBOM (Cargo metadata + CycloneDX if available)
+        shell: bash
+        run: |
+          mkdir -p sbom-out
+          cargo metadata --format-version 1 --manifest-path src-tauri/Cargo.toml > sbom-out/rust-sbom-metadata.json
+          cargo install --locked cargo-cyclonedx || true
+          if command -v cargo-cyclonedx >/dev/null 2>&1; then
+            (cd src-tauri && cargo cyclonedx --format json --output-prefix ../sbom-out/bionik-regalhalter-studio)
+          fi
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eu-cra-sbom
+          path: sbom-out/
+          if-no-files-found: warn
+
   build-desktop:
+    needs: ci-security-and-tests
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -64,9 +134,6 @@ jobs:
         run: |
           mkdir -p src-tauri/dist
           cp index.html styles.css mesh-core.js app.js manifest.webmanifest sw.js icon.svg src-tauri/dist/
-
-      - name: Run Rust 3D SDF & Mesh unit tests
-        run: cargo test --manifest-path src-tauri/Cargo.toml
 
       - name: Build Tauri v2 Desktop App
         uses: tauri-apps/tauri-action@v0

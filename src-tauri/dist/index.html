@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' ipc: http://ipc.localhost; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' ipc: http://ipc.localhost; base-uri 'none'; form-action 'none'; object-src 'none';" />
   <meta name="theme-color" content="#0f1115" />
   <meta name="description" content="100% Offline 3D-CAD Generator &amp; Statik-Studio für bionische Regalhalter (STL &amp; 3MF)" />
   <title>Bionik-Regalhalter Studio</title>
@@ -22,8 +22,9 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v3.5 • Offline PWA • 6 Designs • 3D-FEM
+            v3.6 • Offline PWA • 6 Designs • 3D-FEM
           </span>
+          <span id="projectStatusBadge" class="hidden px-2 py-0.5 text-xs font-medium rounded-md bg-[var(--secondary)] text-[var(--success)]"></span>
         </div>
         <p id="t_appSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">
           Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil &amp; Traglasttabelle
@@ -59,6 +60,23 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
           </svg>
           <span id="threemfBtnLabel">.3MF herunterladen</span>
+        </button>
+
+        <button id="btnExportDrillSvg" type="button" class="btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer">
+          <span id="t_btnDrillSvg">1:1 Bohrschablone (.SVG)</span>
+        </button>
+
+        <button id="btnSaveProject" type="button" class="btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer">
+          <span id="t_btnSaveProj">Speichern (.JSON)</span>
+        </button>
+
+        <button id="btnLoadProject" type="button" class="btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer">
+          <span id="t_btnLoadProj">Laden</span>
+        </button>
+        <input id="inpLoadProject" type="file" accept=".json,application/json" class="hidden" />
+
+        <button id="btnResetProject" type="button" class="btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer">
+          <span id="t_btnResetProj">Reset</span>
         </button>
       </div>
     </div>
@@ -301,6 +319,22 @@
                   <option value="4.0">Ø 4.0 mm</option>
                   <option value="4.5">Ø 4.5 mm</option>
                   <option value="5.0">Ø 5.0 mm</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="space-y-1">
+                <label for="selScrewHead" id="t_lblScrewHead" class="block text-[var(--muted-foreground)] truncate">Schraubenkopf-Form</label>
+                <select id="selScrewHead" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                  <option value="countersink" selected id="t_optScrewCsk">Senkkopf 90° (DIN 7997)</option>
+                  <option value="flat_washer" id="t_optScrewFlat">Flachkopf / U-Scheibe (DIN 9021)</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="selExportOrient" id="t_lblExportOrient" class="block text-[var(--muted-foreground)] truncate">Export-Drucklage (STL/3MF)</label>
+                <select id="selExportOrient" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                  <option value="flat" selected id="t_optExpFlat">Seitenlage (optimal X/Y)</option>
+                  <option value="upright" id="t_optExpUp">Wandplatte flach (stützfrei)</option>
                 </select>
               </div>
             </div>
@@ -672,7 +706,10 @@
             Sichere Dauer-Traglast des Regals inkl. Langzeit-Kriechfaktor (Creep), Knickprüfung der runden 3D-Hauptstrebe &amp; Sicherheitsfaktor SF = 2,5
           </p>
         </div>
-        <span id="bestMatSummary" class="text-xs font-medium px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="tableFemSyncBadge" class="text-xs font-mono px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">23 °C • 4W/35% Gyroid • Liegend</span>
+          <span id="bestMatSummary" class="text-xs font-medium px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
+        </div>
       </div>
 
       <div class="overflow-x-auto">

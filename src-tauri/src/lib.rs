@@ -2,7 +2,18 @@ pub mod bionic_core;
 pub mod mesh_gen;
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
+
+static EXPORT_IN_PROGRESS: AtomicBool = AtomicBool::new(false);
+
+struct ExportBusyGuard;
+
+impl Drop for ExportBusyGuard {
+    fn drop(&mut self) {
+        EXPORT_IN_PROGRESS.store(false, Ordering::SeqCst);
+    }
+}
 
 use serde::{Deserialize, Serialize};
 use tauri_plugin_dialog::DialogExt;
@@ -56,6 +67,14 @@ async fn export_bracket_file(
     app: tauri::AppHandle,
     request: ExportRequest,
 ) -> Result<ExportResult, String> {
+    if EXPORT_IN_PROGRESS
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        return Err("Another 3D export is already running.".to_string());
+    }
+    let _busy_guard = ExportBusyGuard;
+
     let is_3mf = match request.format.trim().to_ascii_lowercase().as_str() {
         "stl" => false,
         "3mf" => true,
@@ -82,6 +101,12 @@ async fn export_bracket_file(
         "kompakt_topologie_regalhalter"
     } else if params.is_topology() {
         "topologie_regalhalter"
+    } else if params.is_genarch() {
+        "xbogen_regalhalter"
+    } else if params.is_brace() {
+        "streben_regalhalter"
+    } else if params.is_truss() {
+        "fachwerk_regalhalter"
     } else {
         "bionischer_regalhalter"
     };
@@ -145,10 +170,19 @@ async fn export_bracket_file(
                     .file_stem()
                     .and_then(|s| s.to_str())
                     .unwrap_or("bionischer_regalhalter");
-                let clean_stem = stem
+                let stripped = stem
                     .strip_suffix("_L")
                     .or_else(|| stem.strip_suffix("_R"))
                     .unwrap_or(stem);
+                let safe_stem: String = stripped
+                    .chars()
+                    .filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
+                    .collect();
+                let clean_stem = if safe_stem.is_empty() {
+                    "bionischer_regalhalter"
+                } else {
+                    safe_stem.as_str()
+                };
                 let parent = out_path.parent().unwrap_or_else(|| Path::new("."));
                 let path_l = parent.join(format!("{clean_stem}_L.stl"));
                 let path_r = parent.join(format!("{clean_stem}_R.stl"));

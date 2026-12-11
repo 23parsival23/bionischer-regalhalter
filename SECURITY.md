@@ -1,25 +1,31 @@
-# Security Policy & Architecture
+# Security Policy & Architecture (v3.6.0)
 
-## Security Architecture (v2.2)
+## Security Architecture
 
-**Bionik-Regalhalter Studio** is designed to run **100 % client-side and offline** across Windows, Linux, macOS, and mobile browsers:
+**Bionik-Regalhalter Studio** is engineered as a **100 % offline, zero-telemetry** CAD & 3D-FEM tool across Web/PWA and native Tauri v2 Desktop (Windows, Linux, macOS):
 
-- **Zero External Network Dependencies:** No external CDNs, analytics, telemetry, fonts, or third-party JavaScript are loaded at runtime. All CSS (`styles.css`), 3D geometry logic (`mesh-core.js`), UI logic (`app.js`), and icons (`icon.svg`) are bundled locally.
-- **Strict Content Security Policy (CSP):** `index.html` enforces:
-  `default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none';`
-- **No `innerHTML` or Dynamic Code Evaluation:** All UI rendering uses safe DOM APIs (`document.createElement`, `textContent`, `replaceChildren`) with zero `innerHTML`, `eval`, or `new Function`.
+- **Zero External Network Dependencies:** No external CDNs, analytics, fonts, update pings, or third-party JavaScript are loaded at runtime.
+- **Strict Content Security Policy (CSP):** Both [`index.html`](index.html) and [`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json) enforce:
+  `default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' ipc: http://ipc.localhost; base-uri 'none'; form-action 'none'; object-src 'none';`
+- **XSS & Prototype-Pollution Prevention:** Zero `innerHTML`, `eval`, `new Function`, or inline `style="..."` attributes. XML outputs (`.3mf`, `.svg` drill template) escape all metadata (`escapeXml` / `escape_xml`). Project `.json` imports and `localStorage` persistence enforce a **32 KB size limit**, strip `__proto__`/`constructor`/`prototype`, strictly clamp all numeric parameters, and allowlist-validate every enum.
 - **Resource & Memory Guards:**
-  - All numeric inputs are strictly clamped (`clampNum` in JS, `[ValidateRange]` in PowerShell, `Clamp` in C#).
-  - The browser 3D SDF engine enforces a hard `MAX_VOXELS` cap (`45,000,000` voxels) and runs fine `.STL`/`.3MF` export inside an isolated **Web Worker** so malformed or extreme inputs cannot crash or freeze the UI.
-  - The C# CLI enforces `MaxVoxels = 65,000,000` and validates output paths and extensions (`.stl`, `.3mf`, `.png`) before writing files.
+  - Strict voxel caps (`45,000,000` in JS, `65,000,000` in Rust) and FEM PCG iteration caps (`280` iterations).
+  - Non-blocking isolated Blob Web Workers (`mesh-core.js`) for browser 3D meshing, FEM, and export.
+  - Native Tauri IPC concurrency lock (`EXPORT_IN_PROGRESS` atomic guard) and strict filename stem sanitization before sibling `_L.stl` / `_R.stl` writes in [`src-tauri/src/lib.rs`](src-tauri/src/lib.rs).
+  - Least-privilege Tauri capability ([`default.json`](src-tauri/capabilities/default.json): `"core:default"` only) and least-privilege CI workflow ([`build-desktop.yml`](.github/workflows/build-desktop.yml)) with `cargo audit` & CycloneDX SBOM generation.
+
+## EU CRA & TARA Documentation
+
+A full vulnerability audit, **EU Cyber Resilience Act (Regulation (EU) 2024/2847)** conformity analysis (Annex I Part I & II + SBOM), and **ISO/SAE 21434 + STRIDE TARA** are documented in:
+- [`docs/SECURITY_CRA_TARA.md`](docs/SECURITY_CRA_TARA.md)
 
 ## Engineering & Physical Safety Scope
 
-Calculated structural capacities are simplified analytical engineering approximations, not FEA certifications. Always verify print quality, wall anchors, and load limits physically before mounting shelves.
+Calculated structural capacities (analytical table & 3D-FEM) are engineering approximations assuming sound print quality and proper wall anchors, and **do not replace certified structural engineering**. Always verify wall substrate, fasteners, and physical test loads before mounting heavy shelves.
 
-## Reporting a Vulnerability
+## Reporting a Vulnerability (CVD)
 
-If you discover a security vulnerability in this repository:
-1. Please do **not** disclose it in a public issue before a fix is available.
-2. Open a private **GitHub Security Advisory** (`Security → Advisories → Report a vulnerability`) in the repository or contact the repository maintainer directly.
-3. Include reproduction steps, affected file(s), and potential impact. We aim to acknowledge reports within 72 hours.
+In accordance with **EU CRA Annex I Part II**:
+1. Please do **not** disclose vulnerabilities in public issues before a fix is released.
+2. Report privately via **GitHub Security Advisories** (*Security → Advisories → Report a vulnerability*) or directly to the maintainer.
+3. Include reproduction steps, affected file(s), version (`v3.6.0`), and impact. Reports are acknowledged within **72 hours**, with remediation targets prioritized by CVSS/TARA severity.

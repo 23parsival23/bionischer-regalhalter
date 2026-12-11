@@ -76,6 +76,8 @@ fn default_beef() -> f64 { 1.0 }
 fn default_wall_screw() -> f64 { 4.0 }
 fn default_shelf_screw() -> f64 { 2.5 }
 fn default_design_type() -> String { "bionic".to_string() }
+fn default_screw_head() -> String { "countersink".to_string() }
+fn default_export_orient() -> String { "flat".to_string() }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -96,6 +98,10 @@ pub struct BracketParams {
     pub wall_screw_d: f64,
     #[serde(default = "default_shelf_screw")]
     pub shelf_screw_d: f64,
+    #[serde(default = "default_screw_head")]
+    pub screw_head: String,
+    #[serde(default = "default_export_orient")]
+    pub export_orient: String,
 
     #[serde(default)]
     pub l: f64,
@@ -124,6 +130,8 @@ impl Default for BracketParams {
             design_type: default_design_type(),
             wall_screw_d: 4.0,
             shelf_screw_d: 2.5,
+            screw_head: default_screw_head(),
+            export_orient: default_export_orient(),
             l: 0.0,
             h: 0.0,
             b: 0.0,
@@ -156,6 +164,14 @@ impl BracketParams {
 
     pub fn is_truss(&self) -> bool {
         self.design_type.trim().eq_ignore_ascii_case("truss")
+    }
+
+    pub fn is_flat_washer(&self) -> bool {
+        self.screw_head.trim().eq_ignore_ascii_case("flat_washer")
+    }
+
+    pub fn is_export_upright(&self) -> bool {
+        self.export_orient.trim().eq_ignore_ascii_case("upright")
     }
 
     pub fn compute_adaptive(&mut self) {
@@ -503,6 +519,9 @@ impl True3DBionicField {
         let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
         let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
         let r_shelf_head = (p.shelf_screw_d * 2.0 + 0.8) * 0.5;
+        let is_flat_washer = p.is_flat_washer();
+        let r_wall_outer = if is_flat_washer { (r_wall_head * 1.18).max(r_wall_shaft * 2.55) } else { r_wall_head };
+        let r_shelf_outer = if is_flat_washer { (r_shelf_head * 1.18).max(r_shelf_shaft * 2.55) } else { r_shelf_head };
 
         let mut data = vec![0.0_f32; total_voxels];
         let stride_z = n2d;
@@ -591,52 +610,38 @@ impl True3DBionicField {
                         // D. Guarantee 100% planar X=0, Y=H & strict Z in [0, BFlange]
                         d_solid = d_solid.max((-x).max((y - h).max(abs_z_flange - hw_flange)));
 
-                        // E. Subtract 3 unobstructed Wall Countersunk Holes on the free side strip (Y = 166, 108, 18)
+                        // E. Subtract 3 unobstructed Wall Holes on the free side strip (Y = 166, 108, 18)
                         if x < p.t_plate + 22.0 {
-                            let cone_start = (p.t_plate - (r_wall_head - r_wall_shaft)).max(1.8);
                             for &(wy, wz) in &wall_pos {
                                 let dy = y - wy;
-                                if dy.abs() > r_wall_head + 1.5 {
+                                if dy.abs() > r_wall_outer + 1.5 {
                                     continue;
                                 }
                                 let dz = z_local - wz;
-                                if dz.abs() > r_wall_head + 1.5 {
+                                if dz.abs() > r_wall_outer + 1.5 {
                                     continue;
                                 }
                                 let r = (dy * dy + dz * dz).sqrt();
-                                let r_prof = if x < cone_start {
-                                    r_wall_shaft
-                                } else if x < p.t_plate + 0.1 {
-                                    r_wall_shaft + (x - cone_start)
-                                } else {
-                                    r_wall_head + 0.4
-                                };
+                                let r_prof = eval_screw_hole_r(x, p.t_plate, r_wall_shaft, r_wall_head, is_flat_washer);
                                 let d_hole = (r - r_prof).max(x - (p.t_plate + 20.0));
                                 d_solid = d_solid.max(-d_hole);
                             }
                         }
 
-                        // F. Subtract 2 unobstructed Shelf Countersunk Holes
+                        // F. Subtract 2 unobstructed Shelf Holes
                         if y > h - p.t_plate - 20.0 {
                             let depth = h - y;
-                            let cone_start = (p.t_plate - (r_shelf_head - r_shelf_shaft)).max(1.8);
                             for &(sx_hole, sz_hole) in &shelf_pos {
                                 let dx = x - sx_hole;
-                                if dx.abs() > r_shelf_head + 1.5 {
+                                if dx.abs() > r_shelf_outer + 1.5 {
                                     continue;
                                 }
                                 let dz = z_local - sz_hole;
-                                if dz.abs() > r_shelf_head + 1.5 {
+                                if dz.abs() > r_shelf_outer + 1.5 {
                                     continue;
                                 }
                                 let r = (dx * dx + dz * dz).sqrt();
-                                let r_prof = if depth < cone_start {
-                                    r_shelf_shaft
-                                } else if depth < p.t_plate + 0.1 {
-                                    r_shelf_shaft + (depth - cone_start)
-                                } else {
-                                    r_shelf_head + 0.4
-                                };
+                                let r_prof = eval_screw_hole_r(depth, p.t_plate, r_shelf_shaft, r_shelf_head, is_flat_washer);
                                 let d_hole = (r - r_prof).max(depth - (p.t_plate + 18.0));
                                 d_solid = d_solid.max(-d_hole);
                             }
@@ -802,6 +807,9 @@ impl True3DBionicField {
         let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
         let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
         let r_shelf_head = (p.shelf_screw_d * 2.0 + 0.8) * 0.5;
+        let is_flat_washer = p.is_flat_washer();
+        let r_wall_outer = if is_flat_washer { (r_wall_head * 1.18).max(r_wall_shaft * 2.55) } else { r_wall_head };
+        let r_shelf_outer = if is_flat_washer { (r_shelf_head * 1.18).max(r_shelf_shaft * 2.55) } else { r_shelf_head };
 
         let mut data = vec![0.0_f32; total_voxels];
         data.par_chunks_mut(n2d)
@@ -936,47 +944,33 @@ impl True3DBionicField {
 
                         d_solid = d_solid.max((-x).max((y - h).max(abs_z_flange - hw_flange)));
 
-                        if x < p.t_plate + 20.0 && (z_local - hw_flange).abs() <= r_wall_head + 1.5
+                        if x < p.t_plate + 20.0 && (z_local - hw_flange).abs() <= r_wall_outer + 1.5
                         {
                             let dz = z_local - hw_flange;
-                            let cone_start = (p.t_plate - (r_wall_head - r_wall_shaft)).max(1.6);
                             for &wy in &wall_y {
                                 let dy = y - wy;
-                                if dy.abs() > r_wall_head + 1.5 {
+                                if dy.abs() > r_wall_outer + 1.5 {
                                     continue;
                                 }
                                 let r = (dy * dy + dz * dz).sqrt();
-                                let r_prof = if x < cone_start {
-                                    r_wall_shaft
-                                } else if x < p.t_plate + 0.1 {
-                                    r_wall_shaft + (x - cone_start)
-                                } else {
-                                    r_wall_head + 0.4
-                                };
+                                let r_prof = eval_screw_hole_r(x, p.t_plate, r_wall_shaft, r_wall_head, is_flat_washer);
                                 let d_hole = (r - r_prof).max(x - (p.t_plate + 18.0));
                                 d_solid = d_solid.max(-d_hole);
                             }
                         }
 
                         if y > h - p.t_plate - 20.0
-                            && (z_local - hw_flange).abs() <= r_shelf_head + 1.5
+                            && (z_local - hw_flange).abs() <= r_shelf_outer + 1.5
                         {
                             let depth = h - y;
                             let dz = z_local - hw_flange;
-                            let cone_start = (p.t_plate - (r_shelf_head - r_shelf_shaft)).max(1.6);
                             for &sx_hole in &shelf_x {
                                 let dx = x - sx_hole;
-                                if dx.abs() > r_shelf_head + 1.5 {
+                                if dx.abs() > r_shelf_outer + 1.5 {
                                     continue;
                                 }
                                 let r = (dx * dx + dz * dz).sqrt();
-                                let r_prof = if depth < cone_start {
-                                    r_shelf_shaft
-                                } else if depth < p.t_plate + 0.1 {
-                                    r_shelf_shaft + (depth - cone_start)
-                                } else {
-                                    r_shelf_head + 0.4
-                                };
+                                let r_prof = eval_screw_hole_r(depth, p.t_plate, r_shelf_shaft, r_shelf_head, is_flat_washer);
                                 let d_hole = (r - r_prof).max(depth - (p.t_plate + 18.0));
                                 d_solid = d_solid.max(-d_hole);
                             }
@@ -1138,6 +1132,9 @@ impl True3DBionicField {
         let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
         let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
         let r_shelf_head = (p.shelf_screw_d * 2.0 + 0.8) * 0.5;
+        let is_flat_washer = p.is_flat_washer();
+        let r_wall_outer = if is_flat_washer { (r_wall_head * 1.18).max(r_wall_shaft * 2.55) } else { r_wall_head };
+        let r_shelf_outer = if is_flat_washer { (r_shelf_head * 1.18).max(r_shelf_shaft * 2.55) } else { r_shelf_head };
 
         let shelf_start_x = 23.0 * sx;
         let shelf_mid_x = (shelf_start_x + l) * 0.5;
@@ -1311,24 +1308,17 @@ impl True3DBionicField {
                         d_solid = d_solid.max((-x).max((y - h).max(abs_z_flange - hw_flange)));
 
                         if x < p.t_plate + 16.0 && y <= wall_top_y + 2.0 {
-                            let cone_start_w = (p.t_plate - (r_wall_head - r_wall_shaft)).max(1.6);
                             for &(hy, hz) in &wall_holes {
                                 let dy = y - hy;
-                                if dy.abs() > r_wall_head + 1.5 {
+                                if dy.abs() > r_wall_outer + 1.5 {
                                     continue;
                                 }
                                 let dz = z_local - hz;
-                                if dz.abs() > r_wall_head + 1.5 {
+                                if dz.abs() > r_wall_outer + 1.5 {
                                     continue;
                                 }
                                 let r = (dy * dy + dz * dz).sqrt();
-                                let r_prof = if x < cone_start_w {
-                                    r_wall_shaft
-                                } else if x < p.t_plate + 0.1 {
-                                    r_wall_shaft + (x - cone_start_w)
-                                } else {
-                                    r_wall_head + 0.4
-                                };
+                                let r_prof = eval_screw_hole_r(x, p.t_plate, r_wall_shaft, r_wall_head, is_flat_washer);
                                 let d_hole = (r - r_prof).max(x - (p.t_plate + 14.0));
                                 d_solid = d_solid.max(-d_hole);
                             }
@@ -1336,24 +1326,17 @@ impl True3DBionicField {
 
                         if y > h - p.t_plate - 16.0 && x >= shelf_start_x - 2.0 {
                             let depth = h - y;
-                            let cone_start_s = (p.t_plate - (r_shelf_head - r_shelf_shaft)).max(1.6);
                             for &(hx, hz) in &shelf_holes {
                                 let dx = x - hx;
-                                if dx.abs() > r_shelf_head + 1.5 {
+                                if dx.abs() > r_shelf_outer + 1.5 {
                                     continue;
                                 }
                                 let dz = z_local - hz;
-                                if dz.abs() > r_shelf_head + 1.5 {
+                                if dz.abs() > r_shelf_outer + 1.5 {
                                     continue;
                                 }
                                 let r = (dx * dx + dz * dz).sqrt();
-                                let r_prof = if depth < cone_start_s {
-                                    r_shelf_shaft
-                                } else if depth < p.t_plate + 0.1 {
-                                    r_shelf_shaft + (depth - cone_start_s)
-                                } else {
-                                    r_shelf_head + 0.4
-                                };
+                                let r_prof = eval_screw_hole_r(depth, p.t_plate, r_shelf_shaft, r_shelf_head, is_flat_washer);
                                 let d_hole = (r - r_prof).max(depth - (p.t_plate + 14.0));
                                 d_solid = d_solid.max(-d_hole);
                             }
@@ -1427,6 +1410,9 @@ impl True3DBionicField {
         let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
         let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
         let r_shelf_head = (p.shelf_screw_d * 2.0 + 0.8) * 0.5;
+        let is_flat_washer = p.is_flat_washer();
+        let r_wall_outer = if is_flat_washer { (r_wall_head * 1.18).max(r_wall_shaft * 2.55) } else { r_wall_head };
+        let r_shelf_outer = if is_flat_washer { (r_shelf_head * 1.18).max(r_shelf_shaft * 2.55) } else { r_shelf_head };
 
         let z_edge_w = (r_wall_head + 2.4).max(7.5);
         let y_top_w = (wall_top_y - (r_wall_head + 2.4).max(7.5)).min(92.5 * sy);
@@ -1611,24 +1597,17 @@ impl True3DBionicField {
                         d_solid = d_solid.max((-x).max((y - h).max(abs_z_flange - hw_flange)));
 
                         if x < p.t_plate + 16.0 && y <= wall_top_y + 2.0 {
-                            let cone_start_w = (p.t_plate - (r_wall_head - r_wall_shaft)).max(1.6);
                             for &(hy, hz) in &wall_holes {
                                 let dy = y - hy;
-                                if dy.abs() > r_wall_head + 1.5 {
+                                if dy.abs() > r_wall_outer + 1.5 {
                                     continue;
                                 }
                                 let dz = z_local - hz;
-                                if dz.abs() > r_wall_head + 1.5 {
+                                if dz.abs() > r_wall_outer + 1.5 {
                                     continue;
                                 }
                                 let r = (dy * dy + dz * dz).sqrt();
-                                let r_prof = if x < cone_start_w {
-                                    r_wall_shaft
-                                } else if x < p.t_plate + 0.1 {
-                                    r_wall_shaft + (x - cone_start_w)
-                                } else {
-                                    r_wall_head + 0.4
-                                };
+                                let r_prof = eval_screw_hole_r(x, p.t_plate, r_wall_shaft, r_wall_head, is_flat_washer);
                                 let d_hole = (r - r_prof).max(x - (p.t_plate + 14.0));
                                 d_solid = d_solid.max(-d_hole);
                             }
@@ -1636,24 +1615,17 @@ impl True3DBionicField {
 
                         if y > h - p.t_plate - 16.0 && x >= shelf_start_x - 2.0 {
                             let depth = h - y;
-                            let cone_start_s = (p.t_plate - (r_shelf_head - r_shelf_shaft)).max(1.6);
                             for &(hx, hz) in &shelf_holes {
                                 let dx = x - hx;
-                                if dx.abs() > r_shelf_head + 1.5 {
+                                if dx.abs() > r_shelf_outer + 1.5 {
                                     continue;
                                 }
                                 let dz = z_local - hz;
-                                if dz.abs() > r_shelf_head + 1.5 {
+                                if dz.abs() > r_shelf_outer + 1.5 {
                                     continue;
                                 }
                                 let r = (dx * dx + dz * dz).sqrt();
-                                let r_prof = if depth < cone_start_s {
-                                    r_shelf_shaft
-                                } else if depth < p.t_plate + 0.1 {
-                                    r_shelf_shaft + (depth - cone_start_s)
-                                } else {
-                                    r_shelf_head + 0.4
-                                };
+                                let r_prof = eval_screw_hole_r(depth, p.t_plate, r_shelf_shaft, r_shelf_head, is_flat_washer);
                                 let d_hole = (r - r_prof).max(depth - (p.t_plate + 14.0));
                                 d_solid = d_solid.max(-d_hole);
                             }
@@ -1719,8 +1691,11 @@ impl True3DBionicField {
         let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
         let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
         let r_shelf_head = (p.shelf_screw_d * 2.0 + 0.8) * 0.5;
-        let r_cb_w = (r_wall_head * 1.12).max(p.wall_screw_d * 1.35);
-        let r_cb_s = (r_shelf_head * 1.12).max(p.shelf_screw_d * 1.35);
+        let is_flat_washer = p.is_flat_washer();
+        let r_wall_outer = if is_flat_washer { (r_wall_head * 1.18).max(r_wall_shaft * 2.55) } else { r_wall_head };
+        let r_shelf_outer = if is_flat_washer { (r_shelf_head * 1.18).max(r_shelf_shaft * 2.55) } else { r_shelf_head };
+        let r_cb_w = if is_flat_washer { r_wall_outer } else { (r_wall_head * 1.12).max(p.wall_screw_d * 1.35) };
+        let r_cb_s = if is_flat_washer { r_shelf_outer } else { (r_shelf_head * 1.12).max(p.shelf_screw_d * 1.35) };
         let depth_through_w = (p.t_plate * 0.42).max(4.0);
         let depth_through_s = (p.t_plate * 0.42).max(4.0);
         let wall_y = [0.748 * h, 0.165 * h];
@@ -1856,6 +1831,9 @@ impl True3DBionicField {
         let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
         let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
         let r_shelf_head = (p.shelf_screw_d * 2.0 + 0.8) * 0.5;
+        let is_flat_washer = p.is_flat_washer();
+        let r_wall_outer = if is_flat_washer { (r_wall_head * 1.18).max(r_wall_shaft * 2.55) } else { r_wall_head };
+        let r_shelf_outer = if is_flat_washer { (r_shelf_head * 1.18).max(r_shelf_shaft * 2.55) } else { r_shelf_head };
 
         let y_top_w = h - (18.8 * (h / 175.5)).max(15.0);
         let y_bot_w = (h - 165.5 * (h / 175.5)).max((r_wall_head + 1.8).max(6.5));
@@ -1926,21 +1904,14 @@ impl True3DBionicField {
                             + q1.max(q2).min(0.0)
                             - r_edge;
 
-                        if x < p.t_plate + 14.0 && dz.abs() <= r_wall_head + 1.5 {
-                            let cone_start_w = (p.t_plate - (r_wall_head - r_wall_shaft)).max(1.5);
+                        if x < p.t_plate + 14.0 && dz.abs() <= r_wall_outer + 1.5 {
                             for &hy in &wall_y {
                                 let dy = y - hy;
-                                if dy.abs() > r_wall_head + 1.5 {
+                                if dy.abs() > r_wall_outer + 1.5 {
                                     continue;
                                 }
                                 let r = (dy * dy + dz * dz).sqrt();
-                                let r_prof = if x < cone_start_w {
-                                    r_wall_shaft
-                                } else if x < p.t_plate + 0.1 {
-                                    r_wall_shaft + (x - cone_start_w)
-                                } else {
-                                    r_wall_head + 0.4
-                                };
+                                let r_prof = eval_screw_hole_r(x, p.t_plate, r_wall_shaft, r_wall_head, is_flat_washer);
                                 let d_hole = (r - r_prof).max(x - (p.t_plate + 12.0));
                                 d_solid = d_solid.max(-d_hole);
                             }
@@ -1952,22 +1923,15 @@ impl True3DBionicField {
                             d_solid = d_solid.max(-d_acc);
                         }
 
-                        if y > h - p.t_plate - 14.0 && dz.abs() <= r_shelf_head + 1.5 {
+                        if y > h - p.t_plate - 14.0 && dz.abs() <= r_shelf_outer + 1.5 {
                             let depth = h - y;
-                            let cone_start_s = (p.t_plate - (r_shelf_head - r_shelf_shaft)).max(1.5);
                             for &hx in &shelf_x {
                                 let dx = x - hx;
-                                if dx.abs() > r_shelf_head + 1.5 {
+                                if dx.abs() > r_shelf_outer + 1.5 {
                                     continue;
                                 }
                                 let r = (dx * dx + dz * dz).sqrt();
-                                let r_prof = if depth < cone_start_s {
-                                    r_shelf_shaft
-                                } else if depth < p.t_plate + 0.1 {
-                                    r_shelf_shaft + (depth - cone_start_s)
-                                } else {
-                                    r_shelf_head + 0.4
-                                };
+                                let r_prof = eval_screw_hole_r(depth, p.t_plate, r_shelf_shaft, r_shelf_head, is_flat_washer);
                                 let d_hole = (r - r_prof).max(depth - (p.t_plate + 12.0));
                                 d_solid = d_solid.max(-d_hole);
                             }
@@ -2040,6 +2004,24 @@ const GENARCH_RAW_SEGS: [[f64; 8]; 13] = [
     [  4.0,  74.0,  9.2, 4.2,   45.0,  72.0, 10.2, 4.6],
     [  4.0,  43.0,  9.2, 4.0,   32.0,  41.0,  7.5, 4.4],
 ];
+
+#[inline]
+fn eval_screw_hole_r(depth: f64, t_plate: f64, r_shaft: f64, r_head: f64, is_flat_washer: bool) -> f64 {
+    if is_flat_washer {
+        let r_washer = (r_head * 1.18).max(r_shaft * 2.55);
+        let seat_depth = (t_plate * 0.55).min(t_plate - 1.2).max(2.2);
+        if depth < seat_depth { r_shaft } else { r_washer }
+    } else {
+        let cone_start = (t_plate - (r_head - r_shaft)).max(1.5);
+        if depth < cone_start {
+            r_shaft
+        } else if depth < t_plate + 0.1 {
+            r_shaft + (depth - cone_start)
+        } else {
+            r_head + 0.4
+        }
+    }
+}
 
 #[inline]
 fn sd_box_2d(px: f64, py: f64, hx: f64, hy: f64) -> f64 {
