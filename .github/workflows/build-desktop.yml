@@ -68,9 +68,12 @@ jobs:
         run: |
           mkdir -p sbom-out
           cargo metadata --format-version 1 --manifest-path src-tauri/Cargo.toml > sbom-out/rust-sbom-metadata.json
-          cargo install --locked cargo-cyclonedx || true
+          if ! command -v cargo-cyclonedx >/dev/null 2>&1; then
+            cargo install --locked cargo-cyclonedx || true
+          fi
           if command -v cargo-cyclonedx >/dev/null 2>&1; then
-            (cd src-tauri && cargo cyclonedx --format json --output-prefix ../sbom-out/bionik-regalhalter-studio)
+            cargo cyclonedx --manifest-path src-tauri/Cargo.toml --format json --override-filename bionik-regalhalter-studio || true
+            mv src-tauri/bionik-regalhalter-studio* sbom-out/ 2>/dev/null || true
           fi
 
       - name: Upload SBOM artifact
