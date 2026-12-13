@@ -41,7 +41,7 @@ flowchart LR
 | **V07** | **Path Traversal bei paarweisem STL-Export (`L`+`R`)** | `src-tauri/src/lib.rs` | Gehärtet (v3.6) | Dateipfadwahl ausschließlich durch nativen OS-Save-Dialog (`tauri_plugin_dialog`). Der Dateistamm wird vor Erzeugung der `_L.stl` / `_R.stl` Geschwisterdateien auf ASCII-Alphanumerik (`_`, `-`) bereinigt; bei leerem Ergebnis greift ein sicherer Fallback-Stamm. |
 | **V08** | **Tauri Capabilities / Over-Privileged IPC** | `src-tauri/capabilities/default.json` | Minimal / Sicher | Ausschließlich `"core:default"`; kein `fs:allow-*`, kein `shell:allow-open`, kein `http:allow-*` aktiviert. Exponiert nur `get_app_info` und `export_bracket_file`. |
 | **V09** | **Cache-Poisoning / Origin-Leak im Service Worker** | `sw.js` | Sicher | Reagiert nur auf `GET`-Anfragen derselben Origin (`url.origin === self.location.origin`), versionierter Cache-Schlüssel (`bionik-studio-v3.8`), alte Caches werden beim Aktivieren bereinigt. |
-| **V10** | **GitHub Actions Token Over-Privilege & Supply Chain** | `.github/workflows/build-desktop.yml`, `src-tauri/Cargo.toml` | Behoben (v3.7) | Top-Level `permissions: contents: read` nach Minimalprinzip; `contents: write` ausschließlich auf dem Release-Job `build-desktop` bei Tag-Push / manuellem Start. `zip 2.6.1` (6 gemeldete RUSTSEC-Advisories + transitive `chrono`-Warnung) in v3.7 komplett durch eigenen Pure-Rust-PKZIP-Writer + `flate2` ersetzt; automatisches `cargo test`, strikt fehlschlagendes `cargo audit`, `check-docs-sync.py` und CycloneDX-SBOM-Artefakt in CI. **Hinweis:** Die ältere C#-Batch-Hilfsdatei `MeshGenerator3D.cs` ist nicht Teil der Desktop-App und muss vor Nutzung isoliert gehalten werden. |
+| **V10** | **GitHub Actions Token Over-Privilege & Supply Chain** | `.github/workflows/build-desktop.yml`, `src-tauri/Cargo.toml` | Behoben (v3.7) | Top-Level `permissions: contents: read` nach Minimalprinzip; `contents: write` ausschließlich auf dem Release-Job `build-desktop` bei Tag-Push / manuellem Start. `zip 2.6.1` (6 gemeldete RUSTSEC-Advisories + transitive `chrono`-Warnung) in v3.7 komplett durch eigenen Pure-Rust-PKZIP-Writer + `flate2` ersetzt; automatisches `cargo test`, strikt fehlschlagendes `cargo audit`, `check-docs-sync.py` und CycloneDX-SBOM-Artefakt in CI. **Hinweis:** Die ältere C#-Batch-Hilfsdatei [`archive/legacy-csharp/MeshGenerator3D.cs`](../archive/legacy-csharp/MeshGenerator3D.cs) liegt archiviert und ist nicht Teil der Desktop-App. |
 
 ---
 
@@ -128,9 +128,9 @@ flowchart LR
 1. **Code-Signing einrichten (Pflicht für Vertrauen & Windows SmartScreen / macOS Gatekeeper):**
    - Windows: EV- oder Trusted-Signing-Authenticode-Zertifikat im `build-desktop.yml`-Release-Schritt hinterlegen.
    - macOS: Apple Developer ID Application + Notarization (`APPLE_CERTIFICATE`, `APPLE_ID`, `APPLE_PASSWORD` Secrets).
-   - Linux & Release-Assets: Generierte `SHA256SUMS.txt` zusammen mit den Installern auf GitHub Releases veröffentlichen.
+   - Linux & Release-Assets: Generierte [`installers/SHA256SUMS.txt`](../installers/SHA256SUMS.txt) zusammen mit den Installern auf GitHub Releases (`v3.8.2`) und im Repository veröffentlicht (`✓`).
 2. **Kontinuierliche Schwachstellenüberwachung:**
    - GitHub *Dependabot* (Cargo & GitHub Actions) + *Private Vulnerability Reporting* in den Repository-Einstellungen aktivieren.
-   - CI-Workflow einmal auf GitHub prüfen lassen (`cargo test --manifest-path src-tauri/Cargo.toml` + `eu-cra-sbom`-Artefakt).
+   - CI-Workflow auf GitHub erfolgreich geprüft (`✓ cargo test`, `cargo audit`, `check-docs-sync.py`, `eu-cra-sbom` in Run `49141561282`).
 3. **Physische Kalibrierungsprüfung (Engineering-Praxis):**
    - 1–2 Referenzhalter (z. B. Design A PETG 300 mm und Design F 170 mm) real bis zum Bruch bzw. mit Prüfgewicht belasten und Verformung $\Delta$ mit den FEM-Prognosen abgleichen.

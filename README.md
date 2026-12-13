@@ -69,13 +69,14 @@
 
 ### Option 1 — Pre-Built Desktop Installers (Windows, Linux, macOS)
 
-Download ready-to-run offline installers generated automatically from the Rust + Tauri v2 pipeline on **[GitHub Releases](https://github.com/23parsival23/bionischer-regalhalter/releases)**:
+Download ready-to-run offline installers (`v3.8.2`) either directly from this repository under **[`installers/`](installers/README.md)** or from **[GitHub Releases (`v3.8.2`)](https://github.com/23parsival23/bionischer-regalhalter/releases/tag/v3.8.2)**:
 
-- **Windows (x64):** `.msi` installer or `.exe` NSIS setup (`WebView2` built-in on Windows 10/11).
-- **Linux (x64):** `.deb` package or portable `.AppImage`.
-- **macOS (Apple Silicon + Intel):** Universal `.dmg` (`universal-apple-darwin`).
+- **Windows (`x64`):** [`installers/windows/`](installers/windows/) — `.exe` NSIS setup (`2.07 MB`) & `.msi` installer (`3.09 MB`, `WebView2` built-in on Windows 10/11).
+- **Linux (`x64`):** [`installers/linux/`](installers/linux/) — `.deb` (`2.63 MB`), `.rpm` (`2.64 MB`), & portable `.AppImage` (`77.41 MB`).
+- **macOS (`Universal`):** [`installers/macos/`](installers/macos/) — `.dmg` (`4.78 MB`) & `.app.tar.gz` (`4.74 MB`, Apple Silicon + Intel).
+- **Checksums:** [`installers/SHA256SUMS.txt`](installers/SHA256SUMS.txt) (published both in-repo and on GitHub Releases).
 
-> **Note:** Desktop binaries are compiled in GitHub Actions and distributed unsigned; on first launch, macOS Gatekeeper / Windows SmartScreen may show a standard unsigned-publisher prompt. Verify checksums and see [`docs/SECURITY_CRA_TARA.md`](docs/SECURITY_CRA_TARA.md) before enterprise redistribution.
+> **Note:** Desktop binaries are compiled in GitHub Actions and distributed unsigned; on first launch, macOS Gatekeeper / Windows SmartScreen may show a standard unsigned-publisher prompt. Verify SHA-256 checksums against `installers/SHA256SUMS.txt` and see [`docs/SECURITY_CRA_TARA.md`](docs/SECURITY_CRA_TARA.md).
 
 ### Option 2 — Web-App / Offline PWA (Zero Install)
 
@@ -93,6 +94,23 @@ cargo test --manifest-path src-tauri/Cargo.toml
 # Build native release installer for your host OS
 mkdir -p src-tauri/dist && cp index.html styles.css mesh-core.js app.js manifest.webmanifest sw.js icon.svg src-tauri/dist/
 cargo tauri build
+```
+
+---
+
+## Repository Structure
+
+```text
+├── index.html / styles.css / app.js / mesh-core.js / sw.js   # Offline Web-App & PWA (Strict CSP)
+├── installers/
+│   ├── windows/         # v3.8.2 Windows x64 (.exe, .msi)
+│   ├── linux/           # v3.8.2 Linux x64 (.deb, .rpm, .AppImage)
+│   ├── macos/           # v3.8.2 macOS Universal (.dmg, .app.tar.gz)
+│   └── SHA256SUMS.txt   # SHA-256 verification hashes
+├── src-tauri/           # Native Tauri v2 + Multi-Threaded Rust Core
+├── docs/                # EU CRA / TARA documentation & automated screenshots
+├── scripts/             # CI consistency gate (check-docs-sync.py) & screenshot automation
+└── archive/             # Legacy C# prototype scripts, reference CAD models & media
 ```
 
 ---
