@@ -143,7 +143,7 @@ function createBionicMeshCore() {
     [128.0, 112.0,  9.6, 4.20,  153.0, 132.0, 10.6, 3.80],
     [153.0, 132.0, 10.6, 3.80,  175.0, 146.0, 12.2, 4.00],
     // Group 2: Tension V-Branch emerging from sculpted solid corner gusset (indices 7..9)
-    [ 29.0, 130.0, 11.6, 3.40,   69.0, 104.0, 10.8, 3.30],
+    [ 17.5, 137.5, 12.4, 4.20,   69.0, 104.0, 10.8, 3.30],
     [ 69.0, 104.0, 10.8, 3.30,   96.0,  97.0,  9.8, 3.70],
     [ 96.0,  97.0,  9.8, 3.70,  102.0,  91.0,  3.2, 5.20],
     // Group 3..5: 3 Slender Inclined Twin-Rib Columns under Shelf (indices 10..12)
