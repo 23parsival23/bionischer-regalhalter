@@ -785,8 +785,8 @@ impl True3DBionicField {
 
         let k_node = 5.0 * sx;
         let k_sym = 5.5 * r_scale;
-        let k_root = (3.6 * sx).clamp(2.6, 4.2);
-        let k_corner_xy = 4.0 * sx;
+        let k_root = 6.2 * sx;
+        let k_corner_xy = 5.0 * sx;
         let r_edge = (p.t_plate * 0.34).min(1.8 * sx);
         let r_tongue_w = (hw_flange * 0.40).min((7.5 * sx).max(4.5));
         let r_tongue_s = (hw_flange * 0.42).min((8.5 * sx).max(5.0));

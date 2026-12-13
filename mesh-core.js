@@ -466,8 +466,8 @@ function createBionicMeshCore() {
 
       const kNode = 5.0 * sx;
       const kSym = 5.5 * rScale;
-      const kRoot = Math.min(4.2, Math.max(2.6, 3.6 * sx));
-      const kCornerXY = 4.0 * sx;
+      const kRoot = 6.2 * sx;
+      const kCornerXY = 5.0 * sx;
       const rEdge = Math.min(TPlate * 0.34, 1.8 * sx);
       const rTongueW = Math.min(hwFlange * 0.40, Math.max(4.5, 7.5 * sx));
       const rTongueS = Math.min(hwFlange * 0.42, Math.max(5.0, 8.5 * sx));

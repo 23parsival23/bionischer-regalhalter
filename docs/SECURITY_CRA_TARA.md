@@ -1,6 +1,6 @@
-# Sicherheitsanalyse, Schwachstellenprüfung, EU CRA & TARA (Stand v3.8.0)
+# Sicherheitsanalyse, Schwachstellenprüfung, EU CRA & TARA (Stand v3.8.1)
 
-Dieses Dokument fasst die technische Sicherheitsprüfung (**Code-Audit & Angriffsvektoren**), die Konformitätsanalyse nach dem **EU Cyber Resilience Act (Verordnung (EU) 2024/2847 – CRA)** sowie die strukturierte **Threat Analysis and Risk Assessment (TARA nach ISO/SAE 21434 & STRIDE)** für **Bionik-Regalhalter Studio (v3.8.0)** — 9 parametrische Design-Varianten `A`–`I` — zusammen.
+Dieses Dokument fasst die technische Sicherheitsprüfung (**Code-Audit & Angriffsvektoren**), die Konformitätsanalyse nach dem **EU Cyber Resilience Act (Verordnung (EU) 2024/2847 – CRA)** sowie die strukturierte **Threat Analysis and Risk Assessment (TARA nach ISO/SAE 21434 & STRIDE)** für **Bionik-Regalhalter Studio (v3.8.1)** — 9 parametrische Design-Varianten `A`–`I` — zusammen.
 
 ---
 
