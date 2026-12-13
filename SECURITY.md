@@ -1,4 +1,4 @@
-# Security Policy & Architecture (v3.7.0)
+# Security Policy & Architecture (v3.8.0)
 
 ## Security Architecture
 
@@ -28,4 +28,4 @@ Calculated structural capacities (analytical table & 3D-FEM) are engineering app
 In accordance with **EU CRA Annex I Part II**:
 1. Please do **not** disclose vulnerabilities in public issues before a fix is released.
 2. Report privately via **GitHub Security Advisories** (*Security → Advisories → Report a vulnerability*) or directly to the maintainer.
-3. Include reproduction steps, affected file(s), version (`v3.7.0`), and impact. Reports are acknowledged within **72 hours**, with remediation targets prioritized by CVSS/TARA severity.
+3. Include reproduction steps, affected file(s), version (`v3.8.0`), and impact. Reports are acknowledged within **72 hours**, with remediation targets prioritized by CVSS/TARA severity.

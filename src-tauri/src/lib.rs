@@ -99,6 +99,8 @@ async fn export_bracket_file(
     };
     let design_prefix = if params.is_compact() {
         "kompakt_topologie_regalhalter"
+    } else if params.is_bionic_sym() {
+        "bionik_sym_regalhalter"
     } else if params.is_topology() {
         "topologie_regalhalter"
     } else if params.is_genarch() {

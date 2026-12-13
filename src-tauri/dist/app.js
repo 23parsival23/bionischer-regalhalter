@@ -1,4 +1,4 @@
-/* Bionik-Regalhalter Studio v3.7 - 8 Parametric Designs (A-H), Pure-Rust Zero-CVE 3MF, 1:1 SVG Template, 3D-FEM & Hardened Security */
+/* Bionik-Regalhalter Studio v3.8 - 9 Parametric Designs (A-I), Planar Flange Fillets, 45-Deg Anti-Delamination Pose, PolyForm Noncommercial, Color-Vision High Contrast */
 (() => {
   'use strict';
   if (typeof document === 'undefined' || !window.BionicMeshCore) return;
@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.7 • Offline PWA • 8 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.7 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.8 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.8 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -33,13 +33,14 @@
       pre1: "Bücherbord (200 mm • 20 kg)",
       pre2: "Wohnregal (250 mm • 35 kg)",
       pre3: "Referenz-Design (300 mm • 50 kg)",
+      pre_sym: "B: Bionik Symmetrisch (300 mm • 50 kg)",
       pre4: "Schwerlast (350 mm • 80 kg • 3×)",
-      pre5: "Kompakt 125×125 (15 kg)",
-      pre6: "D: X-Bogen 105×128 (20 kg)",
-      pre7: "E: 45°-Strebe 240×240 (75 kg)",
-      pre8: "F: Fachwerk 170×175 Ø10 (35 kg)",
-      pre9: "G: Schwerlast-Dreieck 200×200 (85 kg)",
-      pre10: "H: T-Profil K-Fachwerk 240×194 (65 kg)",
+      pre5: "D: Kompakt 125×125 (15 kg)",
+      pre6: "E: X-Bogen 105×128 (20 kg)",
+      pre7: "F: 45°-Strebe 240×240 (75 kg)",
+      pre8: "G: Fachwerk 170×175 Ø10 (35 kg)",
+      pre9: "H: Schwerlast-Dreieck 200×200 (85 kg)",
+      pre10: "I: T-Profil K-Fachwerk 240×194 (65 kg)",
       sec1Title: "1. Regalboden, Plattenmaterial & Gewicht",
       lblFilament: "Halter-Material (Filament für FEM & Slicer)",
       boardBadge: "Platte",
@@ -66,31 +67,35 @@
       sideBtnPair: "Paar (L+R)",
       lblBeef: "Bionik-Strebenstärke",
       designLbl: "Design-Variante",
-      optDesignA: "Design A: Organisch (Rundstreben)",
-      optDesignB: "Design B: Topologie-Fachwerk (3D-Gabel)",
-      optDesignC: "Design C: Kompakt 125×125 (Offene Ecke)",
-      optDesignD: "Design D: X-Bogen 105×128 (Offene Ecke)",
-      optDesignE: "Design E: Schwerlast 45°-Strebe (240×240)",
-      optDesignF: "Design F: Fachwerk 170×175 (Ø10 Zugang)",
-      optDesignG: "Design G: Schwerlast-Dreieck 200×200 (Ø14 Zugang)",
-      optDesignH: "Design H: T-Profil K-Fachwerk 240×194 (4+4 Flansch)",
+      optDesignA: "Design A: Organisch (Versetzt 42 mm)",
+      optDesignB: "Design B: Bionik Symmetrisch (50 mm • 3+3)",
+      optDesignC: "Design C: Topologie-Fachwerk (3D-Gabel)",
+      optDesignD: "Design D: Kompakt 125×125 (Offene Ecke)",
+      optDesignE: "Design E: X-Bogen 105×128 (Offene Ecke)",
+      optDesignF: "Design F: Schwerlast 45°-Strebe (240×240)",
+      optDesignG: "Design G: Fachwerk 170×175 (Ø10 Zugang)",
+      optDesignH: "Design H: Schwerlast-Dreieck 200×200 (Ø14)",
+      optDesignI: "Design I: T-Profil K-Fachwerk 240×194 (4+4)",
       desATitle: "A: Organisch",
       desASub: "42 mm • 3+2",
-      desBTitle: "B: Topologie 3D",
-      desBSub: "3D-Gabel • 2+2",
-      desCTitle: "C: Kompakt 1:1",
-      desCSub: "Offene Ecke • 3+3",
-      desDTitle: "D: X-Bogen 3D",
+      desBTitle: "B: Bionik Sym.",
+      desBSub: "50 mm • 3+3",
+      desCTitle: "C: Topologie 3D",
+      desCSub: "3D-Gabel • 2+2",
+      desDTitle: "D: Kompakt 1:1",
       desDSub: "Offene Ecke • 3+3",
-      desETitle: "E: 45°-Strebe",
-      desESub: "Massiv 1:1 • 2+2",
-      desFTitle: "F: Fachwerk 1:1",
-      desFSub: "Ø10 Zugang • 2+2",
-      desGTitle: "G: Gusset 1:1",
-      desGSub: "Ø14 Zugang • 3+2",
-      desHTitle: "H: T-K-Fachwerk",
-      desHSub: "T-Flansch • 4+4",
+      desETitle: "E: X-Bogen 3D",
+      desESub: "Offene Ecke • 3+3",
+      desFTitle: "F: 45°-Strebe",
+      desFSub: "Massiv 1:1 • 2+2",
+      desGTitle: "G: Fachwerk 1:1",
+      desGSub: "Ø10 Zugang • 2+2",
+      desHTitle: "H: Gusset 1:1",
+      desHSub: "Ø14 Zugang • 3+2",
+      desITitle: "I: T-K-Fachwerk",
+      desISub: "T-Flansch • 4+4",
       lblWallScrew: "3× Wandschrauben-Ø (fix)",
+      lblWallScrewSym: "3× Wandschrauben-Ø (2+1 Sym.)",
       lblWallScrewTopo: "2× Wandschrauben-Ø (fix)",
       lblWallScrewCompact: "3× Wandschrauben-Ø (fix)",
       lblWallScrewGenArch: "3× Wandschrauben-Ø (fix)",
@@ -99,6 +104,7 @@
       lblWallScrewTough: "3× Wandschrauben-Ø + Ø14 (fix)",
       lblWallScrewTTruss: "4× Wandschrauben-Ø (T-Flansch 2+2)",
       lblShelfScrew: "2× Holzschrauben-Ø (fix)",
+      lblShelfScrewSym: "3× Holzschrauben-Ø (2+1 Sym.)",
       lblShelfScrewCompact: "3× Holzschrauben-Ø (fix)",
       lblShelfScrewGenArch: "3× Holzschrauben-Ø (fix)",
       lblShelfScrewBrace: "2× Holzschrauben-Ø (fix)",
@@ -189,6 +195,7 @@
       femLegTitle: "Tsai-Wu Index",
       resetCam: "Kamera zentrieren",
       screwOverlay: "3× Wand (Ø {w}, seitl. +{off} mm) • 2× Brett (Ø {s})",
+      screwOverlaySym: "3× Wand (Ø {w}, sym. 2+1) • 3× Brett (Ø {s})",
       screwOverlayTopo: "2× Wand (Ø {w}, Kanal frei) • 2× Brett (Ø {s})",
       screwOverlayCompact: "3× Wand (Ø {w}) • 3× Brett (Ø {s}, offene Ecke)",
       screwOverlayGenArch: "3× Wand (Ø {w}) • 3× Brett (Ø {s}, X-Bogen)",
@@ -202,6 +209,7 @@
       kpi3: "Zugkraft oberer Dübel",
       kpi4: "Befestigungs-Bohrungen",
       holesVal: "3× Wand (seitlich) / 2× Brett",
+      holesValSym: "3× Wand (2+1 sym.) / 3× Brett",
       holesValTopo: "2× Wand (Kanal) / 2× Brett",
       holesValCompact: "3× Wand / 3× Brett (1:1)",
       holesValGenArch: "3× Wand / 3× Brett (X-Bogen)",
@@ -212,6 +220,10 @@
       sec2Title: "2. Empfohlene FDM-Druckereinstellungen",
       sec2Sub: "Abgestimmt auf die echte 3D-T-Flansch- & Rundstreben-Bionik – klicken Sie in der Tabelle auf ein Material",
       sl1: "Drucklage", slOrient: "Seitenlage (X/Y-Bahnen)", sl1Sub: "Max. Faser-Zugfestigkeit",
+      slOrient45: "45°-Diagonal (keine 90°-Sollbruchstelle)", sl1Sub45: "Schräg durch Ecken + Baum-Support",
+      slOrientUp: "Wandplatte flach (Z-Schicht-Warnung)", sl1SubUp: "+5–10 °C Düse, 5–6 Wände, ±45° Infill",
+      fiberNote45: " Faserverlauf-Schutz (45°-Lage): Durch 45°-Kippung kreuzt keine Z-Schicht parallel zur Eck-Zugspannung; bitte Baum-Support nur auf Druckplatte aktivieren.",
+      fiberNoteUp: " Faserverlauf-Hinweis (Hochkant/Z-Schichten): Z-Schichtgrenzen liegen quer zur Zugkraft — für volle Haftung 5–6 Wandlinien, Düse +5–10 °C, Lüfter max. 25 % und ±45°-Gyroid wählen (alternativ 45°-Diagonallage nutzen).",
       sl2: "Wandlinien (Walls)", slWallsUnit: "Linien", sl2Sub: "Trägt Hauptbiegelast",
       sl3: "Infill & Muster", sl3Sub: "Isotroper 3D-Kern",
       sl4: "Schichthöhe / Deckel", sl4Sub: "Saubere 3D-Rundungen",
@@ -222,9 +234,10 @@
       slicerTipCompact: "Druck-Empfehlung Kompakt 1:1 ({mat}): Im 125×125-Design mit getrennten Flanschen tragen geschlossene Seitenwände das Biegemoment über Zugmembran und vordere 3-Gabel-Streben ab. Seitenlage mit Baum-Support (nur auf Druckbett) sorgt für endlose Zugfasern entlang der Diagonalen.",
       slicerTipGenArch: "Druck-Empfehlung X-Bogen ({mat}): Im generativen D-Design bilden die gekreuzten unteren X-Bögen und äußeren Twin-Bögen einen geschlossenen 3D-Kraftfluss um das Tropfenfenster. Seitenlage mit Baum-Support richtet alle X/Y-Perimeter exakt entlang der Hauptbögen aus.",
       slicerTipBrace: "Druck-Empfehlung 45°-Strebe ({mat}): Durch die geraden gefasten Flansche und den vollbreiten 45°-Druckbalken druckt Design E in Seitenlage nahezu komplett stützfrei (nur Bohrungsbögen überbrückt). Ideal für 5–6 Wandlinien und hohe Lasten.",
-      slicerTipTruss: "Druck-Empfehlung Fachwerk ({mat}): Design F liegt komplett flach und stützfrei auf einer Seite! Die 3 parallelen 45°-Rippen mit Mittelsteg bilden ein steifes I-Fachwerk; beide fixen Ø 10 mm Werkzeug-Durchgänge bleiben sauber durch alle Rippen offen.",
-      slicerTipTough: "Druck-Empfehlung Schwerlast-Dreieck ({mat}): Vollbreites massives Dreieck mit verrundeten Fenstern und Z-Fasen. In Seitenlage komplett flach und stützfrei mit extrem hoher Beulsicherheit druckbar.",
-      slicerTipTTruss: "Druck-Empfehlung T-Profil K-Fachwerk ({mat}): 4 symmetrische K-Fachwerkfelder im Mittelsteg plus volle 40-mm-T-Flansche mit 4+4 freien Schrauben außerhalb des Stegs. Empfehlung: 5 Wandlinien in Seitenlage.",
+      slicerTipSym: "Druck-Empfehlung Symmetrisch ({mat}): Die mittig sitzenden runden Streben verlassen die absolut ebenen Wand- und Brettplatten mit präzisen 4-mm-Wurzelfasen. In Seitenlage (oder 45°-Diagonale) entstehen glatte Flächen ohne Konturwellen.",
+      slicerTipTruss: "Druck-Empfehlung Fachwerk ({mat}): Design G liegt komplett flach und stützfrei auf einer Seite! Die 3 parallelen 45°-Rippen mit Mittelsteg bilden ein steifes I-Fachwerk; beide fixen Ø 10 mm Werkzeug-Durchgänge bleiben sauber durch alle Rippen offen.",
+      slicerTipTough: "Druck-Empfehlung Schwerlast-Dreieck ({mat}): Vollbreites massives Dreieck (Design H) mit verrundeten Fenstern und Z-Fasen. In Seitenlage komplett flach und stützfrei mit extrem hoher Beulsicherheit druckbar.",
+      slicerTipTTruss: "Druck-Empfehlung T-Profil K-Fachwerk ({mat}): 4 symmetrische K-Fachwerkfelder im Mittelsteg (Design I) plus volle 40-mm-T-Flansche mit 4+4 freien Schrauben außerhalb des Stegs. Empfehlung: 5 Wandlinien in Seitenlage.",
       sec3Title: "3. Tabellarische Traglast-Abschätzung nach Druckmaterial (Gesamtregal)",
       sec3Sub: "Sichere Dauer-Traglast des Regals inkl. Kriechfaktor (Creep), Knickprüfung der runden Hauptstrebe & Sicherheitsfaktor SF = 2,5",
       matSummaryOk: "{n} von {tot} Materialien halten {w} kg Dauerlast sicher",
@@ -253,8 +266,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.7 • Offline PWA • 8 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.7 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.8 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.8 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -270,13 +283,14 @@
       pre1: "Book Ledge (200 mm • 20 kg)",
       pre2: "Living Shelf (250 mm • 35 kg)",
       pre3: "Reference Design (300 mm • 50 kg)",
+      pre_sym: "B: Symmetrical Bionic (300 mm • 50 kg)",
       pre4: "Heavy Duty (350 mm • 80 kg • 3×)",
       pre5: "Compact 125×125 (15 kg)",
-      pre6: "D: X-Arch 105×128 (20 kg)",
-      pre7: "E: 45° Brace 240×240 (75 kg)",
-      pre8: "F: Rib Truss 170×175 Ø10 (35 kg)",
-      pre9: "G: Heavy Gusset 200×200 (85 kg)",
-      pre10: "H: T-Beam K-Truss 240×194 (65 kg)",
+      pre6: "E: X-Arch 105×128 (20 kg)",
+      pre7: "F: 45° Brace 240×240 (75 kg)",
+      pre8: "G: Rib Truss 170×175 Ø10 (35 kg)",
+      pre9: "H: Heavy Gusset 200×200 (85 kg)",
+      pre10: "I: T-Beam K-Truss 240×194 (65 kg)",
       sec1Title: "1. Shelf Board, Material & Target Load",
       lblFilament: "Bracket Material (Filament for FEM & Slicer)",
       boardBadge: "Board",
@@ -303,31 +317,35 @@
       sideBtnPair: "Pair (L+R)",
       lblBeef: "Bionic Strut Scale",
       designLbl: "Design Variant",
-      optDesignA: "Design A: Organic Web (Round Struts)",
-      optDesignB: "Design B: Topology Truss (3D Wishbone)",
-      optDesignC: "Design C: Compact 125×125 (Open Corner)",
-      optDesignD: "Design D: Generative X-Arch (105×128)",
-      optDesignE: "Design E: Heavy 45° Brace (240×240)",
-      optDesignF: "Design F: Rib Truss 170×175 (Ø10 Access)",
-      optDesignG: "Design G: Heavy-Duty Gusset 200×200 (Ø14 Access)",
-      optDesignH: "Design H: T-Beam K-Truss 240×194 (4+4 Flange)",
+      optDesignA: "Design A: Organic Web (Offset Screws)",
+      optDesignB: "Design B: Symmetrical Bionic (2+1 Holes)",
+      optDesignC: "Design C: Topology Truss (3D Wishbone)",
+      optDesignD: "Design D: Compact 125×125 (Open Corner)",
+      optDesignE: "Design E: Generative X-Arch (105×128)",
+      optDesignF: "Design F: Heavy 45° Brace (240×240)",
+      optDesignG: "Design G: Rib Truss 170×175 (Ø10 Access)",
+      optDesignH: "Design H: Heavy-Duty Gusset 200×200 (Ø14 Access)",
+      optDesignI: "Design I: T-Beam K-Truss 240×194 (4+4 Flange)",
       desATitle: "A: Organic",
       desASub: "42 mm • 3+2",
-      desBTitle: "B: Topology 3D",
-      desBSub: "3D Wishbone • 2+2",
-      desCTitle: "C: Compact 1:1",
-      desCSub: "Open Corner • 3+3",
-      desDTitle: "D: X-Arch 3D",
+      desBTitle: "B: Symmetrical",
+      desBSub: "2+1 • 50 mm",
+      desCTitle: "C: Topology 3D",
+      desCSub: "3D Wishbone • 2+2",
+      desDTitle: "D: Compact 1:1",
       desDSub: "Open Corner • 3+3",
-      desETitle: "E: 45° Brace",
-      desESub: "Heavy 1:1 • 2+2",
-      desFTitle: "F: Rib Truss",
-      desFSub: "Ø10 Access • 2+2",
-      desGTitle: "G: Heavy Gusset",
-      desGSub: "Ø14 Access • 3+2",
-      desHTitle: "H: T-K-Truss",
-      desHSub: "T-Flange • 4+4",
+      desETitle: "E: X-Arch 3D",
+      desESub: "Open Corner • 3+3",
+      desFTitle: "F: 45° Brace",
+      desFSub: "Heavy 1:1 • 2+2",
+      desGTitle: "G: Rib Truss",
+      desGSub: "Ø10 Access • 2+2",
+      desHTitle: "H: Heavy Gusset",
+      desHSub: "Ø14 Access • 3+2",
+      desITitle: "I: T-K-Truss",
+      desISub: "T-Flange • 4+4",
       lblWallScrew: "3× Wall Screw Ø (fixed)",
+      lblWallScrewSym: "3× Wall Screw Ø (2+1 Sym.)",
       lblWallScrewTopo: "2× Wall Screw Ø (fixed)",
       lblWallScrewCompact: "3× Wall Screw Ø (fixed)",
       lblWallScrewGenArch: "3× Wall Screw Ø (fixed)",
@@ -336,16 +354,13 @@
       lblWallScrewTough: "3× Wall Screw Ø + Ø14 (fixed)",
       lblWallScrewTTruss: "4× Wall Screw Ø (T-Flange 2+2)",
       lblShelfScrew: "2× Wood Screw Ø (fixed)",
+      lblShelfScrewSym: "3× Wood Screw Ø (2+1 Sym.)",
       lblShelfScrewCompact: "3× Wood Screw Ø (fixed)",
       lblShelfScrewGenArch: "3× Wood Screw Ø (fixed)",
       lblShelfScrewBrace: "2× Wood Screw Ø (fixed)",
       lblShelfScrewTruss: "2× Wood Screw Ø + Ø10 (fixed)",
       lblShelfScrewTough: "2× Wood Screw Ø + Ø14 (fixed)",
       lblShelfScrewTTruss: "4× Wood Screw Ø (T-Flange 2+2)",
-      lblShelfScrewCompact: "3× Wood Screw Ø (fixed)",
-      lblShelfScrewGenArch: "3× Wood Screw Ø (fixed)",
-      lblShelfScrewBrace: "2× Wood Screw Ø (fixed)",
-      lblShelfScrewTruss: "2× Wood Screw Ø + Ø10 (fixed)",
       tabSingle: "3D Single Bracket",
       tabAssembly: "Shelf Assembly",
       tabStress: "Stress Analysis (FEM)",
@@ -430,6 +445,7 @@
       femLegTitle: "Tsai-Wu Index",
       resetCam: "Center Camera",
       screwOverlay: "3× Wall (Ø {w}, side +{off} mm) • 2× Shelf (Ø {s})",
+      screwOverlaySym: "3× Wall (Ø {w}, sym. 2+1) • 3× Shelf (Ø {s})",
       screwOverlayTopo: "2× Wall (Ø {w}, clear channel) • 2× Shelf (Ø {s})",
       screwOverlayCompact: "3× Wall (Ø {w}) • 3× Shelf (Ø {s}, open corner)",
       screwOverlayGenArch: "3× Wall (Ø {w}) • 3× Shelf (Ø {s}, X-arch)",
@@ -443,6 +459,7 @@
       kpi3: "Top Wall Plug Pull",
       kpi4: "Mounting Holes",
       holesVal: "3× Wall (Side) / 2× Shelf",
+      holesValSym: "3× Wall (2+1 Sym.) / 3× Shelf",
       holesValTopo: "2× Wall (Clear) / 2× Shelf",
       holesValCompact: "3× Wall / 3× Shelf (1:1)",
       holesValGenArch: "3× Wall / 3× Shelf (X-Arch)",
@@ -453,6 +470,10 @@
       sec2Title: "2. Recommended FDM Printer Settings",
       sec2Sub: "Tuned for true 3D T-flange + round bionic struts – click any filament row below to switch profile",
       sl1: "Orientation", slOrient: "Side-Lying (X/Y Loops)", sl1Sub: "Max tensile strand strength",
+      slOrient45: "45° Diagonal (Zero 90° Cleavage)", sl1Sub45: "Tilted across corners + tree support",
+      slOrientUp: "Wall Plate Down (Z-Layer Caution)", sl1SubUp: "+5–10 °C nozzle, 5–6 walls, ±45° infill",
+      fiberNote45: " Fiber-Direction Protection (45° Pose): Tilting 45° ensures Z-layers cut diagonally through corners rather than aligning parallel to tensile shear; enable Tree Support (build plate only).",
+      fiberNoteUp: " Fiber-Direction Note (Upright Z-Layers): Layer planes lie perpendicular to tension — use 5–6 walls, +5–10 °C nozzle temp, max 25% fan, and ±45° Gyroid (or choose 45° Diagonal pose).",
       sl2: "Wall Loops (Perimeters)", slWallsUnit: "walls", sl2Sub: "Carries primary load",
       sl3: "Infill & Pattern", sl3Sub: "Isotropic shear core",
       sl4: "Layer Height / Shells", sl4Sub: "Smooth 3D round tubes",
@@ -462,10 +483,11 @@
       slicerTipTopo: "Topology Print Tip ({mat}): Printing on its side with Tree Supports (build plate only) aligns continuous X/Y perimeters along the 3D double-wishbone compression arch and inclined tension struts. All 2×2 centered holes retain ≥ 14 mm unobstructed driver clearance.",
       slicerTipCompact: "Compact 1:1 Print Tip ({mat}): Side-lying orientation with Tree Supports (build plate only) keeps continuous X/Y perimeters along the organic sail membrane, compression arch and 3 front twin fingers across the open inner corner.",
       slicerTipGenArch: "X-Arch Print Tip ({mat}): Side-lying orientation with Tree Supports (build plate only) aligns continuous X/Y perimeters along the crossed lower X-hub and twin compression arches.",
-      slicerTipBrace: "45° Brace Print Tip ({mat}): Chamfered flat flanges and the full-width 45° strut print cleanly side-lying with zero external supports.",
-      slicerTipTruss: "Rib Truss Print Tip ({mat}): Design F prints 100% flat on one side with zero supports needed! Fixed Ø 10 mm screwdriver access bores stay wide open through all 45° ribs.",
-      slicerTipTough: "Heavy Gusset Print Tip ({mat}): Full-width triangular gusset with dual chamfered pockets prints 100% flat side-lying with zero supports and peak buckling stiffness.",
-      slicerTipTTruss: "T-Beam K-Truss Print Tip ({mat}): 4 triangular K-truss windows inside a 10 mm central web bounded by wide 40 mm T-flanges with 4+4 unobstructed edge screws.",
+      slicerTipSym: "Symmetrical Bionic Tip ({mat}): Centered round struts exit planar inner wall and shelf flanges with crisp 4 mm fillets—eliminating contour rings when sliced upright or tilted 45°.",
+      slicerTipBrace: "45° Brace Print Tip ({mat}): Chamfered flat flanges and the full-width 45° strut (Design F) print cleanly side-lying with zero external supports.",
+      slicerTipTruss: "Rib Truss Print Tip ({mat}): Design G prints 100% flat on one side with zero supports needed! Fixed Ø 10 mm screwdriver access bores stay wide open through all 45° ribs.",
+      slicerTipTough: "Heavy Gusset Print Tip ({mat}): Full-width triangular gusset (Design H) with dual chamfered pockets prints 100% flat side-lying with zero supports and peak buckling stiffness.",
+      slicerTipTTruss: "T-Beam K-Truss Print Tip ({mat}): 4 triangular K-truss windows (Design I) inside a 10 mm central web bounded by wide 40 mm T-flanges with 4+4 unobstructed edge screws.",
       sec3Title: "3. Shelf Load Capacity Estimation by Filament (Total Shelf)",
       sec3Sub: "Safe sustained payload including long-term creep derating, arch buckling check & Safety Factor SF = 2.5",
       matSummaryOk: "{n} of {tot} materials safely hold {w} kg sustained load",
@@ -1154,28 +1176,36 @@
     de: {
       btnDrillSvg: "1:1 Bohrschablone (.SVG)", btnSaveProj: "Speichern (.JSON)", btnLoadProj: "Laden", btnResetProj: "Reset",
       lblScrewHead: "Schraubenkopf-Form", optScrewCsk: "Senkkopf 90° (DIN 7997)", optScrewFlat: "Flachkopf / U-Scheibe (DIN 9021)",
-      lblExportOrient: "Export-Drucklage (STL/3MF)", optExpFlat: "Seitenlage (optimal X/Y)", optExpUp: "Wandplatte flach (stützfrei)",
+      lblExportOrient: "Export-Drucklage (STL/3MF)", optExpFlat: "Seitenlage (optimal X/Y)", optExp45: "45°-Diagonale (Faser-Schutz)", optExpUp: "Wandplatte flach (stützfrei)",
       projSaved: "Projekt gespeichert", projLoaded: "Projekt geladen", projReset: "Standard wiederhergestellt", projInvalid: "Ungültige Projektdatei"
     },
     en: {
       btnDrillSvg: "1:1 Drill Template (.SVG)", btnSaveProj: "Save (.JSON)", btnLoadProj: "Load", btnResetProj: "Reset",
       lblScrewHead: "Screw Head Type", optScrewCsk: "Countersunk 90° (DIN 7997)", optScrewFlat: "Pan / Washer Bore (DIN 9021)",
-      lblExportOrient: "Export Print Bed Pose", optExpFlat: "Side-Lying (Optimal X/Y)", optExpUp: "Wall Plate Down (Support-Free)",
+      lblExportOrient: "Export Print Bed Pose", optExpFlat: "Side-Lying (Optimal X/Y)", optExp45: "45° Diagonal (Anti-Delamination)", optExpUp: "Wall Plate Down (Support-Free)",
       projSaved: "Project saved", projLoaded: "Project loaded", projReset: "Defaults restored", projInvalid: "Invalid project file"
     },
     es: {
-      appBadge: "v3.7 • PWA Offline • 8 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.7 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.8 • PWA Offline • 9 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.8 Escritorio • Rust 3D • 3D-FEM",
       btnDrillSvg: "Plantilla 1:1 (.SVG)", btnSaveProj: "Guardar (.JSON)", btnLoadProj: "Cargar", btnResetProj: "Restaurar",
       lblScrewHead: "Cabeza de tornillo", optScrewCsk: "Avellanado 90° (DIN 7997)", optScrewFlat: "Arandela plana (DIN 9021)",
-      lblExportOrient: "Orientación exportación", optExpFlat: "De lado (óptimo X/Y)", optExpUp: "Placa mural abajo (sin soporte)",
+      lblExportOrient: "Orientación exportación", optExpFlat: "De lado (óptimo X/Y)", optExp45: "Diagonal 45° (Anti-Delaminación)", optExpUp: "Placa mural abajo (sin soporte)",
       projSaved: "Proyecto guardado", projLoaded: "Proyecto cargado", projReset: "Valores restaurados", projInvalid: "Archivo JSON no válido",
-      pre6: "D: Arco X 105×128 (20 kg)", pre7: "E: Puntal 45° 240×240 (75 kg)", pre8: "F: Celosía 170×175 Ø10 (35 kg)",
-      pre9: "G: Escuadra maciza 200×200 (85 kg)", pre10: "H: Perfil T Celosía K 240×194 (65 kg)",
-      optDesignD: "Diseño D: Arco X 105×128", optDesignE: "Diseño E: Puntal 45° (240×240)", optDesignF: "Diseño F: Celosía Ø10 (170×175)",
-      optDesignG: "Diseño G: Escuadra maciza 200×200 (Ø14)", optDesignH: "Diseño H: Perfil T Celosía K 240×194 (4+4)",
-      desDTitle: "D: Arco X 3D", desDSub: "Esquina abierta • 3+3", desETitle: "E: Puntal 45°", desESub: "Macizo 1:1 • 2+2", desFTitle: "F: Celosía 1:1", desFSub: "Acceso Ø10 • 2+2",
-      desGTitle: "G: Gusset 1:1", desGSub: "Acceso Ø14 • 3+2", desHTitle: "H: Perfil T-K", desHSub: "Brida T • 4+4",
+      pre_sym: "B: Biónico simétrico 300×205 (50 kg)", pre6: "E: Arco X 105×128 (20 kg)", pre7: "F: Puntal 45° 240×240 (75 kg)", pre8: "G: Celosía 170×175 Ø10 (35 kg)",
+      pre9: "H: Escuadra maciza 200×200 (85 kg)", pre10: "I: Perfil T Celosía K 240×194 (65 kg)",
+      optDesignB: "Diseño B: Biónico simétrico (2+1)", optDesignC: "Diseño C: Topología 3D", optDesignD: "Diseño D: Compacto 125×125",
+      optDesignE: "Diseño E: Arco X 105×128", optDesignF: "Diseño F: Puntal 45° (240×240)", optDesignG: "Diseño G: Celosía Ø10 (170×175)",
+      optDesignH: "Diseño H: Escuadra maciza 200×200 (Ø14)", optDesignI: "Diseño I: Perfil T Celosía K 240×194 (4+4)",
+      desBTitle: "B: Simétrico", desBSub: "2+1 • 50 mm", desCTitle: "C: Topología 3D", desCSub: "Horquilla • 2+2", desDTitle: "D: Compacto 1:1", desDSub: "Esquina abierta • 3+3",
+      desETitle: "E: Arco X 3D", desESub: "Esquina abierta • 3+3", desFTitle: "F: Puntal 45°", desFSub: "Macizo 1:1 • 2+2", desGTitle: "G: Celosía 1:1", desGSub: "Acceso Ø10 • 2+2",
+      desHTitle: "H: Gusset 1:1", desHSub: "Acceso Ø14 • 3+2", desITitle: "I: Perfil T-K", desISub: "Brida T • 4+4",
+      lblWallScrewSym: "3× Tornillo pared Ø (2+1)", lblShelfScrewSym: "3× Tornillo balda Ø (2+1)",
+      holesValSym: "3× Pared (2+1 sim.) / 3× Balda", screwOverlaySym: "3× Pared (Ø {w}, 2+1) • 3× Balda (Ø {s})",
+      slicerTipSym: "Biónico simétrico ({mat}): Placas interiores totalmente planas con filetes de 4 mm; cero ondas al laminar vertical o a 45°.",
+      slOrient45: "Diagonal 45° (sin corte 90°)", sl1Sub45: "Capas en ángulo + soporte árbol", slOrientUp: "Placa en cama (aviso capas Z)", sl1SubUp: "+5–10 °C boquilla, 5–6 paredes",
+      fiberNote45: " Protección de fibras (45°): las capas Z cruzan diagonalmente sin plano de delaminación a 90°.",
+      fiberNoteUp: " Aviso de capas Z: use 5–6 paredes, +5–10 °C boquilla y Gyroid ±45° (o use modo 45° Diagonal).",
       lblWallScrewTough: "3× Tornillo pared Ø + Ø14", lblWallScrewTTruss: "4× Tornillo pared Ø (T 2+2)",
       lblShelfScrewTough: "2× Tornillo balda Ø + Ø14", lblShelfScrewTTruss: "4× Tornillo balda Ø (T 2+2)",
       holesValTough: "3× Pared / 2× Balda (+Ø14)", holesValTTruss: "4× Pared / 4× Balda (Brida T)",
@@ -1187,18 +1217,26 @@
       femTempLbl: "Temperatura:", femTempW: "Invierno 0°C", femTempR: "Sala 23°C", femTempS: "Verano 40°C", femTempH: "Sol 50°C"
     },
     fr: {
-      appBadge: "v3.7 • PWA Hors-ligne • 8 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.7 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.8 • PWA Hors-ligne • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.8 Bureau • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarit 1:1 (.SVG)", btnSaveProj: "Enregistrer (.JSON)", btnLoadProj: "Charger", btnResetProj: "Réinitialiser",
       lblScrewHead: "Tête de vis", optScrewCsk: "Fraisée 90° (DIN 7997)", optScrewFlat: "Tête plate / Rondelle (DIN 9021)",
-      lblExportOrient: "Orientation export STL/3MF", optExpFlat: "Sur le flanc (optimal X/Y)", optExpUp: "Platine murale à plat",
+      lblExportOrient: "Orientation export STL/3MF", optExpFlat: "Sur le flanc (optimal X/Y)", optExp45: "Diagonale 45° (Anti-délaminage)", optExpUp: "Platine murale à plat",
       projSaved: "Projet enregistré", projLoaded: "Projet chargé", projReset: "Réglages réinitialisés", projInvalid: "Fichier JSON invalide",
-      pre6: "D : Arche X 105×128 (20 kg)", pre7: "E : Jambe 45° 240×240 (75 kg)", pre8: "F : Treillis 170×175 Ø10 (35 kg)",
-      pre9: "G : Gousset fort 200×200 (85 kg)", pre10: "H : Profilé T Treillis K 240×194 (65 kg)",
-      optDesignD: "Design D : Arche X 105×128", optDesignE: "Design E : Jambe 45° (240×240)", optDesignF: "Design F : Treillis Ø10 (170×175)",
-      optDesignG: "Design G : Gousset fort 200×200 (Ø14)", optDesignH: "Design H : Profilé T Treillis K 240×194 (4+4)",
-      desDTitle: "D : Arche X", desDSub: "Angle ouvert • 3+3", desETitle: "E : Jambe 45°", desESub: "Massif 1:1 • 2+2", desFTitle: "F : Treillis 1:1", desFSub: "Accès Ø10 • 2+2",
-      desGTitle: "G : Gousset 1:1", desGSub: "Accès Ø14 • 3+2", desHTitle: "H : Profil T-K", desHSub: "Aile T • 4+4",
+      pre_sym: "B : Bionique symétrique 300×205 (50 kg)", pre6: "E : Arche X 105×128 (20 kg)", pre7: "F : Jambe 45° 240×240 (75 kg)", pre8: "G : Treillis 170×175 Ø10 (35 kg)",
+      pre9: "H : Gousset fort 200×200 (85 kg)", pre10: "I : Profilé T Treillis K 240×194 (65 kg)",
+      optDesignB: "Design B : Bionique symétrique (2+1)", optDesignC: "Design C : Topologie 3D", optDesignD: "Design D : Compact 125×125",
+      optDesignE: "Design E : Arche X 105×128", optDesignF: "Design F : Jambe 45° (240×240)", optDesignG: "Design G : Treillis Ø10 (170×175)",
+      optDesignH: "Design H : Gousset fort 200×200 (Ø14)", optDesignI: "Design I : Profilé T Treillis K 240×194 (4+4)",
+      desBTitle: "B : Symétrique", desBSub: "2+1 • 50 mm", desCTitle: "C : Topologie 3D", desCSub: "Fourche • 2+2", desDTitle: "D : Compact 1:1", desDSub: "Angle ouvert • 3+3",
+      desETitle: "E : Arche X", desESub: "Angle ouvert • 3+3", desFTitle: "F : Jambe 45°", desFSub: "Massif 1:1 • 2+2", desGTitle: "G : Treillis 1:1", desGSub: "Accès Ø10 • 2+2",
+      desHTitle: "H : Gousset 1:1", desHSub: "Accès Ø14 • 3+2", desITitle: "I : Profil T-K", desISub: "Aile T • 4+4",
+      lblWallScrewSym: "3× Vis mur Ø (sym. 2+1)", lblShelfScrewSym: "3× Vis tablette Ø (2+1)",
+      holesValSym: "3× Mur (2+1 sym.) / 3× Tablette", screwOverlaySym: "3× Mur (Ø {w}, 2+1) • 3× Tabl. (Ø {s})",
+      slicerTipSym: "Bionique symétrique ({mat}) : Flasques intérieurs parfaitement plans (congés 4 mm) sans ondes en coupe verticale ou à 45°.",
+      slOrient45: "Diagonale 45° (zéro clivage 90°)", sl1Sub45: "Couches obliques + support arbre", slOrientUp: "Platine à plat (alerte couches Z)", sl1SubUp: "+5–10 °C buse, 5–6 parois",
+      fiberNote45: " Protection fibres (45°) : les strates coupent en biais sans plan fragile à 90°.",
+      fiberNoteUp: " Note couches Z : utilisez 5–6 parois, +5–10 °C buse et Gyroid ±45° (ou mode Diagonale 45°).",
       lblWallScrewTough: "3× Vis mur Ø + Ø14 (fixe)", lblWallScrewTTruss: "4× Vis mur Ø (Profil T 2+2)",
       lblShelfScrewTough: "2× Vis tablette Ø + Ø14", lblShelfScrewTTruss: "4× Vis tablette Ø (T 2+2)",
       holesValTough: "3× Mur / 2× Tablette (+Ø14)", holesValTTruss: "4× Mur / 4× Tablette (T)",
@@ -1210,18 +1248,26 @@
       femTempLbl: "Température :", femTempW: "Hiver 0°C", femTempR: "Pièce 23°C", femTempS: "Été 40°C", femTempH: "Soleil 50°C"
     },
     pt: {
-      appBadge: "v3.7 • PWA Offline • 8 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.7 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.8 • PWA Offline • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.8 Desktop • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarito 1:1 (.SVG)", btnSaveProj: "Salvar (.JSON)", btnLoadProj: "Carregar", btnResetProj: "Reset",
       lblScrewHead: "Cabeça do parafuso", optScrewCsk: "Escareada 90° (DIN 7997)", optScrewFlat: "Arruela plana (DIN 9021)",
-      lblExportOrient: "Orientação exportação", optExpFlat: "Deitado de lado (X/Y)", optExpUp: "Flange parede na mesa",
+      lblExportOrient: "Orientação exportação", optExpFlat: "Deitado de lado (X/Y)", optExp45: "Diagonal 45° (Proteção fibra)", optExpUp: "Flange parede na mesa",
       projSaved: "Projeto salvo", projLoaded: "Projeto carregado", projReset: "Padrões restaurados", projInvalid: "Arquivo JSON inválido",
-      pre6: "D: Arco X 105×128 (20 kg)", pre7: "E: Mão francesa 240×240 (75 kg)", pre8: "F: Treliça 170×175 Ø10 (35 kg)",
-      pre9: "G: Reforço total 200×200 (85 kg)", pre10: "H: Perfil T Treliça K 240×194 (65 kg)",
-      optDesignD: "Design D: Arco X 105×128", optDesignE: "Design E: Mão francesa 45°", optDesignF: "Design F: Treliça Ø10 (170×175)",
-      optDesignG: "Design G: Reforço 200×200 (Ø14)", optDesignH: "Design H: Perfil T Treliça K 240×194 (4+4)",
-      desDTitle: "D: Arco X 3D", desDSub: "Canto aberto • 3+3", desETitle: "E: Escora 45°", desESub: "Robusto 1:1 • 2+2", desFTitle: "F: Treliça 1:1", desFSub: "Acesso Ø10 • 2+2",
-      desGTitle: "G: Maciço 1:1", desGSub: "Acesso Ø14 • 3+2", desHTitle: "H: Perfil T-K", desHSub: "Aba T • 4+4",
+      pre_sym: "B: Biônico simétrico 300×205 (50 kg)", pre6: "E: Arco X 105×128 (20 kg)", pre7: "F: Mão francesa 240×240 (75 kg)", pre8: "G: Treliça 170×175 Ø10 (35 kg)",
+      pre9: "H: Reforço total 200×200 (85 kg)", pre10: "I: Perfil T Treliça K 240×194 (65 kg)",
+      optDesignB: "Design B: Biônico simétrico (2+1)", optDesignC: "Design C: Topologia 3D", optDesignD: "Design D: Compacto 125×125",
+      optDesignE: "Design E: Arco X 105×128", optDesignF: "Design F: Mão francesa 45°", optDesignG: "Design G: Treliça Ø10 (170×175)",
+      optDesignH: "Design H: Reforço 200×200 (Ø14)", optDesignI: "Design I: Perfil T Treliça K 240×194 (4+4)",
+      desBTitle: "B: Simétrico", desBSub: "2+1 • 50 mm", desCTitle: "C: Topologia 3D", desCSub: "Forquilha • 2+2", desDTitle: "D: Compacto 1:1", desDSub: "Canto aberto • 3+3",
+      desETitle: "E: Arco X 3D", desESub: "Canto aberto • 3+3", desFTitle: "F: Escora 45°", desFSub: "Robusto 1:1 • 2+2", desGTitle: "G: Treliça 1:1", desGSub: "Acesso Ø10 • 2+2",
+      desHTitle: "H: Maciço 1:1", desHSub: "Acesso Ø14 • 3+2", desITitle: "I: Perfil T-K", desISub: "Aba T • 4+4",
+      lblWallScrewSym: "3× Paraf. parede Ø (2+1)", lblShelfScrewSym: "3× Paraf. prateleira Ø (2+1)",
+      holesValSym: "3× Parede (2+1) / 3× Tábua", screwOverlaySym: "3× Parede (Ø {w}, 2+1) • 3× Tábua (Ø {s})",
+      slicerTipSym: "Biônico simétrico ({mat}): Faces internas planas com filetes de 4 mm sem ondulações ao fatiar em pé ou a 45°.",
+      slOrient45: "Diagonal 45° (sem cisalhamento 90°)", sl1Sub45: "Camadas oblíquas + suporte árvore", slOrientUp: "Flange na mesa (aviso camadas Z)", sl1SubUp: "+5–10 °C bico, 5–6 paredes",
+      fiberNote45: " Proteção de fibra (45°): camadas Z diagonais evitam plano frágil a 90°.",
+      fiberNoteUp: " Aviso de camada Z: use 5–6 paredes, +5–10 °C bico e Gyroid ±45° (ou use Diagonal 45°).",
       lblWallScrewTough: "3× Paraf. parede Ø + Ø14", lblWallScrewTTruss: "4× Paraf. parede Ø (T 2+2)",
       lblShelfScrewTough: "2× Paraf. prateleira Ø + Ø14", lblShelfScrewTTruss: "4× Paraf. prateleira Ø (T)",
       holesValTough: "3× Parede / 2× Tábua (+Ø14)", holesValTTruss: "4× Parede / 4× Tábua (T)",
@@ -1233,18 +1279,26 @@
       femTempLbl: "Temperatura:", femTempW: "Inverno 0°C", femTempR: "Sala 23°C", femTempS: "Verão 40°C", femTempH: "Sol 50°C"
     },
     zh: {
-      appBadge: "v3.7 • 离线PWA • 8套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.7 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.8 • 离线PWA • 9套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.8 桌面版 • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 钻孔模板 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "导入", btnResetProj: "重置",
       lblScrewHead: "螺丝沉孔形式", optScrewCsk: "90° 沉头锥孔 (DIN 7997)", optScrewFlat: "平头/垫片平底孔 (DIN 9021)",
-      lblExportOrient: "导出打印摆放方向", optExpFlat: "侧卧摆放 (X/Y最优强度)", optExpUp: "墙板平贴热床 (免支撑)",
+      lblExportOrient: "导出打印摆放方向", optExpFlat: "侧卧摆放 (X/Y最优强度)", optExp45: "45°斜立 (防层间断裂)", optExpUp: "墙板平贴热床 (免支撑)",
       projSaved: "项目已保存", projLoaded: "项目已载入", projReset: "已恢复默认设置", projInvalid: "无效的 JSON 项目文件",
-      pre6: "D：X交叉拱 105×128 (20 kg)", pre7: "E：45°斜撑 240×240 (75 kg)", pre8: "F：桁架 Ø10通道 170×175 (35 kg)",
-      pre9: "G：重型三角加强角 200×200 (85 kg)", pre10: "H：T型K形桁架 240×194 (65 kg)",
-      optDesignD: "方案D：X交叉拱 (105×128)", optDesignE: "方案E：重载45°斜撑 (240×240)", optDesignF: "方案F：肋片桁架 Ø10 (170×175)",
-      optDesignG: "方案G：重型三角加强 200×200 (Ø14)", optDesignH: "方案H：T型翼缘K桁架 240×194 (4+4)",
-      desDTitle: "D：X交叉拱", desDSub: "开放内角 • 3+3孔", desETitle: "E：45°厚斜撑", desESub: "实心1:1 • 2+2孔", desFTitle: "F：肋片桁架", desFSub: "Ø10批头孔 • 2+2",
-      desGTitle: "G：重型三角", desGSub: "Ø14通道 • 3+2孔", desHTitle: "H：T型K桁架", desHSub: "T翼缘 • 4+4孔",
+      pre_sym: "B：对称仿生 300×205 (50 kg)", pre6: "E：X交叉拱 105×128 (20 kg)", pre7: "F：45°斜撑 240×240 (75 kg)", pre8: "G：桁架 Ø10通道 170×175 (35 kg)",
+      pre9: "H：重型三角加强角 200×200 (85 kg)", pre10: "I：T型K形桁架 240×194 (65 kg)",
+      optDesignB: "方案B：对称仿生 (2+1孔)", optDesignC: "方案C：3D拓扑叉骨", optDesignD: "方案D：紧凑 125×125",
+      optDesignE: "方案E：X交叉拱 (105×128)", optDesignF: "方案F：重载45°斜撑 (240×240)", optDesignG: "方案G：肋片桁架 Ø10 (170×175)",
+      optDesignH: "方案H：重型三角加强 200×200 (Ø14)", optDesignI: "方案I：T型翼缘K桁架 240×194 (4+4)",
+      desBTitle: "B：对称仿生", desBSub: "2+1 • 50 mm", desCTitle: "C：3D拓扑", desCSub: "叉骨 • 2+2孔", desDTitle: "D：紧凑 1:1", desDSub: "开放内角 • 3+3",
+      desETitle: "E：X交叉拱", desESub: "开放内角 • 3+3孔", desFTitle: "F：45°厚斜撑", desFSub: "实心1:1 • 2+2孔", desGTitle: "G：肋片桁架", desGSub: "Ø10批头孔 • 2+2",
+      desHTitle: "H：重型三角", desHSub: "Ø14通道 • 3+2孔", desITitle: "I：T型K桁架", desISub: "T翼缘 • 4+4孔",
+      lblWallScrewSym: "3× 墙面螺丝 Ø (对称 2+1)", lblShelfScrewSym: "3× 层板螺丝 Ø (对称 2+1)",
+      holesValSym: "3× 墙 (2+1) / 3× 板", screwOverlaySym: "3× 墙 ({w}, 2+1) • 3× 板 ({s})",
+      slicerTipSym: "对称仿生 ({mat})：内侧板面保持绝对平整（4 mm圆角过渡），竖直或45°切片无波纹。",
+      slOrient45: "45°斜角 (消除90°层间弱面)", sl1Sub45: "斜向切片 + 树状支撑", slOrientUp: "墙板贴床 (注意Z层间强度)", sl1SubUp: "喷嘴+5–10°C，5–6圈壁厚",
+      fiberNote45: " 纤维方向保护 (45°)：层间斜切L拐角，避免90°水平剥离断裂面。",
+      fiberNoteUp: " 纤维方向提示：建议5–6圈壁厚、喷嘴+5–10°C、±45°陀螺填充（或切换45°斜立）。",
       lblWallScrewTough: "3× 墙面螺丝 Ø + Ø14", lblWallScrewTTruss: "4× 墙面螺丝 Ø (T翼缘 2+2)",
       lblShelfScrewTough: "2× 层板螺丝 Ø + Ø14", lblShelfScrewTTruss: "4× 层板螺丝 Ø (T翼缘 2+2)",
       holesValTough: "3× 墙 / 2× 板 (+Ø14)", holesValTTruss: "4× 墙 / 4× 板 (T型翼缘)",
@@ -1256,18 +1310,26 @@
       femTempLbl: "环境温度:", femTempW: "冬季 0°C", femTempR: "室温 23°C", femTempS: "夏季 40°C", femTempH: "日照 50°C"
     },
     ja: {
-      appBadge: "v3.7 • オフラインPWA • 8デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.7 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.8 • オフラインPWA • 9デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.8 デスクトップ • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 穴あけ型紙 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "読込", btnResetProj: "リセット",
       lblScrewHead: "ネジ頭形状", optScrewCsk: "皿ネジ90° (DIN 7997)", optScrewFlat: "平座金 / ナベ頭 (DIN 9021)",
-      lblExportOrient: "エクスポート造形向き", optExpFlat: "横置き (X/Y最適強)", optExpUp: "壁板を下にフラット (サポート不要)",
+      lblExportOrient: "エクスポート造形向き", optExpFlat: "横置き (X/Y最適強)", optExp45: "45°斜め (層間剥離防止)", optExpUp: "壁板を下にフラット (サポート不要)",
       projSaved: "設定を保存しました", projLoaded: "設定を読み込みました", projReset: "初期値に戻しました", projInvalid: "無効なJSONファイルです",
-      pre6: "D: Xアーチ 105×128 (20 kg)", pre7: "E: 45°支柱 240×240 (75 kg)", pre8: "F: リブトラス Ø10 (35 kg)",
-      pre9: "G: ヘビーガセット 200×200 (85 kg)", pre10: "H: T形Kトラス 240×194 (65 kg)",
-      optDesignD: "案D：Xアーチ (105×128)", optDesignE: "案E：重量45°支柱 (240×240)", optDesignF: "案F：リブトラス Ø10 (170×175)",
-      optDesignG: "案G：ヘビーガセット 200×200 (Ø14)", optDesignH: "案H：T形Kトラス 240×194 (4+4)",
-      desDTitle: "D：Xアーチ 3D", desDSub: "解放角 • 3+3穴", desETitle: "E：45°支柱", desESub: "高強度 1:1 • 2+2穴", desFTitle: "F：トラス 1:1", desFSub: "Ø10貫通 • 2+2穴",
-      desGTitle: "G：ガセット", desGSub: "Ø14貫通 • 3+2穴", desHTitle: "H：T形Kトラス", desHSub: "Tフランジ • 4+4穴",
+      pre_sym: "B: 対称バイオニック 300×205 (50 kg)", pre6: "E: Xアーチ 105×128 (20 kg)", pre7: "F: 45°支柱 240×240 (75 kg)", pre8: "G: リブトラス Ø10 (35 kg)",
+      pre9: "H: ヘビーガセット 200×200 (85 kg)", pre10: "I: T形Kトラス 240×194 (65 kg)",
+      optDesignB: "案B：対称バイオニック (2+1穴)", optDesignC: "案C：3Dトポロジー", optDesignD: "案D：コンパクト 125×125",
+      optDesignE: "案E：Xアーチ (105×128)", optDesignF: "案F：重量45°支柱 (240×240)", optDesignG: "案G：リブトラス Ø10 (170×175)",
+      optDesignH: "案H：ヘビーガセット 200×200 (Ø14)", optDesignI: "案I：T形Kトラス 240×194 (4+4)",
+      desBTitle: "B：対称型", desBSub: "2+1 • 50 mm", desCTitle: "C：トポロジー", desCSub: "Y字 • 2+2穴", desDTitle: "D：小型 1:1", desDSub: "解放角 • 3+3",
+      desETitle: "E：Xアーチ 3D", desESub: "解放角 • 3+3穴", desFTitle: "F：45°支柱", desFSub: "高強度 1:1 • 2+2穴", desGTitle: "G：トラス 1:1", desGSub: "Ø10貫通 • 2+2穴",
+      desHTitle: "H：ガセット", desHSub: "Ø14貫通 • 3+2穴", desITitle: "I：T形Kトラス", desISub: "Tフランジ • 4+4穴",
+      lblWallScrewSym: "3× 壁ネジ Ø (対称 2+1)", lblShelfScrewSym: "3× 棚板ネジ Ø (対称 2+1)",
+      holesValSym: "3× 壁 (2+1対称) / 3× 板", screwOverlaySym: "3× 壁 ({w}, 2+1) • 3× 板 ({s})",
+      slicerTipSym: "対称バイオニック ({mat})：内面プレートは完全平面＋4 mmフィレットで縦置き・45°スライスでも段差波打ちを防止。",
+      slOrient45: "45°斜め造形 (90°層間弱点回避)", sl1Sub45: "斜めスライス＋ツリーサポート", slOrientUp: "壁板を下にフラット (Z積層注意)", sl1SubUp: "ノズル+5–10°C・5–6壁",
+      fiberNote45: " 繊維配向保護 (45°)：積層面が角の引張応力を斜めに横切り、層間剥離を防ぎます。",
+      fiberNoteUp: " 繊維配向注意：5–6壁・ノズル+5–10°C・±45°ジャイロイドを推奨（または45°斜めを使用）。",
       lblWallScrewTough: "3× 壁ネジ Ø + Ø14貫通", lblWallScrewTTruss: "4× 壁ネジ Ø (Tフランジ)",
       lblShelfScrewTough: "2× 棚板ネジ Ø + Ø14", lblShelfScrewTTruss: "4× 棚板ネジ Ø (Tフランジ)",
       holesValTough: "3× 壁 / 2× 板 (+Ø14)", holesValTTruss: "4× 壁 / 4× 板 (Tフランジ)",
@@ -1403,7 +1465,7 @@
 
   function normalizeDesignType(raw) {
     if (
-      raw === 'topology' || raw === 'compact' || raw === 'genarch' ||
+      raw === 'bionic_sym' || raw === 'topology' || raw === 'compact' || raw === 'genarch' ||
       raw === 'brace' || raw === 'truss' || raw === 'tough' || raw === 'ttruss'
     ) {
       return raw;
@@ -1440,13 +1502,14 @@
     const rawHead = (document.getElementById('selScrewHead') || {}).value;
     const screwHead = rawHead === 'flat_washer' ? 'flat_washer' : 'countersink';
     const rawExpOrient = (document.getElementById('selExportOrient') || {}).value;
-    const exportOrient = rawExpOrient === 'upright' ? 'upright' : 'flat';
+    const exportOrient = (rawExpOrient === 'upright' || rawExpOrient === 'tilted45') ? rawExpOrient : 'flat';
 
     const boardMassKg = (shelfDepth / 1000) * (shelfLength / 1000) * (boardThick / 1000) * boardRho;
     const totalMassKg = targetLoadKg + boardMassKg;
 
     const L = Math.round(Math.max(100, shelfDepth));
     const designType = normalizeDesignType(selectedDesignType);
+    const isBionicSym = designType === 'bionic_sym';
     const isTopo = designType === 'topology';
     const isCompact = designType === 'compact';
     const isGenArch = designType === 'genarch';
@@ -1501,6 +1564,11 @@
       BFlange = Math.max(42, Math.round(40.0 * Math.pow(L / 200.0, 0.45) * Math.pow(loadScale, 0.30)));
       TPlate = Math.round(Math.max(5.5, Math.min(11.0, 5.4 * Math.pow(L / 200.0, 0.48) * Math.pow(loadScale, 0.35))) * 10) / 10;
       offsetZ = 0;
+    } else if (isBionicSym) {
+      H = Math.round(L * (205.0 / 300.0));
+      BFlange = Math.max(48, Math.round(Math.max(48, B + 20)));
+      offsetZ = Math.min(BFlange * 0.5 - 5.5, Math.max(12.5, 15.0 * (BFlange / 50.0)));
+      TPlate = Math.round(Math.max(6.0, Math.min(11.0, 7.2 * Math.pow(sizeScale, 0.50) * Math.pow(loadScale, 0.35))) * 10) / 10;
     } else {
       H = Math.round(L * (205.0 / 300.0));
       BFlange = Math.max(40, Math.round(Math.max(42, B + 12)));
@@ -2046,6 +2114,14 @@
     const pairGap = Math.max(110, (p.BFlange || 42) * 2.8);
     if (viewMode === 'assembly') return [p.shelfDepth * 0.42, p.H * 0.72, p.shelfLength * 0.5];
     if (viewMode === 'printbed') {
+      const bfCam = p.BFlange || p.B || 50;
+      const xMidCam = isPair ? (bfCam + 12) : bMid;
+      if (p.exportOrient === 'tilted45') {
+        return [xMidCam, Math.max(p.L, p.H) * 0.32, -(p.L + p.H) * 0.34];
+      }
+      if (p.exportOrient === 'upright') {
+        return [xMidCam, p.L * 0.42, -p.H * 0.45];
+      }
       return isPair ? [p.L * 0.5 + 12, bMid, -p.H * 0.5 - 12] : [p.L * 0.45, bMid, -p.H * 0.5];
     }
     return isPair
@@ -2097,7 +2173,13 @@
     } else if (viewMode === 'assembly') {
       camYaw = 0.58; camPitch = -0.16; camDist = Math.max(580, p.shelfLength * 0.98);
     } else {
-      camYaw = 0.48; camPitch = 0.72; camDist = Math.max(280, p.L * (p.sideMode === 'pair' ? 1.88 : 1.65));
+      if (p.exportOrient === 'tilted45') {
+        camYaw = 1.15; camPitch = 0.36; camDist = Math.max(360, (p.L + p.H) * (p.sideMode === 'pair' ? 1.25 : 1.05));
+      } else if (p.exportOrient === 'upright') {
+        camYaw = 1.15; camPitch = 0.34; camDist = Math.max(340, Math.max(p.L, p.H) * (p.sideMode === 'pair' ? 2.1 : 1.85));
+      } else {
+        camYaw = 0.48; camPitch = 0.72; camDist = Math.max(280, p.L * (p.sideMode === 'pair' ? 1.88 : 1.65));
+      }
     }
     drawScene();
   }
@@ -2464,6 +2546,13 @@
   function mat4PrintBedRot180(tx, ty, tz) {
     return new Float32Array([-1,0,0,0, 0,0,1,0, 0,1,0,0, tx,ty,tz,1]);
   }
+  function mat4PrintBedUpright(tx, ty, tz) {
+    return new Float32Array([0,1,0,0, 0,0,-1,0, -1,0,0,0, tx,ty,tz,1]);
+  }
+  function mat4PrintBedTilted45(tx, ty, tz) {
+    const c = 0.70710678;
+    return new Float32Array([0,c,-c,0, 0,-c,-c,0, -1,0,0,0, tx,ty,tz,1]);
+  }
 
   function getBgRgb() {
     return [0.93, 0.94, 0.96];
@@ -2605,25 +2694,35 @@
       gl.drawArrays(gl.TRIANGLES, 0, 36);
     } else {
       bindVbo(boxVbo);
-      const bedSpan = isPair ? Math.max(p.L + 24, p.H + 24) + 30 : Math.max(p.L, p.H);
-      const bed = Math.max(256, Math.ceil(bedSpan / 50) * 50 + 40);
+      const isUpright = p.exportOrient === 'upright';
+      const isTilted = p.exportOrient === 'tilted45';
+      const bfBed = p.BFlange || p.B || 50;
+      const bedSpanZ = isUpright ? p.H : (isTilted ? (p.L + p.H) * 0.72 : (isPair ? p.H * 2 + 24 : p.H));
+      const bedSpanX = (isUpright || isTilted) ? (isPair ? bfBed * 2 + 24 : bfBed) : (isPair ? p.L + 24 : p.L);
+      const bed = Math.max(256, Math.ceil(Math.max(bedSpanX, bedSpanZ) / 50) * 50 + 40);
       gl.uniform3fv(uColor, bg[0] > 0.5 ? [0.80, 0.82, 0.86] : [0.18, 0.20, 0.24]);
-      const bedOffsetZ = isPair ? -bed + 12 : -bed + 20;
-      gl.uniformMatrix4fv(uModel, false, mat4ST(bed, 2.5, bed, -20, -2.5, bedOffsetZ));
+      const bedOffsetX = (isUpright || isTilted) ? -Math.max(30, Math.floor((bed - bedSpanX) * 0.45)) : -20;
+      const bedOffsetZ = isPair && !isUpright && !isTilted ? -bed + 12 : -bed + 20;
+      gl.uniformMatrix4fv(uModel, false, mat4ST(bed, 2.5, bed, bedOffsetX, -2.5, bedOffsetZ));
       gl.drawArrays(gl.TRIANGLES, 0, 36);
 
       gl.uniform3fv(uColor, fil.color);
+      const bedMatFn = (tx, ty, tz) => isTilted
+        ? mat4PrintBedTilted45(bfBed + tx, p.H * 0.70710678 + ty, tz)
+        : (isUpright ? mat4PrintBedUpright(bfBed + tx, ty, tz) : mat4PrintBed(tx, ty, tz));
       if (isPair) {
         bindVbo(bracketVboL);
-        gl.uniformMatrix4fv(uModel, false, mat4PrintBed(0, 0, 0));
+        gl.uniformMatrix4fv(uModel, false, bedMatFn(0, 0, 0));
         gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
 
         bindVbo(bracketVboR);
-        gl.uniformMatrix4fv(uModel, false, mat4PrintBedRot180(p.L + 24, 0, -(p.H + 24)));
+        gl.uniformMatrix4fv(uModel, false, (isUpright || isTilted)
+          ? bedMatFn(bfBed + 24, 0, 0)
+          : mat4PrintBedRot180(p.L + 24, 0, -(p.H + 24)));
         gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
       } else {
         bindVbo(p.sideMode === 'right' ? bracketVboR : bracketVboL);
-        gl.uniformMatrix4fv(uModel, false, mat4PrintBed(0, 0, 0));
+        gl.uniformMatrix4fv(uModel, false, bedMatFn(0, 0, 0));
         gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
       }
     }
@@ -2639,15 +2738,15 @@
     const map = [
       ['t_appTitle','appTitle'],['t_appBadge', isTauriDesktop ? 'appBadgeDesktop' : 'appBadge'],['t_appSub','appSub'],
       ['stlBtnLabel','dlStl'],['threemfBtnLabel','dl3mf'],['t_presetsLabel','presetsLabel'],
-      ['t_pre1','pre1'],['t_pre2','pre2'],['t_pre3','pre3'],['t_pre4','pre4'],['t_pre5','pre5'],
+      ['t_pre1','pre1'],['t_pre2','pre2'],['t_pre3','pre3'],['t_pre_sym','pre_sym'],['t_pre4','pre4'],['t_pre5','pre5'],
       ['t_pre6','pre6'],['t_pre7','pre7'],['t_pre8','pre8'],['t_pre9','pre9'],['t_pre10','pre10'],
       ['t_sec1Title','sec1Title'],['t_lblFilament','lblFilament'],
       ['t_designLbl','designLbl'],['t_optDesignA','optDesignA'],['t_optDesignB','optDesignB'],['t_optDesignC','optDesignC'],
-      ['t_optDesignD','optDesignD'],['t_optDesignE','optDesignE'],['t_optDesignF','optDesignF'],['t_optDesignG','optDesignG'],['t_optDesignH','optDesignH'],
+      ['t_optDesignD','optDesignD'],['t_optDesignE','optDesignE'],['t_optDesignF','optDesignF'],['t_optDesignG','optDesignG'],['t_optDesignH','optDesignH'],['t_optDesignI','optDesignI'],
       ['t_desATitle','desATitle'],['t_desASub','desASub'],['t_desBTitle','desBTitle'],['t_desBSub','desBSub'],
       ['t_desCTitle','desCTitle'],['t_desCSub','desCSub'],['t_desDTitle','desDTitle'],['t_desDSub','desDSub'],
       ['t_desETitle','desETitle'],['t_desESub','desESub'],['t_desFTitle','desFTitle'],['t_desFSub','desFSub'],
-      ['t_desGTitle','desGTitle'],['t_desGSub','desGSub'],['t_desHTitle','desHTitle'],['t_desHSub','desHSub'],
+      ['t_desGTitle','desGTitle'],['t_desGSub','desGSub'],['t_desHTitle','desHTitle'],['t_desHSub','desHSub'],['t_desITitle','desITitle'],['t_desISub','desISub'],
       ['t_lblDepth','lblDepth'],['t_lblLength','lblLength'],
       ['t_lblLoad','lblLoad'],['t_lblCount','lblCount'],['t_lblBoardThick','lblBoardThick'],
       ['t_lblBoardMat','lblBoardMat'],['t_matPropsHeader','matPropsHeader'],
@@ -2658,7 +2757,7 @@
       ['t_lblWallScrew','lblWallScrew'],['t_lblShelfScrew','lblShelfScrew'],
       ['t_btnDrillSvg','btnDrillSvg'],['t_btnSaveProj','btnSaveProj'],['t_btnLoadProj','btnLoadProj'],['t_btnResetProj','btnResetProj'],
       ['t_lblScrewHead','lblScrewHead'],['t_optScrewCsk','optScrewCsk'],['t_optScrewFlat','optScrewFlat'],
-      ['t_lblExportOrient','lblExportOrient'],['t_optExpFlat','optExpFlat'],['t_optExpUp','optExpUp'],
+      ['t_lblExportOrient','lblExportOrient'],['t_optExpFlat','optExpFlat'],['t_optExp45','optExp45'],['t_optExpUp','optExpUp'],
       ['t_tabSingle','tabSingle'],['t_tabAssembly','tabAssembly'],['t_tabStress','tabStress'],['t_tabBed','tabBed'],
       ['t_femLoadLbl','femLoadLbl'],['t_femLoadUniform','femLoadUniform'],['t_femLoadFront','femLoadFront'],['t_femLoadEdge','femLoadEdge'],
       ['t_femInfillPatLbl','femInfillPatLbl'],['t_femInfillPctLbl','femInfillPctLbl'],['t_femWallsLbl','femWallsLbl'],
@@ -2707,14 +2806,15 @@
   let exportBusy = false;
 
   const DESIGN_UI_KEYS = {
-    bionic:   { wall: 'lblWallScrew',        shelf: 'lblShelfScrew',        holes: 'holesVal',        overlay: 'screwOverlay',        tip: 'slicerTip',        prefix: 'bionischer_regalhalter_' },
-    topology: { wall: 'lblWallScrewTopo',    shelf: 'lblShelfScrew',        holes: 'holesValTopo',    overlay: 'screwOverlayTopo',    tip: 'slicerTipTopo',    prefix: 'topologie_regalhalter_' },
-    compact:  { wall: 'lblWallScrewCompact', shelf: 'lblShelfScrewCompact', holes: 'holesValCompact', overlay: 'screwOverlayCompact', tip: 'slicerTipCompact', prefix: 'kompakt_topologie_regalhalter_' },
-    genarch:  { wall: 'lblWallScrewGenArch', shelf: 'lblShelfScrewGenArch', holes: 'holesValGenArch', overlay: 'screwOverlayGenArch', tip: 'slicerTipGenArch', prefix: 'xbogen_regalhalter_' },
-    brace:    { wall: 'lblWallScrewBrace',   shelf: 'lblShelfScrewBrace',   holes: 'holesValBrace',   overlay: 'screwOverlayBrace',   tip: 'slicerTipBrace',   prefix: 'streben_regalhalter_' },
-    truss:    { wall: 'lblWallScrewTruss',   shelf: 'lblShelfScrewTruss',   holes: 'holesValTruss',   overlay: 'screwOverlayTruss',   tip: 'slicerTipTruss',   prefix: 'fachwerk_regalhalter_' },
-    tough:    { wall: 'lblWallScrewTough',   shelf: 'lblShelfScrewTough',   holes: 'holesValTough',   overlay: 'screwOverlayTough',   tip: 'slicerTipTough',   prefix: 'schwerlast_gusset_' },
-    ttruss:   { wall: 'lblWallScrewTTruss',  shelf: 'lblShelfScrewTTruss',  holes: 'holesValTTruss',  overlay: 'screwOverlayTTruss',  tip: 'slicerTipTTruss',  prefix: 'tprofil_kfachwerk_' }
+    bionic:     { wall: 'lblWallScrew',        shelf: 'lblShelfScrew',        holes: 'holesVal',        overlay: 'screwOverlay',        tip: 'slicerTip',        prefix: 'bionischer_regalhalter_' },
+    bionic_sym: { wall: 'lblWallScrewSym',     shelf: 'lblShelfScrewSym',     holes: 'holesValSym',     overlay: 'screwOverlaySym',     tip: 'slicerTipSym',     prefix: 'bionik_sym_regalhalter_' },
+    topology:   { wall: 'lblWallScrewTopo',    shelf: 'lblShelfScrew',        holes: 'holesValTopo',    overlay: 'screwOverlayTopo',    tip: 'slicerTipTopo',    prefix: 'topologie_regalhalter_' },
+    compact:    { wall: 'lblWallScrewCompact', shelf: 'lblShelfScrewCompact', holes: 'holesValCompact', overlay: 'screwOverlayCompact', tip: 'slicerTipCompact', prefix: 'kompakt_topologie_regalhalter_' },
+    genarch:    { wall: 'lblWallScrewGenArch', shelf: 'lblShelfScrewGenArch', holes: 'holesValGenArch', overlay: 'screwOverlayGenArch', tip: 'slicerTipGenArch', prefix: 'xbogen_regalhalter_' },
+    brace:      { wall: 'lblWallScrewBrace',   shelf: 'lblShelfScrewBrace',   holes: 'holesValBrace',   overlay: 'screwOverlayBrace',   tip: 'slicerTipBrace',   prefix: 'streben_regalhalter_' },
+    truss:      { wall: 'lblWallScrewTruss',   shelf: 'lblShelfScrewTruss',   holes: 'holesValTruss',   overlay: 'screwOverlayTruss',   tip: 'slicerTipTruss',   prefix: 'fachwerk_regalhalter_' },
+    tough:      { wall: 'lblWallScrewTough',   shelf: 'lblShelfScrewTough',   holes: 'holesValTough',   overlay: 'screwOverlayTough',   tip: 'slicerTipTough',   prefix: 'schwerlast_gusset_' },
+    ttruss:     { wall: 'lblWallScrewTTruss',  shelf: 'lblShelfScrewTTruss',  holes: 'holesValTTruss',  overlay: 'screwOverlayTTruss',  tip: 'slicerTipTTruss',  prefix: 'tprofil_kfachwerk_' }
   };
 
   function syncDesignUi(rawDesign) {
@@ -3059,7 +3159,7 @@
     document.querySelectorAll('.side-btn').forEach(btn => {
       const active = btn.dataset.side === mode;
       btn.className = active
-        ? 'side-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+        ? 'side-btn px-2.5 py-1 rounded-md text-xs font-medium btn-active-hc cursor-pointer'
         : 'side-btn px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
     });
     if (!exportBusy) {
@@ -3199,8 +3299,13 @@
     document.getElementById('slLayer').textContent = lhS.toFixed(2) + ' mm • ' + activeTb + ' Top/Bot';
     document.getElementById('slTemp').textContent = sel.temp;
     document.getElementById('slFan').textContent = tr('slFanLbl') + ': ' + sel.fan;
+    const slOrientEl = document.getElementById('slOrient');
+    const sl1SubEl = document.getElementById('t_sl1Sub');
+    if (slOrientEl) slOrientEl.textContent = p.exportOrient === 'tilted45' ? tr('slOrient45') : (p.exportOrient === 'upright' ? tr('slOrientUp') : tr('slOrient'));
+    if (sl1SubEl) sl1SubEl.textContent = p.exportOrient === 'tilted45' ? tr('sl1Sub45') : (p.exportOrient === 'upright' ? tr('sl1SubUp') : tr('sl1Sub'));
     const tipKey = DESIGN_UI_KEYS[normalizeDesignType(p.designType)].tip;
-    document.getElementById('slicerAdviceText').textContent = tr(tipKey, { mat: sel.name });
+    const fiberSuffix = p.exportOrient === 'tilted45' ? tr('fiberNote45') : (p.exportOrient === 'upright' ? tr('fiberNoteUp') : '');
+    document.getElementById('slicerAdviceText').textContent = tr(tipKey, { mat: sel.name }) + fiberSuffix;
 
     const syncEl = document.getElementById('tableFemSyncBadge');
     if (syncEl) {
@@ -3520,7 +3625,7 @@
   // =========================================================================
   // 7B. 1:1 PRINTABLE DRILLING TEMPLATE (.SVG) & HARDENED PROJECT PERSISTENCE
   // =========================================================================
-  const STORAGE_KEY = 'bionik_regalhalter_studio_v37';
+  const STORAGE_KEY = 'bionik_regalhalter_studio_v38';
   let saveTimer = null;
   let statusBadgeTimer = null;
 
@@ -3548,7 +3653,7 @@
     out.push('  <rect x="0" y="0" width="' + svgW + '" height="' + svgH + '" fill="#ffffff"/>\n');
     out.push('  <g font-family="Arial, Helvetica, sans-serif" fill="#0f172a">\n');
     out.push('    <text x="' + padL + '" y="9" font-size="3.8" font-weight="bold">' +
-      (isDe ? 'Bionik-Regalhalter Studio v3.7 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.7 — 1:1 Wall Drilling Template') +
+      (isDe ? 'Bionik-Regalhalter Studio v3.8 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.8 — 1:1 Wall Drilling Template') +
       '</text>\n');
     out.push('    <text x="' + padL + '" y="14.5" font-size="3.1" fill="#475569">' +
       escapeXml(
@@ -3658,7 +3763,7 @@
     }
     const ALLOWED_UNITS = ['kg', '10kg', 'kn', 'n', 'lbs'];
     const ALLOWED_HEADS = ['countersink', 'flat_washer'];
-    const ALLOWED_OR = ['flat', 'upright'];
+    const ALLOWED_OR = ['flat', 'tilted45', 'upright'];
     const ALLOWED_SIDES = ['left', 'right', 'pair'];
     const ALLOWED_LOAD_POS = ['uniform', 'front', 'edge'];
     const ALLOWED_QUAL = ['std', 'optimal', 'poor', 'annealed'];
@@ -3828,7 +3933,10 @@
   }
   const selExportOrientEl = document.getElementById('selExportOrient');
   if (selExportOrientEl) {
-    selExportOrientEl.addEventListener('change', scheduleSaveProject);
+    selExportOrientEl.addEventListener('change', () => {
+      updateAll(false);
+      if (viewMode === 'printbed') resetCamera();
+    });
   }
 
   document.getElementById('selSide').addEventListener('change', e => {
@@ -3989,7 +4097,7 @@
       viewMode = btn.dataset.view;
       document.querySelectorAll('.view-tab').forEach(b => {
         b.className = b === btn
-          ? 'view-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          ? 'view-tab px-2.5 py-1 rounded-md text-xs font-medium btn-active-hc cursor-pointer'
           : 'view-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer';
       });
       syncViewModeUi();
@@ -4114,7 +4222,7 @@
   applyStaticTranslations();
   let restored = false;
   try {
-    const savedStr = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bionik_regalhalter_studio_v36');
+    const savedStr = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bionik_regalhalter_studio_v37') || localStorage.getItem('bionik_regalhalter_studio_v36');
     if (savedStr && savedStr.length <= 32768) {
       const parsed = JSON.parse(savedStr, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
       restored = applyProjectState(parsed);

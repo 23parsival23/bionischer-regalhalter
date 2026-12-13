@@ -196,7 +196,7 @@ function createBionicMeshCore() {
 
   function normalizeDesignType(raw) {
     if (
-      raw === 'topology' || raw === 'compact' || raw === 'genarch' ||
+      raw === 'bionic_sym' || raw === 'topology' || raw === 'compact' || raw === 'genarch' ||
       raw === 'brace' || raw === 'truss' || raw === 'tough' || raw === 'ttruss'
     ) {
       return raw;
@@ -370,6 +370,20 @@ function createBionicMeshCore() {
         { x: xFrontS, z: hwFlange - zOffS, d: shelfScrewD },
         { x: xFrontS, z: hwFlange + zOffS, d: shelfScrewD }
       ];
+    } else if (designType === 'bionic_sym') {
+      const sx = L / 300.0, sy = H / 205.0;
+      const zOffW = Math.min(hwFlange - rWallOuter - 2.0, Math.max(12.5, 15.0 * (BFlange / 50.0)));
+      const zOffS = Math.min(hwFlange - rShelfOuter - 2.0, Math.max(12.5, 15.0 * (BFlange / 50.0)));
+      wallHoles = [
+        { y: 158.0 * sy, z: hwFlange - zOffW, d: wallScrewD },
+        { y: 158.0 * sy, z: hwFlange + zOffW, d: wallScrewD },
+        { y: 13.5 * sy, z: hwFlange, d: wallScrewD }
+      ];
+      shelfHoles = [
+        { x: 48.0 * sx, z: hwFlange - zOffS, d: shelfScrewD },
+        { x: 48.0 * sx, z: hwFlange + zOffS, d: shelfScrewD },
+        { x: 274.0 * sx, z: hwFlange, d: shelfScrewD }
+      ];
     } else {
       const sx = L / 300.0, sy = H / 205.0;
       const hScale = Math.pow(sx, 0.55) * Math.pow(loadScale, 0.35);
@@ -452,8 +466,8 @@ function createBionicMeshCore() {
 
       const kNode = 5.0 * sx;
       const kSym = 5.5 * rScale;
-      const kRoot = 6.2 * sx;
-      const kCornerXY = 5.0 * sx;
+      const kRoot = Math.min(4.2, Math.max(2.6, 3.6 * sx));
+      const kCornerXY = 4.0 * sx;
       const rEdge = Math.min(TPlate * 0.34, 1.8 * sx);
       const rTongueW = Math.min(hwFlange * 0.40, Math.max(4.5, 7.5 * sx));
       const rTongueS = Math.min(hwFlange * 0.42, Math.max(5.0, 8.5 * sx));
@@ -620,7 +634,7 @@ function createBionicMeshCore() {
 
       const kNode = 4.6 * sx;
       const kSym = 5.2 * rScale;
-      const kRoot = 5.4 * sx;
+      const kRoot = Math.min(4.0, Math.max(2.4, 3.4 * sx));
       const rEdge = Math.min(TPlate * 0.30, 1.4 * sx);
       const rCorner = Math.min(hwFlange * 0.28, Math.max(3.5, 4.5 * sx));
 
@@ -813,7 +827,7 @@ function createBionicMeshCore() {
 
       const kNode = 7.8 * sx;
       const kSym = 7.2 * rScale;
-      const kRoot = 7.5 * sx;
+      const kRoot = Math.min(4.4, Math.max(2.6, 3.8 * sx));
       const rEdge = Math.min(TPlate * 0.30, 1.4 * sx);
       const rCorner = Math.min(hwFlange * 0.26, Math.max(3.5, 4.5 * sx));
 
@@ -1432,27 +1446,20 @@ function createBionicMeshCore() {
         }
       }
 
-      // 2) Evaluate Asymmetric Offset 3D Bionic Web on Full 42mm Flange
+      // 2) Evaluate Bionic Web (Asymmetric Offset 42mm or Symmetric Centered 50mm)
+      const isBionicSym = designType === 'bionic_sym';
       const rEdge = 2.2 * sx;
       const rTongueW = Math.min(hwFlange * 0.35, Math.max(3.5, 6.0 * sx));
       const rTongueS = Math.min(hwFlange * 0.38, Math.max(4.0, 6.8 * sx));
-      const kCornerXY = 7.0 * sx;
-      const kRoot = 11.0 * sx;
+      const kCornerXY = 4.2 * sx;
+      const kRoot = Math.min(4.5, Math.max(2.8, 3.8 * sx));
       const hScale = Math.pow(sx, 0.55) * Math.pow(loadScale, 0.35);
 
-      const zWeb = Math.min(hwFlange - 2.0, Math.max(9.2, 10.2 * hScale));
-      const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
-      const zHole = Math.max(zWeb + hFlareMax + 10.5, BFlange - 10.5);
+      const zWeb = isBionicSym ? hwFlange : Math.min(hwFlange - 2.0, Math.max(9.2, 10.2 * hScale));
+      const hFlareMax = Math.max(7.2, Math.min((isBionicSym ? (hwFlange - 9.0) : (zWeb - 0.8)), 9.4 * hScale));
 
-      const wallPos = [
-        [166.0 * sy, zHole],
-        [108.0 * sy, zHole],
-        [18.0 * sy, zHole]
-      ];
-      const shelfPos = [
-        [52.0 * sx, zHole],
-        [274.0 * sx, hwFlange]
-      ];
+      const wallPos = holeLayout.wallHoles.map(function (h) { return [h.y, h.z]; });
+      const shelfPos = holeLayout.shelfHoles.map(function (h) { return [h.x, h.z]; });
 
       for (let iz = 0; iz < nz; iz++) {
         const zShift = minZ + iz * step3D;
@@ -1463,7 +1470,7 @@ function createBionicMeshCore() {
         for (let iy = 0; iy < ny; iy++) {
           const y = minY + iy * step3D;
           const dWallYZ = sdRoundedBox2D(y - H * 0.5 - 4.0, absZFlange, H * 0.5 + 4.0, hwFlange, rTongueW);
-          const uShelf = Math.exp(-Math.pow(Math.max(0.0, (H - TPlate) - y) / (26.0 * sy), 2.0));
+          const uShelf = Math.exp(-Math.pow(Math.max(0.0, (H - TPlate) - y) / (12.0 * sy), 2.0));
           const wallHWeight = 0.55 + 0.45 * Math.max(0.0, Math.min(1.0, y / H));
           const row2 = iy * nx;
           const row3 = iz * strideZ + row2;
@@ -1492,7 +1499,7 @@ function createBionicMeshCore() {
             const tFlute = Math.max(0.0, Math.min(1.0, (dSmooth - 3.5) / 8.0));
             const flute = 1.35 * (tFlute * tFlute * (3.0 - 2.0 * tFlute));
 
-            const uWall = Math.exp(-Math.pow(Math.max(0.0, x - TPlate) / (26.0 * sx), 2.0));
+            const uWall = Math.exp(-Math.pow(Math.max(0.0, x - TPlate) / (12.0 * sx), 2.0));
             const flare = Math.max(uWall * wallHWeight, uShelf);
 
             const hBase = Math.min(hFlareMax - 0.6, (6.8 + ridge - flute * (1.0 - 0.55 * flare)) * hScale);
@@ -1508,7 +1515,7 @@ function createBionicMeshCore() {
             dSolid = Math.max(dSolid, Math.max(-x, Math.max(y - H, absZFlange - hwFlange)));
 
             if (x < TPlate + 22) {
-              for (let s = 0; s < 3; s++) {
+              for (let s = 0; s < wallPos.length; s++) {
                 const dy = y - wallPos[s][0];
                 if (Math.abs(dy) > rWallOuter + 1.5) continue;
                 const dz = zLocal - wallPos[s][1];
@@ -1522,7 +1529,7 @@ function createBionicMeshCore() {
 
             if (y > H - TPlate - 20) {
               const depth = H - y;
-              for (let s = 0; s < 2; s++) {
+              for (let s = 0; s < shelfPos.length; s++) {
                 const dx = x - shelfPos[s][0];
                 if (Math.abs(dx) > rShelfOuter + 1.5) continue;
                 const dz = zLocal - shelfPos[s][1];
@@ -1752,12 +1759,12 @@ function createBionicMeshCore() {
   }
 
   function orientMeshForExport(mesh, p) {
-    const isUp = p && p.exportOrient === 'upright';
+    const mode = p && p.exportOrient;
     const nv = mesh.nv;
     const srcV = mesh.verts;
     const dstV = new Float32Array(srcV.length);
     const bf = clamp(Number(p && p.BFlange), 10, 200, 42);
-    if (isUp) {
+    if (mode === 'upright') {
       // Right-handed +90 deg rotation around Y: (x, y, z) -> (bf - z, y, x), shifted to z_min = 0
       let minZOut = 1e9;
       for (let i = 0; i < nv; i++) {
@@ -1770,6 +1777,23 @@ function createBionicMeshCore() {
         dstV[ix3] = bf - srcV[ix3 + 2];
         dstV[ix3 + 1] = srcV[ix3 + 1];
         dstV[ix3 + 2] = srcV[ix3] - minZOut;
+      }
+    } else if (mode === 'tilted45') {
+      // Right-handed +90 deg around Y then -45 deg around X: V-pose on outer L-corner, slices 45 deg across both flanges (~max(L,H)*0.707 height)
+      const c = 0.70710678;
+      let minZOut = 1e9;
+      for (let i = 0; i < nv; i++) {
+        const ix3 = i * 3;
+        const zRot = (srcV[ix3] - srcV[ix3 + 1]) * c;
+        if (zRot < minZOut) minZOut = zRot;
+      }
+      if (!Number.isFinite(minZOut)) minZOut = 0;
+      for (let i = 0; i < nv; i++) {
+        const ix3 = i * 3;
+        const x = srcV[ix3], y = srcV[ix3 + 1], z = srcV[ix3 + 2];
+        dstV[ix3] = bf - z;
+        dstV[ix3 + 1] = (x + y) * c;
+        dstV[ix3 + 2] = (x - y) * c - minZOut;
       }
     } else {
       // Optimal side-lying print orientation (X/Y tensile loops), seated flat on z = 0
@@ -1806,14 +1830,15 @@ function createBionicMeshCore() {
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const side = p.mirrorZ ? 'R' : 'L';
     const designPrefixes = {
-      compact: 'Compact Bracket v3.7 ',
-      topology: 'Topology Bracket v3.7 ',
-      genarch: 'GenArch X-Bracket v3.7 ',
-      brace: 'Heavy Brace Bracket v3.7 ',
-      truss: 'Rib Truss Bracket v3.7 ',
-      tough: 'Heavy Gusset Bracket v3.7 ',
-      ttruss: 'T-Profile K-Truss v3.7 ',
-      bionic: 'Bionic Shelf Bracket v3.7 '
+      bionic_sym: 'Symmetric Bionic v3.8 ',
+      compact: 'Compact Bracket v3.8 ',
+      topology: 'Topology Bracket v3.8 ',
+      genarch: 'GenArch X-Bracket v3.8 ',
+      brace: 'Heavy Brace Bracket v3.8 ',
+      truss: 'Rib Truss Bracket v3.8 ',
+      tough: 'Heavy Gusset Bracket v3.8 ',
+      ttruss: 'T-Profile K-Truss v3.8 ',
+      bionic: 'Bionic Shelf Bracket v3.8 '
     };
     const prefix = designPrefixes[normalizeDesignType(p.designType)];
     const hdr = prefix + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
@@ -1951,21 +1976,30 @@ function createBionicMeshCore() {
       '</Relationships>\n';
 
     const titlePrefixes = {
-      compact: 'Kompakt-Regalhalter v3.7 ',
-      topology: 'Topologie-Regalhalter v3.7 ',
-      genarch: 'X-Bogen-Regalhalter v3.7 ',
-      brace: 'Streben-Regalhalter v3.7 ',
-      truss: 'Fachwerk-Regalhalter v3.7 ',
-      tough: 'Schwerlast-Winkel G v3.7 ',
-      ttruss: 'T-Profil-Fachwerk H v3.7 ',
-      bionic: 'Bionischer Regalhalter v3.7 '
+      bionic_sym: 'Bionischer Regalhalter Symmetrisch v3.8 ',
+      compact: 'Kompakt-Regalhalter v3.8 ',
+      topology: 'Topologie-Regalhalter v3.8 ',
+      genarch: 'X-Bogen-Regalhalter v3.8 ',
+      brace: 'Streben-Regalhalter v3.8 ',
+      truss: 'Fachwerk-Regalhalter v3.8 ',
+      tough: 'Schwerlast-Winkel H v3.8 ',
+      ttruss: 'T-Profil-Fachwerk I v3.8 ',
+      bionic: 'Bionischer Regalhalter v3.8 '
     };
+    const expMode = (p && (p.exportOrient === 'upright' || p.exportOrient === 'tilted45')) ? p.exportOrient : 'flat';
+    const fiberAdvice = expMode === 'tilted45'
+      ? '45-deg tilted pose: layers cut diagonally across corner; zero 90-deg delamination plane; enable tree support build-plate only.'
+      : (expMode === 'upright'
+        ? 'Upright Z-layer pose: planar wall back; use 5-6 walls, +5-10C nozzle temp, max 25-30% fan, +-45 deg Gyroid for Z-layer adhesion.'
+        : 'Side-lying X/Y pose: optimal continuous tensile loops along struts and flanges; build-plate tree support recommended.');
     const titlePrefix = titlePrefixes[normalizeDesignType(p.designType)];
     const parts = [];
     parts.push(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
       '  <metadata name="Title">' + titlePrefix + (p.mirrorZ ? 'R' : 'L') + ' (' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12)))) + 'mm)</metadata>\n' +
+      '  <metadata name="PrintOrientation">' + expMode + '</metadata>\n' +
+      '  <metadata name="FiberDirectionAdvice">' + fiberAdvice + '</metadata>\n' +
       '  <resources>\n' +
       '    <object id="1" type="model">\n' +
       '      <mesh>\n' +
@@ -2043,32 +2077,42 @@ function createBionicMeshCore() {
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const dt = normalizeDesignType(p.designType);
     const metaTitles = {
-      compact: 'Kompakt-Regalhalter v3.7 Paar L+R (',
-      topology: 'Topologie-Regalhalter v3.7 Paar L+R (',
-      genarch: 'X-Bogen-Regalhalter v3.7 Paar L+R (',
-      brace: 'Streben-Regalhalter v3.7 Paar L+R (',
-      truss: 'Fachwerk-Regalhalter v3.7 Paar L+R (',
-      tough: 'Schwerlast-Winkel G v3.7 Paar L+R (',
-      ttruss: 'T-Profil-Fachwerk H v3.7 Paar L+R (',
-      bionic: 'Bionischer Regalhalter v3.7 Paar L+R ('
+      bionic_sym: 'Bionischer Regalhalter Symmetrisch v3.8 Paar L+R (',
+      compact: 'Kompakt-Regalhalter v3.8 Paar L+R (',
+      topology: 'Topologie-Regalhalter v3.8 Paar L+R (',
+      genarch: 'X-Bogen-Regalhalter v3.8 Paar L+R (',
+      brace: 'Streben-Regalhalter v3.8 Paar L+R (',
+      truss: 'Fachwerk-Regalhalter v3.8 Paar L+R (',
+      tough: 'Schwerlast-Winkel H v3.8 Paar L+R (',
+      ttruss: 'T-Profil-Fachwerk I v3.8 Paar L+R (',
+      bionic: 'Bionischer Regalhalter v3.8 Paar L+R ('
     };
     const objBases = {
+      bionic_sym: 'Bionik_Sym_Regalhalter',
       compact: 'Kompakt_Regalhalter',
       topology: 'Topologie_Regalhalter',
       genarch: 'XBogen_Regalhalter',
       brace: 'Streben_Regalhalter',
       truss: 'Fachwerk_Regalhalter',
-      tough: 'Schwerlast_Winkel_G',
-      ttruss: 'TProfil_Fachwerk_H',
+      tough: 'Schwerlast_Winkel_H',
+      ttruss: 'TProfil_Fachwerk_I',
       bionic: 'Bionik_Regalhalter'
     };
     const metaTitle = metaTitles[dt] + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
     const objBase = objBases[dt];
+    const expMode = (p && (p.exportOrient === 'upright' || p.exportOrient === 'tilted45')) ? p.exportOrient : 'flat';
+    const fiberAdvice = expMode === 'tilted45'
+      ? '45-deg tilted pose: layers cut diagonally across corner; zero 90-deg delamination plane; enable tree support build-plate only.'
+      : (expMode === 'upright'
+        ? 'Upright Z-layer pose: planar wall back; use 5-6 walls, +5-10C nozzle temp, max 25-30% fan, +-45 deg Gyroid for Z-layer adhesion.'
+        : 'Side-lying X/Y pose: optimal continuous tensile loops along struts and flanges; build-plate tree support recommended.');
     const parts = [];
     parts.push(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
       '  <metadata name="Title">' + metaTitle + '</metadata>\n' +
+      '  <metadata name="PrintOrientation">' + expMode + '</metadata>\n' +
+      '  <metadata name="FiberDirectionAdvice">' + fiberAdvice + '</metadata>\n' +
       '  <resources>\n'
     );
 
@@ -2076,8 +2120,8 @@ function createBionicMeshCore() {
     append3mfObjectXml(parts, 2, objBase + '_Rechts', meshR);
 
     // Side-by-side placement flat on build plate (z = 0)
-    const isUp = p && p.exportOrient === 'upright';
-    const pairTransform = isUp
+    const isZBedRot = expMode === 'upright' || expMode === 'tilted45';
+    const pairTransform = isZBedRot
       ? ('1 0 0 0 1 0 0 0 1 ' + Math.round(bf + 18) + ' 0 0')
       : ('1 0 0 0 1 0 0 0 1 0 ' + Math.round((Number(p.H) || 180) + 18) + ' 0');
 
@@ -2937,10 +2981,10 @@ function createBionicMeshCore() {
               ? (H - Math.max(12.0, 24.0 * (H / 200.0)))
               : (isTTruss
                 ? (H - Math.max(sdf.TPlate + 12.0, 49.4 * (H / 193.56)))
-                : (isTopo ? (H - Math.max(22.0, 25.0 * (H / 150.0))) : (0.757 * H)))))));
+                : (isTopo ? (H - Math.max(22.0, 25.0 * (H / 150.0))) : (dtFem === 'bionic_sym' ? (158.0 * (H / 205.0)) : (0.757 * H))))))));
     const loadArmFrac = loadPos === 'edge' ? 0.86 : (loadPos === 'front' ? 0.72 : 0.52);
     const anchorForceN = (totalLoadN * (L * loadArmFrac)) / Math.max(30.0, topArmMm);
-    const nTopScrews = (isCompact || isGenArch || isTTruss) ? 2 : 1;
+    const nTopScrews = (isCompact || isGenArch || isTTruss || dtFem === 'bionic_sym') ? 2 : 1;
     const rBoltBear = sdf.isFlatWasher ? sdf.rWallOuter : sdf.rWallHead;
     const aWasherMm2 = Math.max(12.0, Math.PI * (rBoltBear * rBoltBear - sdf.rWallShaft * sdf.rWallShaft) * nTopScrews);
     const boltBearingMpa = anchorForceN / aWasherMm2;

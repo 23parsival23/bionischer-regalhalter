@@ -1,7 +1,7 @@
-# Bionic Shelf Bracket Studio (v3.7)
+# Bionic Shelf Bracket Studio (v3.8)
 
 [![Build Desktop Installers & CRA Security Checks](https://github.com/23parsival23/bionischer-regalhalter/actions/workflows/build-desktop.yml/badge.svg)](https://github.com/23parsival23/bionischer-regalhalter/actions/workflows/build-desktop.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: Noncommercial](https://img.shields.io/badge/License-PolyForm--NC--1.0-f59e0b.svg)](LICENSE)
 [![Security: EU CRA & TARA](https://img.shields.io/badge/Security-EU%20CRA%20%2B%20TARA-16a34a.svg)](docs/SECURITY_CRA_TARA.md)
 
 **Bionic Shelf Bracket Studio** is a **100% offline parametric 3D-CAD generator and 3D Hex8 Finite-Element (FEM) structural studio** for 3D-printed shelf brackets. It exports watertight binary `.STL` files, multi-part `.3MF` build plates (`L`, `R`, or `L+R` pair side-by-side at `z = 0`), `.ZIP` STL pairs, and **1:1 printable `.SVG` wall drilling templates** — running with zero external network requests or telemetry across:
@@ -13,12 +13,14 @@
 
 ---
 
-## Key Capabilities (v3.7)
+## Key Capabilities (v3.8)
 
-- **8 Parametric Design Variants (`A`–`H`):** From organic bionic struts with offset mounting channels to compact open-corner cages, generative X-arch trusses, `45°` heavy braces, rib trusses with fixed `Ø 10 mm` screwdriver channels, heavy-duty chamfered gussets (`Ø 14 mm` bores), and T-profile K-truss brackets (`4+4` dual-row flange screws).
+- **9 Parametric Design Variants (`A`–`I`):** From organic bionic struts with offset mounting channels (**A**) and symmetrical `2+1` centered bionic (**B**) to 3D double-wishbone topology (**C**), compact open-corner cages (**D**), generative X-arch trusses (**E**), `45°` heavy braces (**F**), rib trusses with fixed `Ø 10 mm` screwdriver channels (**G**), heavy-duty chamfered gussets with `Ø 14 mm` bores (**H**), and T-profile K-truss brackets with `4+4` dual-row flange screws (**I**).
+- **Planar Inner Flanges & Clean Root Fillets (v3.8):** Open wall and shelf plate faces on all bionic and topology variants stay strictly flat right up to compact `~4 mm` strut exit fillets — eliminating contour-ring ripples on upright or angled slicer cuts.
+- **Anti-Delamination `45° Diagonal` Print Orientation & Fiber Guidance (v3.8):** Choose between **Side-Lying (`flat`, optimal X/Y tensile loops)**, **`45° Diagonal` (`tilted45`, balanced V-pose on the outer L-corner so Z-layers cut diagonally through corners with zero `90°` shear cleavage)**, and **Wall Plate Down (`upright`, support-free Z-layers with automatic wall/temp guidance)**. Exported `.3MF` files embed `<metadata name="PrintOrientation">` and `<metadata name="FiberDirectionAdvice">`.
+- **High-Contrast Color-Vision Accessible UI (v3.8):** Zero white-on-blue buttons; `.STL`, `.3MF`, view tabs, Left/Right/Pair selectors, and FEM toggles all use neutral high-contrast buttons and crisp foreground borders for deuteranopia/protanopia/tritanopia legibility.
 - **Fixed Screw Holes Across Any Scaling:** Screw diameters (`Ø 2.5–10 mm` wall / `Ø 2.0–8 mm` shelf) stay **pinned at exact millimeter sizes** even when scaling shelf depth (`105–420 mm`), load factor (`80–135%`), or payload (`5–250` in `kg`, `×10 kg`, `kN`, `N`, `lbs`).
 - **Two Screw Head Geometries:** Switch dynamically between **90° Countersunk (DIN 7997)** and **Pan Head / Fender Washer Counterbore (DIN 9021)**, updating both 3D CAD cutouts and FEM bolt-head bearing stress (`boltBearingMpa`).
-- **Print-Ready Export Bed Orientation:** Toggle between **Side-Lying (`flat`, optimal X/Y tensile loops on `z = 0`)** and **Wall Plate Down (`upright`, support-free Z-layers on `z = 0`)**. Paired `.3MF` exports automatically place `L` and `R` brackets flat beside each other on `z = 0`.
 - **Real-Time 3D Hex8 Voxel-FEM Solver (`mesh-core.js` Worker):**
   - 2-zone orthotropic model separating **solid perimeter walls/top-bottom shells** from **12 selectable infill patterns** (`0–100%` Gyroid, Cubic, Adaptive Cubic, Triangles, Tri-Hexagon, Grid, Honeycomb, 3D Honeycomb, Rectilinear, Concentric, Cross, Lightning), nozzle line width, layer height, print quality, and load duration.
   - **Thermal & Creep Derating (`-10 °C` to `+60 °C`):** Side-by-side comparison for **Winter (`0 °C`)**, **Room (`23 °C`)**, **Summer (`40 °C`)**, and **Direct Sun (`50 °C`)** across Tsai-Wu failure index, $\sigma_1$, $\sigma_{\text{Layer}}$, $\varepsilon_1$, displacement $u$, and Safety Factor (`SF`), including Saint-Venant singularity filtering and 3D boundary condition symbols.
@@ -28,22 +30,27 @@
 
 ---
 
-## 8 Parametric Bracket Designs (`A`–`H`)
+## 9 Parametric Bracket Designs (`A`–`I`)
 
 | ID | Design Variant | Ref. Size (`L × H × Flange`) | Mounting Pattern | Structural Highlight & Slicer Notes |
 | :---: | :--- | :---: | :---: | :--- |
-| **A** | **Organic Bionic Web** | `300 × 205 × 42 mm` | `3` Wall (offset) + `2` Shelf | Asymmetric `42+ mm` flange moves wall screws outside bionic tubes for unobstructed screwdriver access. |
-| **B** | **Topology 3D Truss** | `200 × 150 × 42 mm` | `2` Wall + `2` Shelf (`≥14 mm` clear) | 3D double-wishbone spatial struts centered over unobstructed screw channels. |
-| **C** | **Compact 1:1** | `125 × 125 × 42 mm` | `3` Wall + `3` Shelf (open corner) | Twin upper screws straddle an open inner corner; front `3`-finger organic tensile membrane. |
-| **D** | **Generative X-Arch** | `105 × 128 × 46 mm` | `3` Wall + `3` Shelf (open corner) | Crossed lower X-hub + twin outer compression arches around a teardrop cutout. |
-| **E** | **Heavy 45° Brace** | `240 × 240 × 40 mm` | `2` Wall + `2` Shelf (deep c'bore) | Solid chamfered L-flanges + full-width `45°` compression strut; nearly 100% support-free side-lying. |
-| **F** | **1:1 Rib Truss** | `170 × 175 × 30 mm` | `2` Wall + `2` Shelf + **`2× Ø10`** | Three `45°` structural ribs with central spine and fixed **`Ø 10 mm`** coaxial screwdriver tunnels. |
-| **G** | **Heavy-Duty Gusset** | `200 × 200 × 40 mm` | `3` Wall + `2` Shelf + **`Ø14` bores** | Full-width right-triangle gusset with two rounded windows, Z-chamfers & coaxial `Ø14 mm` nose access tunnels. |
-| **H** | **T-Beam K-Truss** | `240 × 194 × 40 mm` | **`4` Wall + `4` Shelf (`2+2 L/R`)** | Thick `10 mm` K-truss central web smoothly filleted into `40 mm` wide T-flanges; all 8 screws clear the web. |
+| **A** | **Organic Bionic Web** | `300 × 205 × 42 mm` | `3` Wall (offset) + `2` Shelf | Asymmetric `42+ mm` flange moves wall screws outside bionic tubes for unobstructed screwdriver access; planar inner flanges. |
+| **B** | **Symmetrical Bionic** | `300 × 205 × 50 mm` | `3` Wall (`2+1`) + `3` Shelf (`2+1`) | Centered round bionic struts on wide `50 mm` planar flanges with symmetric twin upper/inner screws flanking the strut. |
+| **C** | **Topology 3D Truss** | `200 × 150 × 42 mm` | `2` Wall + `2` Shelf (`≥14 mm` clear) | 3D double-wishbone spatial struts centered over unobstructed screw channels. |
+| **D** | **Compact 1:1** | `125 × 125 × 42 mm` | `3` Wall + `3` Shelf (open corner) | Twin upper screws straddle an open inner corner; front `3`-finger organic tensile membrane. |
+| **E** | **Generative X-Arch** | `105 × 128 × 46 mm` | `3` Wall + `3` Shelf (open corner) | Crossed lower X-hub + twin outer compression arches around a teardrop cutout. |
+| **F** | **Heavy 45° Brace** | `240 × 240 × 40 mm` | `2` Wall + `2` Shelf (deep c'bore) | Solid chamfered L-flanges + full-width `45°` compression strut; nearly 100% support-free side-lying. |
+| **G** | **1:1 Rib Truss** | `170 × 175 × 30 mm` | `2` Wall + `2` Shelf + **`2× Ø10`** | Three `45°` structural ribs with central spine and fixed **`Ø 10 mm`** coaxial screwdriver tunnels. |
+| **H** | **Heavy-Duty Gusset** | `200 × 200 × 40 mm` | `3` Wall + `2` Shelf + **`Ø14` bores** | Full-width right-triangle gusset with two rounded windows, Z-chamfers & coaxial `Ø14 mm` nose access tunnels. |
+| **I** | **T-Beam K-Truss** | `240 × 194 × 40 mm` | **`4` Wall + `4` Shelf (`2+2 L/R`)** | Thick `10 mm` K-truss central web smoothly filleted into `40 mm` wide T-flanges; all 8 screws clear the web. |
 
-| Design G — Heavy-Duty Gusset (`200×200`) | Design H — T-Beam K-Truss (`240×194`) |
+| Design B — Symmetrical Bionic (`300×205`, Planar Flanges) | Print Bed `45° Diagonal` Anti-Delamination Pose |
 | :---: | :---: |
-| ![Design G Heavy-Duty Gusset](docs/screenshots/02-design-g-heavy-gusset.png) | ![Design H T-Beam K-Truss](docs/screenshots/03-design-h-tbeam-truss.png) |
+| ![Design B Symmetrical Bionic](docs/screenshots/07-design-b-symmetrical.png) | ![45-Degree Print Bed Pose](docs/screenshots/08-printbed-45deg.png) |
+
+| Design H — Heavy-Duty Gusset (`200×200`) | Design I — T-Beam K-Truss (`240×194`) |
+| :---: | :---: |
+| ![Design H Heavy-Duty Gusset](docs/screenshots/02-design-h-heavy-gusset.png) | ![Design I T-Beam K-Truss](docs/screenshots/03-design-i-tbeam-truss.png) |
 
 ---
 
@@ -94,7 +101,7 @@ cargo tauri build
 
 To prevent documentation and screenshots from drifting behind UI or CAD changes:
 
-1. **Automated Screenshot Pipeline ([`scripts/update-docs-screenshots.ps1`](scripts/update-docs-screenshots.ps1)):** Launches headless Edge with WebGL/CDP, switches to English, selects Designs A/G/H, opens Stress/Assembly/SVG views, and refreshes all 6 PNGs inside [`docs/screenshots/`](docs/screenshots/). The companion GitHub workflow [`.github/workflows/update-docs-screenshots.yml`](.github/workflows/update-docs-screenshots.yml) runs the exact same flow via Playwright/Chromium on demand.
+1. **Automated Screenshot Pipeline ([`scripts/update-docs-screenshots.ps1`](scripts/update-docs-screenshots.ps1)):** Launches headless Edge with WebGL/CDP, switches to English, selects Designs A/B/H/I, opens `45° Diagonal` Print Bed, Stress, Assembly, and SVG views, and refreshes all 8 PNGs inside [`docs/screenshots/`](docs/screenshots/). The companion GitHub workflow [`.github/workflows/update-docs-screenshots.yml`](.github/workflows/update-docs-screenshots.yml) runs the exact same flow via Playwright/Chromium on demand.
 2. **CI Consistency Gate ([`scripts/check-docs-sync.py`](scripts/check-docs-sync.py)):** Executed on **every push and pull request** inside `ci-security-and-tests`. It fails CI if:
    - Versions diverge across `Cargo.toml`, `tauri.conf.json`, `index.html`, `sw.js`, `app.js`, `mesh-core.js`, `README.md`, `SECURITY.md`, or `docs/SECURITY_CRA_TARA.md`,
    - Design counts in `index.html` disagree with `README.md`, or
@@ -110,4 +117,4 @@ To prevent documentation and screenshots from drifting behind UI or CAD changes:
 - **Full Audit & Conformity Docs:**
   - **[`docs/SECURITY_CRA_TARA.md`](docs/SECURITY_CRA_TARA.md)** — Attack vector audit (`V01`–`V10`), EU Cyber Resilience Act (Regulation (EU) 2024/2847) Annex I Part I & II compliance matrix, SBOM, and ISO/SAE 21434 + STRIDE TARA (`T01`–`T09`).
   - **[`SECURITY.md`](SECURITY.md)** — Security architecture summary and Coordinated Vulnerability Disclosure (CVD) policy.
-  - **[`LICENSE`](LICENSE)** — MIT License + structural engineering disclaimer.
+  - **[`LICENSE`](LICENSE)** — Open-source **Noncommercial License (PolyForm-NC-1.0.0 terms)**: copyright retained by `23parsival23`; free for personal/noncommercial use & 3D printing; commercial use requires explicit written permission; includes engineering disclaimer.

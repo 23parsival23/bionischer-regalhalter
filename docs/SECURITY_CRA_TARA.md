@@ -1,6 +1,6 @@
-# Sicherheitsanalyse, Schwachstellenprüfung, EU CRA & TARA (Stand v3.7.0)
+# Sicherheitsanalyse, Schwachstellenprüfung, EU CRA & TARA (Stand v3.8.0)
 
-Dieses Dokument fasst die technische Sicherheitsprüfung (**Code-Audit & Angriffsvektoren**), die Konformitätsanalyse nach dem **EU Cyber Resilience Act (Verordnung (EU) 2024/2847 – CRA)** sowie die strukturierte **Threat Analysis and Risk Assessment (TARA nach ISO/SAE 21434 & STRIDE)** für **Bionik-Regalhalter Studio (v3.7.0)** — 8 parametrische Design-Varianten `A`–`H` — zusammen.
+Dieses Dokument fasst die technische Sicherheitsprüfung (**Code-Audit & Angriffsvektoren**), die Konformitätsanalyse nach dem **EU Cyber Resilience Act (Verordnung (EU) 2024/2847 – CRA)** sowie die strukturierte **Threat Analysis and Risk Assessment (TARA nach ISO/SAE 21434 & STRIDE)** für **Bionik-Regalhalter Studio (v3.8.0)** — 9 parametrische Design-Varianten `A`–`I` — zusammen.
 
 ---
 
@@ -18,7 +18,7 @@ flowchart LR
     UI -->|"TB3: Tauri IPC (nur 2 Commands)"| RS["Rust Backend (lib.rs / bionic_core.rs / mesh_gen.rs)"]
     RS -->|"Nur per nativem OS Save-Dialog"| FS["Lokales Dateisystem (.stl / .3mf)"]
     UI -->|"TextDecoder / SVG DOM / Blob Download"| DL["Browser-Downloads (.stl / .3mf / .zip / .svg / .json)"]
-    UI <-->|"TB4: Strikt validiertes JSON (max 32 KB)"| LS["localStorage (Schluessel v36)"]
+    UI <-->|"TB4: Strikt validiertes JSON (max 32 KB)"| LS["localStorage (Schluessel v38)"]
     GH["GitHub Actions CI/CD (.github/workflows/build-desktop.yml)"] -->|"cargo test + cargo audit + SBOM"| REL["Signatur-Kandidaten (MSI/EXE/DEB/AppImage/DMG)"]
 ```
 
@@ -40,7 +40,7 @@ flowchart LR
 | **V06** | **Concurrent Export DoS über Tauri IPC** | `src-tauri/src/lib.rs` | Mitigiert (neu v3.6) | Globale `AtomicBool` + RAII-Guard (`EXPORT_IN_PROGRESS` / `ExportBusyGuard`) verhindert parallele Multi-Millionen-Voxel-Läufe durch schnelles Doppelklicken oder geskriptete IPC-Aufrufe. |
 | **V07** | **Path Traversal bei paarweisem STL-Export (`L`+`R`)** | `src-tauri/src/lib.rs` | Gehärtet (v3.6) | Dateipfadwahl ausschließlich durch nativen OS-Save-Dialog (`tauri_plugin_dialog`). Der Dateistamm wird vor Erzeugung der `_L.stl` / `_R.stl` Geschwisterdateien auf ASCII-Alphanumerik (`_`, `-`) bereinigt; bei leerem Ergebnis greift ein sicherer Fallback-Stamm. |
 | **V08** | **Tauri Capabilities / Over-Privileged IPC** | `src-tauri/capabilities/default.json` | Minimal / Sicher | Ausschließlich `"core:default"`; kein `fs:allow-*`, kein `shell:allow-open`, kein `http:allow-*` aktiviert. Exponiert nur `get_app_info` und `export_bracket_file`. |
-| **V09** | **Cache-Poisoning / Origin-Leak im Service Worker** | `sw.js` | Sicher | Reagiert nur auf `GET`-Anfragen derselben Origin (`url.origin === self.location.origin`), versionierter Cache-Schlüssel (`bionik-studio-v3.7`), alte Caches werden beim Aktivieren bereinigt. |
+| **V09** | **Cache-Poisoning / Origin-Leak im Service Worker** | `sw.js` | Sicher | Reagiert nur auf `GET`-Anfragen derselben Origin (`url.origin === self.location.origin`), versionierter Cache-Schlüssel (`bionik-studio-v3.8`), alte Caches werden beim Aktivieren bereinigt. |
 | **V10** | **GitHub Actions Token Over-Privilege & Supply Chain** | `.github/workflows/build-desktop.yml`, `src-tauri/Cargo.toml` | Behoben (v3.7) | Top-Level `permissions: contents: read` nach Minimalprinzip; `contents: write` ausschließlich auf dem Release-Job `build-desktop` bei Tag-Push / manuellem Start. `zip 2.6.1` (6 gemeldete RUSTSEC-Advisories + transitive `chrono`-Warnung) in v3.7 komplett durch eigenen Pure-Rust-PKZIP-Writer + `flate2` ersetzt; automatisches `cargo test`, strikt fehlschlagendes `cargo audit`, `check-docs-sync.py` und CycloneDX-SBOM-Artefakt in CI. **Hinweis:** Die ältere C#-Batch-Hilfsdatei `MeshGenerator3D.cs` ist nicht Teil der Desktop-App und muss vor Nutzung isoliert gehalten werden. |
 
 ---
@@ -50,7 +50,7 @@ flowchart LR
 ### 3.1 Regulatorische Einordnung
 - **Produkt mit digitalen Elementen:** Bionik-Regalhalter Studio (Desktop-Anwendung mit nativen Installern + PWA/Web-App).
 - **Klassifizierung:** **Standard-Produkt (keine „Wichtig“- oder „Kritisch“-Klasse nach Anhang III/IV)** — reine lokale Offline-CAD-/FEM-Berechnungssoftware ohne Netzwerk-Konnektivität, Kryptografie-Infrastruktur oder Industrie-Steuerungsanbindung.
-- **Open-Source-Hinweis (Art. 2 Abs. 1 & Erwägungsgrund 18 CRA):** Solange die Software **kostenlos ohne kommerzielle Tätigkeit** (z. B. ohne Vertrieb gegen Entgelt, ohne kostenpflichtige Support-Verträge oder Monetarisierung) bereitgestellt wird, fällt sie nicht unter die Herstellerpflichten des CRA. Sobald eine **kommerzielle Bereitstellung auf dem Unionsmarkt** erfolgt, gelten ab dem **11.12.2027** vollumfänglich Art. 13–14 & Anhang I (Meldepflichten Art. 14 bereits ab **11.09.2026**).
+- **Open-Source- & Lizenz-Hinweis (Art. 2 Abs. 1 CRA):** Veröffentlicht unter einer nicht-kommerziellen Open-Source-Lizenz (`PolyForm-NC-1.0.0`-kompatibel, Rechteinhaber `23parsival23`). Solange die Software **kostenlos ohne kommerzielle Tätigkeit** (z. B. ohne Vertrieb gegen Entgelt, ohne kostenpflichtige Support-Verträge oder Monetarisierung) bereitgestellt wird, fällt sie nicht unter die Herstellerpflichten des CRA. Kommerzielle Nutzung bedarf zudem der ausdrücklichen Zustimmung des Rechteinhabers; ab dem **11.12.2027** gelten bei kommerzieller Bereitstellung Art. 13–14 & Anhang I (Meldepflichten Art. 14 bereits ab **11.09.2026**).
 
 ### 3.2 Bewertung nach Anhang I Teil I — Grundlegende Sicherheitsanforderungen an das Produkt
 

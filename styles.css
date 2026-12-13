@@ -250,6 +250,12 @@ details[open] .group-open\:rotate-180 { transform: rotate(180deg); }
 .btn-secondary:hover {
   border-color: var(--primary);
 }
+.btn-active-hc {
+  background-color: var(--secondary);
+  color: var(--foreground);
+  border: 1.5px solid var(--foreground);
+  font-weight: 600;
+}
 
 .design-card {
   background-color: var(--background);
@@ -350,9 +356,9 @@ details[open] .group-open\:rotate-180 { transform: rotate(180deg); }
   color: var(--foreground);
 }
 .fem-temp-btn.is-active, .fem-infill-btn.is-active {
-  background-color: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-foreground);
+  background-color: var(--secondary);
+  border: 1.5px solid var(--foreground);
+  color: var(--foreground);
   font-weight: 600;
 }
 .fem-mode-bar {
@@ -386,8 +392,9 @@ details[open] .group-open\:rotate-180 { transform: rotate(180deg); }
   color: var(--foreground);
 }
 .fem-mode-btn.is-active {
-  background-color: var(--primary);
-  color: var(--primary-foreground);
+  background-color: var(--secondary);
+  border: 1.5px solid var(--foreground);
+  color: var(--foreground);
   font-weight: 600;
 }
 .fem-adv-panel {

@@ -404,7 +404,9 @@ pub fn mirror_mesh_z(mesh: &Mesh3D, b_flange: f64) -> Mesh3D {
 }
 
 fn design_labels(p: &BracketParams) -> (&'static str, &'static str) {
-    if p.is_compact() {
+    if p.is_bionic_sym() {
+        ("Bionischer Regalhalter Sym.", "Bionik_Sym_Regalhalter")
+    } else if p.is_compact() {
         ("Kompakt-Regalhalter", "Kompakt_Regalhalter")
     } else if p.is_topology() {
         ("Topologie-Regalhalter", "Topologie_Regalhalter")
@@ -415,9 +417,9 @@ fn design_labels(p: &BracketParams) -> (&'static str, &'static str) {
     } else if p.is_truss() {
         ("Fachwerk-Regalhalter", "Fachwerk_Regalhalter")
     } else if p.is_tough() {
-        ("Schwerlast-Winkel G", "Schwerlast_Winkel_G")
+        ("Schwerlast-Winkel H", "Schwerlast_Winkel_H")
     } else if p.is_ttruss() {
-        ("T-Profil-Fachwerk H", "TProfil_Fachwerk_H")
+        ("T-Profil-Fachwerk I", "TProfil_Fachwerk_I")
     } else {
         ("Bionischer Regalhalter", "Bionik_Regalhalter")
     }
@@ -440,7 +442,19 @@ fn escape_xml(s: &str) -> String {
 
 pub fn orient_mesh_for_export(mesh: &Mesh3D, p: &BracketParams) -> Mesh3D {
     let bf = p.b_flange as f32;
-    let verts = if p.is_export_upright() {
+    let verts = if p.is_export_tilted45() {
+        let c = 0.70710678_f32;
+        let min_z = mesh
+            .verts
+            .iter()
+            .map(|v| (v.x - v.y) * c)
+            .fold(f32::INFINITY, f32::min);
+        let shift = if min_z.is_finite() { min_z } else { 0.0 };
+        mesh.verts
+            .iter()
+            .map(|v| Vec3f::new(bf - v.z, (v.x + v.y) * c, (v.x - v.y) * c - shift))
+            .collect()
+    } else if p.is_export_upright() {
         let min_x = mesh.verts.iter().map(|v| v.x).fold(f32::INFINITY, f32::min);
         let shift = if min_x.is_finite() { min_x } else { 0.0 };
         mesh.verts
@@ -474,7 +488,7 @@ pub fn write_binary_stl(path: &Path, mesh_in: &Mesh3D, p: &BracketParams) -> Res
     let side = if p.mirror_z { "R" } else { "L" };
     let (prefix, _) = design_labels(p);
     let title = format!(
-        "{} v3.7 {:.0}x{:.0}x{:.0}mm ({} Side)",
+        "{} v3.8 {:.0}x{:.0}x{:.0}mm ({} Side)",
         prefix, p.l, p.h, p.b_flange, side
     );
     let title_bytes = title.as_bytes();
@@ -545,6 +559,8 @@ fn write_3mf_object<W: Write>(
 fn write_3mf_with_objects(
     path: &Path,
     title: &str,
+    print_orient: &str,
+    fiber_advice: &str,
     objects: &[(u32, &str, &Mesh3D, Option<String>)],
 ) -> Result<u64, String> {
     let content_types = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
@@ -564,8 +580,12 @@ fn write_3mf_with_objects(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
          <model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n\
          \x20 <metadata name=\"Title\">{}</metadata>\n\
+         \x20 <metadata name=\"PrintOrientation\">{}</metadata>\n\
+         \x20 <metadata name=\"FiberDirectionAdvice\">{}</metadata>\n\
          \x20 <resources>",
-        escape_xml(title)
+        escape_xml(title),
+        escape_xml(print_orient),
+        escape_xml(fiber_advice)
     )
     .map_err(|e| e.to_string())?;
 
@@ -594,12 +614,32 @@ fn write_3mf_with_objects(
     )
 }
 
+fn orient_metadata(p: &BracketParams) -> (&'static str, &'static str) {
+    if p.is_export_tilted45() {
+        (
+            "tilted45",
+            "45-deg tilted pose: layers cut diagonally across corner; zero 90-deg delamination plane; enable tree support build-plate only.",
+        )
+    } else if p.is_export_upright() {
+        (
+            "upright",
+            "Upright Z-layer pose: planar wall back; use 5-6 walls, +5-10C nozzle temp, max 25-30% fan, +-45 deg Gyroid for Z-layer adhesion.",
+        )
+    } else {
+        (
+            "flat",
+            "Side-lying X/Y pose: optimal continuous tensile loops along struts and flanges; build-plate tree support recommended.",
+        )
+    }
+}
+
 pub fn write_3mf(path: &Path, mesh_in: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
     let mesh = orient_mesh_for_export(mesh_in, p);
     let side = if p.mirror_z { "R" } else { "L" };
     let (prefix, obj_base) = design_labels(p);
+    let (exp_mode, fiber_advice) = orient_metadata(p);
     let title = format!(
-        "{} v3.7 {} ({:.0}x{:.0}x{:.0}mm)",
+        "{} v3.8 {} ({:.0}x{:.0}x{:.0}mm)",
         prefix, side, p.l, p.h, p.b_flange
     );
     let obj_name = format!(
@@ -607,7 +647,13 @@ pub fn write_3mf(path: &Path, mesh_in: &Mesh3D, p: &BracketParams) -> Result<u64
         obj_base,
         if p.mirror_z { "Rechts" } else { "Links" }
     );
-    write_3mf_with_objects(path, &title, &[(1, &obj_name, &mesh, None)])
+    write_3mf_with_objects(
+        path,
+        &title,
+        exp_mode,
+        fiber_advice,
+        &[(1, &obj_name, &mesh, None)],
+    )
 }
 
 pub fn write_3mf_pair(
@@ -619,13 +665,14 @@ pub fn write_3mf_pair(
     let mesh_l = orient_mesh_for_export(mesh_l_in, p);
     let mesh_r = orient_mesh_for_export(mesh_r_in, p);
     let (prefix, obj_base) = design_labels(p);
+    let (exp_mode, fiber_advice) = orient_metadata(p);
     let title = format!(
-        "{} v3.7 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
+        "{} v3.8 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
         prefix, p.l, p.h, p.b_flange
     );
     let name_l = format!("{obj_base}_Links");
     let name_r = format!("{obj_base}_Rechts");
-    let tf_r = if p.is_export_upright() {
+    let tf_r = if p.is_export_upright() || p.is_export_tilted45() {
         format!("1 0 0 0 1 0 0 0 1 {:.2} 0 0", p.b_flange + 18.0)
     } else {
         format!("1 0 0 0 1 0 0 0 1 0 {:.2} 0", p.h + 18.0)
@@ -633,6 +680,8 @@ pub fn write_3mf_pair(
     write_3mf_with_objects(
         path,
         &title,
+        exp_mode,
+        fiber_advice,
         &[
             (1, &name_l, &mesh_l, None),
             (2, &name_r, &mesh_r, Some(tf_r)),
@@ -734,6 +783,7 @@ mod tests {
     #[test]
     fn test_designs_d_e_f_and_options_watertight() {
         for (design, depth, head, orient) in [
+            ("bionic_sym", 300.0, "countersink", "tilted45"),
             ("genarch", 105.0, "flat_washer", "flat"),
             ("brace", 180.0, "countersink", "upright"),
             ("truss", 170.0, "flat_washer", "flat"),

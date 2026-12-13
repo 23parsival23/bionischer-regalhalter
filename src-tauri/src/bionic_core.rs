@@ -146,6 +146,10 @@ impl Default for BracketParams {
 }
 
 impl BracketParams {
+    pub fn is_bionic_sym(&self) -> bool {
+        self.design_type.trim().eq_ignore_ascii_case("bionic_sym")
+    }
+
     pub fn is_topology(&self) -> bool {
         self.design_type.trim().eq_ignore_ascii_case("topology")
     }
@@ -180,6 +184,10 @@ impl BracketParams {
 
     pub fn is_export_upright(&self) -> bool {
         self.export_orient.trim().eq_ignore_ascii_case("upright")
+    }
+
+    pub fn is_export_tilted45(&self) -> bool {
+        self.export_orient.trim().eq_ignore_ascii_case("tilted45")
     }
 
     pub fn compute_adaptive(&mut self) {
@@ -282,6 +290,17 @@ impl BracketParams {
             self.b_flange = bf_raw.round().max(42.0);
             self.t_plate = ((5.4 * (self.l / 200.0).powf(0.48) * self.load_scale.powf(0.35))
                 .clamp(5.5, 11.0)
+                * 10.0)
+                .round()
+                / 10.0;
+        } else if self.is_bionic_sym() {
+            self.h = (self.l * (205.0 / 300.0)).round();
+            self.b = (30.0 * self.size_scale.powf(0.55) * self.load_scale.powf(0.45))
+                .clamp(22.0, 44.0)
+                .round();
+            self.b_flange = (self.b + 20.0).max(48.0).round().max(48.0);
+            self.t_plate = ((7.2 * self.size_scale.powf(0.50) * self.load_scale.powf(0.35))
+                .clamp(6.0, 11.0)
                 * 10.0)
                 .round()
                 / 10.0;
@@ -533,24 +552,27 @@ impl True3DBionicField {
                 });
         }
 
-        // 2. Asymmetric Offset 3D Bionic Web on Full 42mm Flange (v2.5: 3 wall holes in straight side line)
+        // 2. Asymmetric Offset (A) or Symmetrical Centered (B) 3D Bionic Web + Planar Inner Flanges
+        let is_bionic_sym = p.is_bionic_sym();
         let r_edge = 2.2 * sx;
         let r_tongue_w = (hw_flange * 0.35).min((6.0 * sx).max(3.5));
         let r_tongue_s = (hw_flange * 0.38).min((6.8 * sx).max(4.0));
-        let k_corner_xy = 7.0 * sx;
-        let k_root = 11.0 * sx;
+        let k_corner_xy = 4.2 * sx;
+        let k_root = (3.8 * sx).clamp(2.8, 4.5);
         let h_scale = sx.powf(0.55) * p.load_scale.powf(0.35);
 
-        let z_web = (hw_flange - 2.0).min((10.2 * h_scale).max(9.2));
-        let h_flare_max = (z_web - 0.8).min(9.4 * h_scale).max(7.2);
+        let z_web = if is_bionic_sym {
+            hw_flange
+        } else {
+            (hw_flange - 2.0).min((10.2 * h_scale).max(9.2))
+        };
+        let h_flare_max = if is_bionic_sym {
+            (hw_flange - 9.0).min(9.4 * h_scale).max(7.2)
+        } else {
+            (z_web - 0.8).min(9.4 * h_scale).max(7.2)
+        };
         let z_hole = (z_web + h_flare_max + 10.5).max(b_flange - 10.5);
 
-        let wall_pos = [
-            (166.0 * sy, z_hole),
-            (108.0 * sy, z_hole),
-            (18.0 * sy, z_hole),
-        ];
-        let shelf_pos = [(52.0 * sx, z_hole), (274.0 * sx, hw_flange)];
         let r_wall_shaft = (p.wall_screw_d + 0.4) * 0.5;
         let r_wall_head = (p.wall_screw_d * 2.0 + 0.8) * 0.5;
         let r_shelf_shaft = (p.shelf_screw_d + 0.4) * 0.5;
@@ -558,6 +580,31 @@ impl True3DBionicField {
         let is_flat_washer = p.is_flat_washer();
         let r_wall_outer = if is_flat_washer { (r_wall_head * 1.18).max(r_wall_shaft * 2.55) } else { r_wall_head };
         let r_shelf_outer = if is_flat_washer { (r_shelf_head * 1.18).max(r_shelf_shaft * 2.55) } else { r_shelf_head };
+
+        let z_off_w = (15.0 * (b_flange / 50.0)).max(12.5).min(hw_flange - r_wall_outer - 2.0);
+        let z_off_s = (15.0 * (b_flange / 50.0)).max(12.5).min(hw_flange - r_shelf_outer - 2.0);
+        let wall_pos: [(f64, f64); 3] = if is_bionic_sym {
+            [
+                (158.0 * sy, hw_flange - z_off_w),
+                (158.0 * sy, hw_flange + z_off_w),
+                (13.5 * sy, hw_flange),
+            ]
+        } else {
+            [
+                (166.0 * sy, z_hole),
+                (108.0 * sy, z_hole),
+                (18.0 * sy, z_hole),
+            ]
+        };
+        let shelf_pos: Vec<(f64, f64)> = if is_bionic_sym {
+            vec![
+                (48.0 * sx, hw_flange - z_off_s),
+                (48.0 * sx, hw_flange + z_off_s),
+                (274.0 * sx, hw_flange),
+            ]
+        } else {
+            vec![(52.0 * sx, z_hole), (274.0 * sx, hw_flange)]
+        };
 
         let mut data = vec![0.0_f32; total_voxels];
         let stride_z = n2d;
@@ -580,7 +627,7 @@ impl True3DBionicField {
                         r_tongue_w,
                     );
 
-                    let u_shelf = (-(((h - p.t_plate) - y).max(0.0) / (26.0 * sy)).powi(2)).exp();
+                    let u_shelf = (-(((h - p.t_plate) - y).max(0.0) / (12.0 * sy)).powi(2)).exp();
                     let wall_h_weight = 0.55 + 0.45 * (y / h).clamp(0.0, 1.0);
                     let row2 = iy * nx;
 
@@ -625,7 +672,7 @@ impl True3DBionicField {
                         let t_flute = ((d_smooth - 3.5) / 8.0).clamp(0.0, 1.0);
                         let flute = 1.35 * (t_flute * t_flute * (3.0 - 2.0 * t_flute));
 
-                        let u_wall = (-((x - p.t_plate).max(0.0) / (26.0 * sx)).powi(2)).exp();
+                        let u_wall = (-((x - p.t_plate).max(0.0) / (12.0 * sx)).powi(2)).exp();
                         let flare = (u_wall * wall_h_weight).max(u_shelf);
 
                         let h_base = ((6.8 + ridge - flute * (1.0 - 0.55 * flare)) * h_scale)
@@ -738,8 +785,8 @@ impl True3DBionicField {
 
         let k_node = 5.0 * sx;
         let k_sym = 5.5 * r_scale;
-        let k_root = 6.2 * sx;
-        let k_corner_xy = 5.0 * sx;
+        let k_root = (3.6 * sx).clamp(2.6, 4.2);
+        let k_corner_xy = 4.0 * sx;
         let r_edge = (p.t_plate * 0.34).min(1.8 * sx);
         let r_tongue_w = (hw_flange * 0.40).min((7.5 * sx).max(4.5));
         let r_tongue_s = (hw_flange * 0.42).min((8.5 * sx).max(5.0));
@@ -1067,7 +1114,7 @@ impl True3DBionicField {
 
         let k_node = 4.6 * sx;
         let k_sym = 5.2 * r_scale;
-        let k_root = 5.4 * sx;
+        let k_root = (3.4 * sx).clamp(2.4, 4.0);
         let r_edge = (p.t_plate * 0.30).min(1.4 * sx);
         let r_corner = (hw_flange * 0.28).min((4.5 * sx).max(3.5));
 
@@ -1433,7 +1480,7 @@ impl True3DBionicField {
 
         let k_node = 7.8 * sx;
         let k_sym = 7.2 * r_scale;
-        let k_root = 7.5 * sx;
+        let k_root = (3.8 * sx).clamp(2.6, 4.4);
         let r_edge = (p.t_plate * 0.30).min(1.4 * sx);
         let r_corner = (hw_flange * 0.26).min((4.5 * sx).max(3.5));
 

@@ -135,19 +135,32 @@ try {
     Start-Sleep -Milliseconds 250
     Save-Shot '01-studio-overview.png'
 
-    # Design G: Heavy-Duty Gusset (200x200x40)
+    # Design H: Heavy-Duty Gusset (200x200x40)
     Eval-Js "(() => { document.getElementById('t_pre9').click(); return 'ok'; })()" | Out-Null
     $null = Wait-MeshDim '200'
     Eval-Js "(() => { document.getElementById('btnResetCam')?.click(); window.scrollTo(0, 0); return 'ok'; })()" | Out-Null
     Start-Sleep -Milliseconds 260
-    Save-Shot '02-design-g-heavy-gusset.png'
+    Save-Shot '02-design-h-heavy-gusset.png'
 
-    # Design H: T-Beam K-Truss (240x194x40)
+    # Design I: T-Beam K-Truss (240x194x40)
     Eval-Js "(() => { document.getElementById('t_pre10').click(); return 'ok'; })()" | Out-Null
     $null = Wait-MeshDim '240'
     Eval-Js "(() => { document.getElementById('btnResetCam')?.click(); window.scrollTo(0, 0); return 'ok'; })()" | Out-Null
     Start-Sleep -Milliseconds 260
-    Save-Shot '03-design-h-tbeam-truss.png'
+    Save-Shot '03-design-i-tbeam-truss.png'
+
+    # Design B: Symmetrical Bionic (300x205x50, planar inner flanges)
+    Eval-Js "(() => { document.getElementById('t_pre_sym').click(); return 'ok'; })()" | Out-Null
+    $null = Wait-MeshDim '300'
+    Eval-Js "(() => { document.getElementById('btnResetCam')?.click(); window.scrollTo(0, 0); return 'ok'; })()" | Out-Null
+    Start-Sleep -Milliseconds 260
+    Save-Shot '07-design-b-symmetrical.png'
+
+    # Print Bed 45-deg Tilted V-Pose
+    Eval-Js "(() => { const el = document.getElementById('selExportOrient'); el.value = 'tilted45'; el.dispatchEvent(new Event('change', { bubbles: true })); document.getElementById('t_tabBed').click(); document.getElementById('btnResetCam')?.click(); window.scrollTo(0, 0); return 'ok'; })()" | Out-Null
+    Start-Sleep -Milliseconds 300
+    Save-Shot '08-printbed-45deg.png'
+    Eval-Js "(() => { const el = document.getElementById('selExportOrient'); el.value = 'flat'; el.dispatchEvent(new Event('change', { bubbles: true })); document.getElementById('t_tabSingle').click(); return 'ok'; })()" | Out-Null
 
     # FEM Stress Analysis + Advanced Slicer Panel (Design A Reference)
     Eval-Js "(() => { document.getElementById('femDeflText').textContent = 'FEM...'; document.getElementById('btnDesignBionic').click(); document.getElementById('t_pre3').click(); document.getElementById('t_tabStress').click(); document.getElementById('btnFemModeAdv').click(); return 'ok'; })()" | Out-Null
