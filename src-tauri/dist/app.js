@@ -1,4 +1,4 @@
-/* Bionik-Regalhalter Studio v3.8 - 9 Parametric Designs (A-I), Planar Flange Fillets, 45-Deg Anti-Delamination Pose, PolyForm Noncommercial, Color-Vision High Contrast */
+/* Bionik-Regalhalter Studio v3.9 - 9 Parametric Designs (A-I), Planar Flange Fillets, 45-Deg Anti-Delamination Pose, PolyForm Noncommercial, Color-Vision High Contrast, Opt-In 1-Click Updater */
 (() => {
   'use strict';
   if (typeof document === 'undefined' || !window.BionicMeshCore) return;
@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.8 • Offline PWA • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.8 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.9 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.9 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -266,8 +266,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.8 • Offline PWA • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.8 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.9 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.9 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -1177,17 +1177,47 @@
       btnDrillSvg: "1:1 Bohrschablone (.SVG)", btnSaveProj: "Speichern (.JSON)", btnLoadProj: "Laden", btnResetProj: "Reset",
       lblScrewHead: "Schraubenkopf-Form", optScrewCsk: "Senkkopf 90° (DIN 7997)", optScrewFlat: "Flachkopf / U-Scheibe (DIN 9021)",
       lblExportOrient: "Export-Drucklage (STL/3MF)", optExpFlat: "Seitenlage (optimal X/Y)", optExp45: "45°-Diagonale (Faser-Schutz)", optExpUp: "Wandplatte flach (stützfrei)",
-      projSaved: "Projekt gespeichert", projLoaded: "Projekt geladen", projReset: "Standard wiederhergestellt", projInvalid: "Ungültige Projektdatei"
+      projSaved: "Projekt gespeichert", projLoaded: "Projekt geladen", projReset: "Standard wiederhergestellt", projInvalid: "Ungültige Projektdatei",
+      btnUpdates: "Updates", updTitle: "Software-Updates & Release Notes", updClose: "Schließen",
+      updAutoLbl: "Beim Programmstart automatisch nach Updates suchen (Opt-in)",
+      updNotesLbl: "Release Notes (English / GitHub Releases):",
+      updBtnCheck: "Nach Updates suchen", updBtnInstall: "Jetzt mit 1 Klick aktualisieren",
+      updBtnInstallPwa: "PWA-Update mit 1 Klick aktivieren", updBtnGitHub: "GitHub Release öffnen",
+      updSecNote: "Offline bis Klick • Verifiziert über GitHub HTTPS / Ed25519",
+      updStatOffline: "Offline-Modus aktiv — Update-Prüfung erst auf Klick oder per Opt-in.",
+      updStatChecking: "Prüfe signierte Releases auf GitHub...",
+      updStatUpToDate: "Aktuell: v{cur} ist bereits die neueste Version.",
+      updStatAvail: "Neue Version v{new} verfügbar (aktuell v{cur})!",
+      updStatSignedAvail: "Signiertes 1-Klick-Update v{new} bereit (Ed25519 verifiziert)!",
+      updStatPwaReady: "Neue Web/PWA-Version geladen — jetzt per 1 Klick aktivieren!",
+      updStatInstalling: "Lade & verifiziere signiertes Update...",
+      updStatRepoPrivate: "Kein öffentliches GitHub-Release gefunden (HTTP 404 — Repo noch privat oder offline).",
+      updStatErr: "Update-Prüfung fehlgeschlagen (Offline oder GitHub nicht erreichbar)."
     },
     en: {
       btnDrillSvg: "1:1 Drill Template (.SVG)", btnSaveProj: "Save (.JSON)", btnLoadProj: "Load", btnResetProj: "Reset",
       lblScrewHead: "Screw Head Type", optScrewCsk: "Countersunk 90° (DIN 7997)", optScrewFlat: "Pan / Washer Bore (DIN 9021)",
       lblExportOrient: "Export Print Bed Pose", optExpFlat: "Side-Lying (Optimal X/Y)", optExp45: "45° Diagonal (Anti-Delamination)", optExpUp: "Wall Plate Down (Support-Free)",
-      projSaved: "Project saved", projLoaded: "Project loaded", projReset: "Defaults restored", projInvalid: "Invalid project file"
+      projSaved: "Project saved", projLoaded: "Project loaded", projReset: "Defaults restored", projInvalid: "Invalid project file",
+      btnUpdates: "Updates", updTitle: "Software Updates & Release Notes", updClose: "Close",
+      updAutoLbl: "Automatically check for updates on startup (Opt-in)",
+      updNotesLbl: "Release Notes (English / GitHub Releases):",
+      updBtnCheck: "Check for Updates", updBtnInstall: "1-Click Update & Restart",
+      updBtnInstallPwa: "1-Click Activate PWA Update", updBtnGitHub: "Open GitHub Release",
+      updSecNote: "Offline until click • Verified via GitHub HTTPS / Ed25519",
+      updStatOffline: "Offline mode active — update check runs only on click or opt-in.",
+      updStatChecking: "Checking signed releases on GitHub...",
+      updStatUpToDate: "Up to date: v{cur} is already the latest version.",
+      updStatAvail: "New version v{new} available (current v{cur})!",
+      updStatSignedAvail: "Signed 1-click update v{new} ready (Ed25519 verified)!",
+      updStatPwaReady: "New Web/PWA update staged — activate with 1 click!",
+      updStatInstalling: "Downloading & verifying signed update...",
+      updStatRepoPrivate: "No public GitHub release found (HTTP 404 — repository is still private or offline).",
+      updStatErr: "Update check failed (offline or GitHub unreachable)."
     },
     es: {
-      appBadge: "v3.8 • PWA Offline • 9 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.8 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.9 • PWA Offline • 9 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.9 Escritorio • Rust 3D • 3D-FEM",
       btnDrillSvg: "Plantilla 1:1 (.SVG)", btnSaveProj: "Guardar (.JSON)", btnLoadProj: "Cargar", btnResetProj: "Restaurar",
       lblScrewHead: "Cabeza de tornillo", optScrewCsk: "Avellanado 90° (DIN 7997)", optScrewFlat: "Arandela plana (DIN 9021)",
       lblExportOrient: "Orientación exportación", optExpFlat: "De lado (óptimo X/Y)", optExp45: "Diagonal 45° (Anti-Delaminación)", optExpUp: "Placa mural abajo (sin soporte)",
@@ -1214,11 +1244,21 @@
       slicerTipTTruss: "Perfil T Celosía K ({mat}): 4 ventanas en K y bridas de 40 mm con 4+4 tornillos libres.",
       femModeSimple: "Simple", femModeAdv: "Experto / Avanzado",
       femInfillPatLbl: "Patrón relleno", femInfillPctLbl: "Relleno:", femWallsLbl: "Paredes:",
-      femTempLbl: "Temperatura:", femTempW: "Invierno 0°C", femTempR: "Sala 23°C", femTempS: "Verano 40°C", femTempH: "Sol 50°C"
+      femTempLbl: "Temperatura:", femTempW: "Invierno 0°C", femTempR: "Sala 23°C", femTempS: "Verano 40°C", femTempH: "Sol 50°C",
+      btnUpdates: "Actualizaciones", updTitle: "Actualizaciones y Notas (EN)", updClose: "Cerrar",
+      updAutoLbl: "Buscar actualizaciones al iniciar (Opt-in)", updNotesLbl: "Release Notes (English / GitHub Releases):",
+      updBtnCheck: "Buscar actualizaciones", updBtnInstall: "Actualizar en 1 clic", updBtnInstallPwa: "Activar PWA en 1 clic",
+      updBtnGitHub: "Abrir Release en GitHub", updSecNote: "Offline hasta clic • Verificado vía HTTPS / Ed25519",
+      updStatOffline: "Modo offline activo — sin peticiones hasta clic o opt-in.", updStatChecking: "Comprobando releases en GitHub...",
+      updStatUpToDate: "Al día: v{cur} es la última versión.", updStatAvail: "¡Nueva versión v{new} disponible (actual v{cur})!",
+      updStatSignedAvail: "¡Actualización firmada v{new} lista (Ed25519)!", updStatPwaReady: "¡Nueva versión PWA lista para activar en 1 clic!",
+      updStatInstalling: "Descargando y verificando actualización...",
+      updStatRepoPrivate: "No hay release público en GitHub (HTTP 404 — repositorio privado u offline).",
+      updStatErr: "Error al comprobar actualizaciones (sin red)."
     },
     fr: {
-      appBadge: "v3.8 • PWA Hors-ligne • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.8 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.9 • PWA Hors-ligne • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.9 Bureau • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarit 1:1 (.SVG)", btnSaveProj: "Enregistrer (.JSON)", btnLoadProj: "Charger", btnResetProj: "Réinitialiser",
       lblScrewHead: "Tête de vis", optScrewCsk: "Fraisée 90° (DIN 7997)", optScrewFlat: "Tête plate / Rondelle (DIN 9021)",
       lblExportOrient: "Orientation export STL/3MF", optExpFlat: "Sur le flanc (optimal X/Y)", optExp45: "Diagonale 45° (Anti-délaminage)", optExpUp: "Platine murale à plat",
@@ -1245,11 +1285,21 @@
       slicerTipTTruss: "Profilé T Treillis K ({mat}) : 4 ouvertures en K et ailes 40 mm avec 4+4 vis dégagées.",
       femModeSimple: "Simple", femModeAdv: "Expert / Avancé",
       femInfillPatLbl: "Motif", femInfillPctLbl: "Taux:", femWallsLbl: "Parois:",
-      femTempLbl: "Température :", femTempW: "Hiver 0°C", femTempR: "Pièce 23°C", femTempS: "Été 40°C", femTempH: "Soleil 50°C"
+      femTempLbl: "Température :", femTempW: "Hiver 0°C", femTempR: "Pièce 23°C", femTempS: "Été 40°C", femTempH: "Soleil 50°C",
+      btnUpdates: "Mises à jour", updTitle: "Mises à jour & Notes de version (EN)", updClose: "Fermer",
+      updAutoLbl: "Vérifier automatiquement au démarrage (Opt-in)", updNotesLbl: "Release Notes (English / GitHub Releases):",
+      updBtnCheck: "Rechercher des mises à jour", updBtnInstall: "Installer en 1 clic", updBtnInstallPwa: "Activer la PWA en 1 clic",
+      updBtnGitHub: "Ouvrir la release GitHub", updSecNote: "Hors ligne jusqu'au clic • Vérifié HTTPS / Ed25519",
+      updStatOffline: "Mode hors ligne actif — aucune requête avant votre clic.", updStatChecking: "Vérification sur GitHub...",
+      updStatUpToDate: "À jour : v{cur} est la version actuelle.", updStatAvail: "Nouvelle version v{new} disponible (actuelle v{cur}) !",
+      updStatSignedAvail: "Mise à jour signée v{new} prête (Ed25519) !", updStatPwaReady: "Nouvelle version PWA prête — activer en 1 clic !",
+      updStatInstalling: "Téléchargement et vérification...",
+      updStatRepoPrivate: "Aucune release publique trouvée (HTTP 404 — dépôt encore privé ou hors ligne).",
+      updStatErr: "Échec de vérification (hors ligne ou GitHub inaccessible)."
     },
     pt: {
-      appBadge: "v3.8 • PWA Offline • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.8 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.9 • PWA Offline • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.9 Desktop • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarito 1:1 (.SVG)", btnSaveProj: "Salvar (.JSON)", btnLoadProj: "Carregar", btnResetProj: "Reset",
       lblScrewHead: "Cabeça do parafuso", optScrewCsk: "Escareada 90° (DIN 7997)", optScrewFlat: "Arruela plana (DIN 9021)",
       lblExportOrient: "Orientação exportação", optExpFlat: "Deitado de lado (X/Y)", optExp45: "Diagonal 45° (Proteção fibra)", optExpUp: "Flange parede na mesa",
@@ -1276,11 +1326,21 @@
       slicerTipTTruss: "Perfil T Treliça K ({mat}): 4 janelas K e abas de 40 mm com 4+4 parafusos livres.",
       femModeSimple: "Simples", femModeAdv: "Avançado",
       femInfillPatLbl: "Padrão", femInfillPctLbl: "Enchimento:", femWallsLbl: "Paredes:",
-      femTempLbl: "Temperatura:", femTempW: "Inverno 0°C", femTempR: "Sala 23°C", femTempS: "Verão 40°C", femTempH: "Sol 50°C"
+      femTempLbl: "Temperatura:", femTempW: "Inverno 0°C", femTempR: "Sala 23°C", femTempS: "Verão 40°C", femTempH: "Sol 50°C",
+      btnUpdates: "Atualizações", updTitle: "Atualizações e Notas (EN)", updClose: "Fechar",
+      updAutoLbl: "Verificar atualizações ao iniciar (Opt-in)", updNotesLbl: "Release Notes (English / GitHub Releases):",
+      updBtnCheck: "Verificar atualizações", updBtnInstall: "Atualizar em 1 clique", updBtnInstallPwa: "Ativar PWA em 1 clique",
+      updBtnGitHub: "Abrir Release no GitHub", updSecNote: "Offline até clicar • Verificado via HTTPS / Ed25519",
+      updStatOffline: "Modo offline ativo — nenhuma conexão sem clique ou opt-in.", updStatChecking: "Verificando releases no GitHub...",
+      updStatUpToDate: "Atualizado: v{cur} já é a versão mais recente.", updStatAvail: "Nova versão v{new} disponível (atual v{cur})!",
+      updStatSignedAvail: "Atualização assinada v{new} pronta (Ed25519)!", updStatPwaReady: "Nova versão PWA pronta — ativar em 1 clique!",
+      updStatInstalling: "Baixando e verificando atualização...",
+      updStatRepoPrivate: "Nenhum release público encontrado (HTTP 404 — repositório privado ou offline).",
+      updStatErr: "Falha ao verificar atualizações (offline ou erro de rede)."
     },
     zh: {
-      appBadge: "v3.8 • 离线PWA • 9套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.8 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.9 • 离线PWA • 9套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.9 桌面版 • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 钻孔模板 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "导入", btnResetProj: "重置",
       lblScrewHead: "螺丝沉孔形式", optScrewCsk: "90° 沉头锥孔 (DIN 7997)", optScrewFlat: "平头/垫片平底孔 (DIN 9021)",
       lblExportOrient: "导出打印摆放方向", optExpFlat: "侧卧摆放 (X/Y最优强度)", optExp45: "45°斜立 (防层间断裂)", optExpUp: "墙板平贴热床 (免支撑)",
@@ -1307,11 +1367,21 @@
       slicerTipTTruss: "T型K桁架 ({mat})：10 mm 中心腹板+40 mm 宽翼缘，4+4螺丝位完全避开中肋。",
       femModeSimple: "简洁模式", femModeAdv: "专家模式 / Advanced",
       femInfillPatLbl: "填充图案", femInfillPctLbl: "填充:", femWallsLbl: "壁厚:",
-      femTempLbl: "环境温度:", femTempW: "冬季 0°C", femTempR: "室温 23°C", femTempS: "夏季 40°C", femTempH: "日照 50°C"
+      femTempLbl: "环境温度:", femTempW: "冬季 0°C", femTempR: "室温 23°C", femTempS: "夏季 40°C", femTempH: "日照 50°C",
+      btnUpdates: "检查更新", updTitle: "软件更新与发行说明 (EN)", updClose: "关闭",
+      updAutoLbl: "启动时自动检查更新（可选开启）", updNotesLbl: "Release Notes (English / GitHub Releases):",
+      updBtnCheck: "立即检查更新", updBtnInstall: "一键更新并重启", updBtnInstallPwa: "一键启用新版 PWA",
+      updBtnGitHub: "打开 GitHub 发布页", updSecNote: "点击前保持纯离线 • HTTPS / Ed25519 签名验证",
+      updStatOffline: "当前为纯离线模式 — 仅在点击或开启自动检查后联网。", updStatChecking: "正在从 GitHub 获取签名版本信息...",
+      updStatUpToDate: "已是最新：当前 v{cur} 即为最新版本。", updStatAvail: "发现新版本 v{new}（当前 v{cur}）！",
+      updStatSignedAvail: "已验证 Ed25519 签名，一键更新 v{new} 已就绪！", updStatPwaReady: "新版 Web/PWA 已就绪 — 点击即可一键启用！",
+      updStatInstalling: "正在下载并校验更新包...",
+      updStatRepoPrivate: "未找到公开 GitHub 版本（HTTP 404 — 仓库仍为私有或未联网）。",
+      updStatErr: "检查更新失败（当前离线或无法连接 GitHub）。"
     },
     ja: {
-      appBadge: "v3.8 • オフラインPWA • 9デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.8 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.9 • オフラインPWA • 9デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.9 デスクトップ • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 穴あけ型紙 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "読込", btnResetProj: "リセット",
       lblScrewHead: "ネジ頭形状", optScrewCsk: "皿ネジ90° (DIN 7997)", optScrewFlat: "平座金 / ナベ頭 (DIN 9021)",
       lblExportOrient: "エクスポート造形向き", optExpFlat: "横置き (X/Y最適強)", optExp45: "45°斜め (層間剥離防止)", optExpUp: "壁板を下にフラット (サポート不要)",
@@ -1338,7 +1408,17 @@
       slicerTipTTruss: "T形Kトラス ({mat})：10 mm中央ウェブ＋40 mm幅フランジの4+4ネジ配置。",
       femModeSimple: "シンプル", femModeAdv: "詳細 / エキスパート",
       femInfillPatLbl: "パターン", femInfillPctLbl: "充填率:", femWallsLbl: "壁:",
-      femTempLbl: "環境温度:", femTempW: "冬 0°C", femTempR: "室温 23°C", femTempS: "夏 40°C", femTempH: "直射 50°C"
+      femTempLbl: "環境温度:", femTempW: "冬 0°C", femTempR: "室温 23°C", femTempS: "夏 40°C", femTempH: "直射 50°C",
+      btnUpdates: "アップデート", updTitle: "ソフトウェア更新・リリースノート (EN)", updClose: "閉じる",
+      updAutoLbl: "起動時に自動で更新を確認する（オプトイン）", updNotesLbl: "Release Notes (English / GitHub Releases):",
+      updBtnCheck: "更新を確認", updBtnInstall: "ワンクリック更新＆再起動", updBtnInstallPwa: "ワンクリックでPWAを更新",
+      updBtnGitHub: "GitHubリリースを開く", updSecNote: "クリックまで完全オフライン • HTTPS / Ed25519 検証",
+      updStatOffline: "オフライン動作中 — 更新ボタン押下時のみ通信します。", updStatChecking: "GitHubの署名付きリリースを確認中...",
+      updStatUpToDate: "最新です：v{cur} が最新版です。", updStatAvail: "新しいバージョン v{new} が利用可能です（現在 v{cur}）！",
+      updStatSignedAvail: "署名済みアップデート v{new} の準備完了（Ed25519検証済）！", updStatPwaReady: "新しいPWA版が待機中です — ワンクリックで適用可能！",
+      updStatInstalling: "署名付き更新をダウンロード・検証中...",
+      updStatRepoPrivate: "公開GitHubリリースが見つかりません（HTTP 404 — 非公開リポジトリまたはオフライン）。",
+      updStatErr: "更新確認に失敗しました（オフラインまたは接続不可）。"
     }
   };
   for (const lk of Object.keys(I18N)) {
@@ -2755,7 +2835,8 @@
       ['t_sideBarLbl','sideBarLbl'],['btnSideLeft','sideBtnL'],['btnSideRight','sideBtnR'],['btnSidePair','sideBtnPair'],
       ['t_lblBeef','lblBeef'],
       ['t_lblWallScrew','lblWallScrew'],['t_lblShelfScrew','lblShelfScrew'],
-      ['t_btnDrillSvg','btnDrillSvg'],['t_btnSaveProj','btnSaveProj'],['t_btnLoadProj','btnLoadProj'],['t_btnResetProj','btnResetProj'],
+      ['t_btnDrillSvg','btnDrillSvg'],['t_btnSaveProj','btnSaveProj'],['t_btnLoadProj','btnLoadProj'],['t_btnResetProj','btnResetProj'],['t_btnUpdates','btnUpdates'],
+      ['t_updTitle','updTitle'],['t_updClose','updClose'],['t_updAutoLbl','updAutoLbl'],['t_updNotesLbl','updNotesLbl'],['t_updBtnCheck','updBtnCheck'],['t_updBtnGitHub','updBtnGitHub'],['updSecurityNote','updSecNote'],
       ['t_lblScrewHead','lblScrewHead'],['t_optScrewCsk','optScrewCsk'],['t_optScrewFlat','optScrewFlat'],
       ['t_lblExportOrient','lblExportOrient'],['t_optExpFlat','optExpFlat'],['t_optExp45','optExp45'],['t_optExpUp','optExpUp'],
       ['t_tabSingle','tabSingle'],['t_tabAssembly','tabAssembly'],['t_tabStress','tabStress'],['t_tabBed','tabBed'],
@@ -2797,6 +2878,7 @@
     populateFilamentDropdown();
     if (typeof syncFemModeUi === 'function') syncFemModeUi();
     if (typeof syncInfillUi === 'function') syncInfillUi();
+    if (typeof syncUpdaterModalText === 'function') syncUpdaterModalText();
   }
 
   let femAdvancedMode = false;
@@ -3625,7 +3707,7 @@
   // =========================================================================
   // 7B. 1:1 PRINTABLE DRILLING TEMPLATE (.SVG) & HARDENED PROJECT PERSISTENCE
   // =========================================================================
-  const STORAGE_KEY = 'bionik_regalhalter_studio_v38';
+  const STORAGE_KEY = 'bionik_regalhalter_studio_v39';
   let saveTimer = null;
   let statusBadgeTimer = null;
 
@@ -3653,7 +3735,7 @@
     out.push('  <rect x="0" y="0" width="' + svgW + '" height="' + svgH + '" fill="#ffffff"/>\n');
     out.push('  <g font-family="Arial, Helvetica, sans-serif" fill="#0f172a">\n');
     out.push('    <text x="' + padL + '" y="9" font-size="3.8" font-weight="bold">' +
-      (isDe ? 'Bionik-Regalhalter Studio v3.8 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.8 — 1:1 Wall Drilling Template') +
+      (isDe ? 'Bionik-Regalhalter Studio v3.9 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.9 — 1:1 Wall Drilling Template') +
       '</text>\n');
     out.push('    <text x="' + padL + '" y="14.5" font-size="3.1" fill="#475569">' +
       escapeXml(
@@ -4203,26 +4285,349 @@
     });
   }
 
-  // Expose pure helpers on window only for safe automated testing of SVG / persistence
+  // =========================================================================
+  // 8. SECURE OPT-IN 1-CLICK UPDATER (DESKTOP TAURI ED25519 + PWA + STANDALONE)
+  // =========================================================================
+  const APP_SEMVER = '3.9.0';
+  const AUTO_UPDATE_KEY = 'bionik_auto_update_optin';
+  const GITHUB_RELEASE_API = 'https://api.github.com/repos/23parsival23/bionischer-regalhalter/releases/latest';
+  const RELEASES_LATEST_URL = 'https://github.com/23parsival23/bionischer-regalhalter/releases/latest';
+  const ALLOWED_RELEASE_URL_RE = /^https:\/\/github\.com\/23parsival23\/bionischer-regalhalter\/releases\/.+$/;
+
+  let swRegistration = null;
+  let swReloadPending = false;
+  let desktopSignedUpdateReady = false;
+  let updateCheckBusy = false;
+  let updaterState = { kind: 'offline', ver: null };
+
+  function parseSemverParts(raw) {
+    const clean = String(raw || '').trim().replace(/^v/i, '').split('-')[0];
+    const parts = clean.split('.').map(n => parseInt(n, 10));
+    if (parts.length < 2 || parts.some(x => !Number.isFinite(x) || x < 0)) return null;
+    return [parts[0] || 0, parts[1] || 0, parts[2] || 0];
+  }
+
+  function compareSemver(remoteVer, currentVer) {
+    const a = parseSemverParts(remoteVer);
+    const b = parseSemverParts(currentVer);
+    if (!a || !b) return 0;
+    for (let i = 0; i < 3; i++) {
+      if (a[i] > b[i]) return 1;
+      if (a[i] < b[i]) return -1;
+    }
+    return 0;
+  }
+
+  function sanitizeReleaseUrl(rawUrl) {
+    const s = String(rawUrl || '').trim();
+    return ALLOWED_RELEASE_URL_RE.test(s) ? s : RELEASES_LATEST_URL;
+  }
+
+  function getAutoUpdateOptIn() {
+    try {
+      return localStorage.getItem(AUTO_UPDATE_KEY) === 'true';
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function setAutoUpdateOptIn(enabled) {
+    try {
+      localStorage.setItem(AUTO_UPDATE_KEY, enabled ? 'true' : 'false');
+    } catch (_e) {}
+  }
+
+  function syncUpdaterModalText() {
+    const metaEl = document.getElementById('updCurrentMeta');
+    const edition = isTauriDesktop
+      ? 'Desktop (Tauri v2 / Rust)'
+      : ((location.protocol === 'file:') ? 'Standalone HTML' : 'Web-App / Offline PWA');
+    if (metaEl) metaEl.textContent = 'v' + APP_SEMVER + ' • ' + edition;
+
+    const statEl = document.getElementById('updStatusText');
+    if (statEl) {
+      if (updaterState.kind === 'offline') statEl.textContent = tr('updStatOffline');
+      else if (updaterState.kind === 'checking') statEl.textContent = tr('updStatChecking');
+      else if (updaterState.kind === 'uptodate') statEl.textContent = tr('updStatUpToDate', { cur: APP_SEMVER });
+      else if (updaterState.kind === 'avail') statEl.textContent = tr('updStatAvail', { new: updaterState.ver || '', cur: APP_SEMVER });
+      else if (updaterState.kind === 'signed') statEl.textContent = tr('updStatSignedAvail', { new: updaterState.ver || '' });
+      else if (updaterState.kind === 'pwaready') statEl.textContent = tr('updStatPwaReady');
+      else if (updaterState.kind === 'installing') statEl.textContent = tr('updStatInstalling');
+      else if (updaterState.kind === 'private404') statEl.textContent = tr('updStatRepoPrivate');
+      else if (updaterState.kind === 'error') statEl.textContent = tr('updStatErr');
+    }
+
+    const instSpan = document.getElementById('t_updBtnInstall');
+    if (instSpan) {
+      instSpan.textContent = desktopSignedUpdateReady ? tr('updBtnInstall') : tr('updBtnInstallPwa');
+    }
+  }
+
+  function markUpdateAvailable(hasUpdate) {
+    const dot = document.getElementById('updateBadgeDot');
+    if (dot) dot.classList.toggle('hidden', !hasUpdate);
+  }
+
+  function openUpdateModal() {
+    const modal = document.getElementById('updateModal');
+    const chk = document.getElementById('chkAutoUpdateCheck');
+    if (chk) chk.checked = getAutoUpdateOptIn();
+    syncUpdaterModalText();
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  function closeUpdateModal() {
+    const modal = document.getElementById('updateModal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  async function fetchGitHubLatestRelease() {
+    const resp = await fetch(GITHUB_RELEASE_API, {
+      method: 'GET',
+      headers: { Accept: 'application/vnd.github+json' },
+      cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer'
+    });
+    if (!resp.ok) {
+      const err = new Error('HTTP ' + resp.status);
+      err.httpStatus = resp.status;
+      throw err;
+    }
+    const data = await resp.json();
+    if (!data || typeof data !== 'object') throw new Error('Invalid release payload');
+    const tag = String(data.tag_name || data.name || '').trim().replace(/^v/i, '');
+    const notes = String(data.body || '').trim() || 'No English release notes provided on GitHub.';
+    const url = sanitizeReleaseUrl(data.html_url);
+    return { version: tag, notes: notes.slice(0, 16000), url };
+  }
+
+  async function checkForUpdates(isAuto) {
+    if (updateCheckBusy) return null;
+    updateCheckBusy = true;
+    const btnCheck = document.getElementById('btnCheckUpdates');
+    const btnInstall = document.getElementById('btnInstallUpdate');
+    const linkGh = document.getElementById('linkReleaseDownload');
+    const notesBox = document.getElementById('updNotesBox');
+    const progWrap = document.getElementById('updProgressWrap');
+    if (btnCheck) btnCheck.disabled = true;
+    if (progWrap) progWrap.classList.add('hidden');
+    if (!isAuto) {
+      updaterState = { kind: 'checking', ver: null };
+      syncUpdaterModalText();
+    }
+
+    try {
+      desktopSignedUpdateReady = false;
+      if (btnInstall) btnInstall.classList.add('hidden');
+      if (linkGh) linkGh.classList.add('hidden');
+
+      // 1. Desktop (Tauri v2 + Ed25519 Signed Updater if public key compiled)
+      if (isTauriDesktop) {
+        const res = await window.__TAURI__.core.invoke('check_desktop_update');
+        if (res && res.signedUpdaterReady) {
+          if (res.updateAvailable && res.latestVersion && compareSemver(res.latestVersion, APP_SEMVER) > 0) {
+            desktopSignedUpdateReady = true;
+            updaterState = { kind: 'signed', ver: res.latestVersion };
+            if (notesBox) notesBox.textContent = String(res.releaseNotes || 'Release v' + res.latestVersion + ' ready for 1-click installation.');
+            if (btnInstall) btnInstall.classList.remove('hidden');
+            if (linkGh) {
+              linkGh.href = sanitizeReleaseUrl(res.releaseUrl);
+              linkGh.classList.remove('hidden');
+            }
+            markUpdateAvailable(true);
+            syncUpdaterModalText();
+            return { updateAvailable: true, mode: 'tauri-signed', version: res.latestVersion };
+          }
+          // Already up to date on signed channel — still show latest English GitHub notes on manual check
+          updaterState = { kind: 'uptodate', ver: null };
+          if (!isAuto && notesBox) {
+            try {
+              const gh = await fetchGitHubLatestRelease();
+              notesBox.textContent = gh.notes;
+            } catch (_e) {
+              notesBox.textContent = 'Running latest signed release v' + APP_SEMVER + '.';
+            }
+          }
+          markUpdateAvailable(false);
+          syncUpdaterModalText();
+          return { updateAvailable: false, mode: 'tauri-signed', version: APP_SEMVER };
+        }
+      }
+
+      // 2. PWA Service Worker update ping (if running on HTTPS / localhost)
+      if (swRegistration && typeof swRegistration.update === 'function') {
+        try { await swRegistration.update(); } catch (_e) {}
+      }
+      const pwaWaiting = Boolean(swRegistration && swRegistration.waiting);
+
+      // 3. GitHub Releases latest API check (returns English Release Notes verbatim)
+      const gh = await fetchGitHubLatestRelease();
+      if (notesBox) notesBox.textContent = gh.notes;
+      const isNewer = Boolean(gh.version && compareSemver(gh.version, APP_SEMVER) > 0);
+
+      if (pwaWaiting) {
+        updaterState = { kind: 'pwaready', ver: gh.version || APP_SEMVER };
+        if (btnInstall) btnInstall.classList.remove('hidden');
+        if (linkGh && isNewer) {
+          linkGh.href = gh.url;
+          linkGh.classList.remove('hidden');
+        }
+        markUpdateAvailable(true);
+      } else if (isNewer) {
+        updaterState = { kind: 'avail', ver: gh.version };
+        if (linkGh) {
+          linkGh.href = gh.url;
+          linkGh.classList.remove('hidden');
+        }
+        markUpdateAvailable(true);
+      } else {
+        updaterState = { kind: 'uptodate', ver: null };
+        markUpdateAvailable(false);
+      }
+      syncUpdaterModalText();
+      return { updateAvailable: isNewer || pwaWaiting, version: gh.version || APP_SEMVER, pwaWaiting };
+    } catch (err) {
+      if (!isAuto) {
+        const is404 = err && err.httpStatus === 404;
+        updaterState = { kind: is404 ? 'private404' : 'error', ver: null };
+        if (is404 && linkGh) {
+          linkGh.href = RELEASES_LATEST_URL;
+          linkGh.classList.remove('hidden');
+        }
+        syncUpdaterModalText();
+      }
+      return null;
+    } finally {
+      if (btnCheck) btnCheck.disabled = false;
+      updateCheckBusy = false;
+    }
+  }
+
+  async function installAvailableUpdate() {
+    const btnCheck = document.getElementById('btnCheckUpdates');
+    const btnInstall = document.getElementById('btnInstallUpdate');
+    const progWrap = document.getElementById('updProgressWrap');
+    const progBar = document.getElementById('updProgressBar');
+    const progTxt = document.getElementById('updProgressText');
+
+    if (desktopSignedUpdateReady && isTauriDesktop) {
+      updaterState = { kind: 'installing', ver: updaterState.ver };
+      syncUpdaterModalText();
+      if (btnCheck) btnCheck.disabled = true;
+      if (btnInstall) btnInstall.disabled = true;
+      if (progWrap) progWrap.classList.remove('hidden');
+      let unlisten = null;
+      try {
+        if (window.__TAURI__.event && typeof window.__TAURI__.event.listen === 'function') {
+          unlisten = await window.__TAURI__.event.listen('updater-progress', (ev) => {
+            const pl = ev && ev.payload ? ev.payload : {};
+            const dl = Number(pl.downloaded) || 0;
+            const tot = Number(pl.total) || 0;
+            if (tot > 0 && progBar && progTxt) {
+              const pct = Math.min(100, Math.round((dl / tot) * 100));
+              progBar.value = pct;
+              progTxt.textContent = pct + ' % (' + (dl / (1024 * 1024)).toFixed(1) + ' / ' + (tot / (1024 * 1024)).toFixed(1) + ' MB)';
+            } else if (progTxt) {
+              progTxt.textContent = (dl / (1024 * 1024)).toFixed(1) + ' MB';
+            }
+          });
+        }
+        await window.__TAURI__.core.invoke('install_desktop_update');
+      } catch (_err) {
+        if (typeof unlisten === 'function') unlisten();
+        updaterState = { kind: 'error', ver: null };
+        syncUpdaterModalText();
+        if (btnCheck) btnCheck.disabled = false;
+        if (btnInstall) btnInstall.disabled = false;
+      }
+      return;
+    }
+
+    if (swRegistration && swRegistration.waiting) {
+      swReloadPending = true;
+      swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+    }
+  }
+
+  const btnOpenUpdates = document.getElementById('btnOpenUpdates');
+  const btnCloseUpdateModal = document.getElementById('btnCloseUpdateModal');
+  const updateModalEl = document.getElementById('updateModal');
+  const chkAutoUpdateEl = document.getElementById('chkAutoUpdateCheck');
+  const btnCheckUpdatesEl = document.getElementById('btnCheckUpdates');
+  const btnInstallUpdateEl = document.getElementById('btnInstallUpdate');
+
+  if (btnOpenUpdates) btnOpenUpdates.addEventListener('click', openUpdateModal);
+  if (btnCloseUpdateModal) btnCloseUpdateModal.addEventListener('click', closeUpdateModal);
+  if (updateModalEl) {
+    updateModalEl.addEventListener('click', (e) => {
+      if (e.target === updateModalEl) closeUpdateModal();
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && updateModalEl && !updateModalEl.classList.contains('hidden')) {
+      closeUpdateModal();
+    }
+  });
+  if (chkAutoUpdateEl) {
+    chkAutoUpdateEl.checked = getAutoUpdateOptIn();
+    chkAutoUpdateEl.addEventListener('change', () => {
+      const enabled = Boolean(chkAutoUpdateEl.checked);
+      setAutoUpdateOptIn(enabled);
+      if (enabled) checkForUpdates(false);
+    });
+  }
+  if (btnCheckUpdatesEl) btnCheckUpdatesEl.addEventListener('click', () => checkForUpdates(false));
+  if (btnInstallUpdateEl) btnInstallUpdateEl.addEventListener('click', installAvailableUpdate);
+
+  // Expose pure helpers on window only for safe automated testing of SVG / persistence / updater
   window.__BionikStudioApi = {
     buildDrillTemplateSvg: () => buildDrillTemplateSvg(computeBracketParams()),
     serializeProjectState,
-    applyProjectState
+    applyProjectState,
+    compareSemver,
+    checkForUpdates: () => checkForUpdates(false),
+    getAutoUpdateOptIn
   };
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swReloadPending) window.location.reload();
+    });
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+        swRegistration = reg;
+        if (reg.waiting) {
+          updaterState = { kind: 'pwaready', ver: APP_SEMVER };
+          markUpdateAvailable(true);
+          const btnInst = document.getElementById('btnInstallUpdate');
+          if (btnInst) btnInst.classList.remove('hidden');
+          syncUpdaterModalText();
+        }
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              updaterState = { kind: 'pwaready', ver: APP_SEMVER };
+              markUpdateAvailable(true);
+              const btnInst = document.getElementById('btnInstallUpdate');
+              if (btnInst) btnInst.classList.remove('hidden');
+              syncUpdaterModalText();
+            }
+          });
+        });
+      }).catch(() => {});
     });
   }
 
-  // Boot
+  // Boot (100% offline unless user previously opted in via checkbox)
   populateBoardMaterialDropdown(false);
   populateFilamentDropdown();
   applyStaticTranslations();
   let restored = false;
   try {
-    const savedStr = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bionik_regalhalter_studio_v37') || localStorage.getItem('bionik_regalhalter_studio_v36');
+    const savedStr = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bionik_regalhalter_studio_v38') || localStorage.getItem('bionik_regalhalter_studio_v37') || localStorage.getItem('bionik_regalhalter_studio_v36');
     if (savedStr && savedStr.length <= 32768) {
       const parsed = JSON.parse(savedStr, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
       restored = applyProjectState(parsed);
@@ -4238,4 +4643,7 @@
     syncViewModeUi();
   }
   resetCamera();
+  if (getAutoUpdateOptIn()) {
+    setTimeout(() => { checkForUpdates(true); }, 1200);
+  }
 })();

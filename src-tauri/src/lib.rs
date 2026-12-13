@@ -6,6 +6,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
 static EXPORT_IN_PROGRESS: AtomicBool = AtomicBool::new(false);
+static UPDATE_IN_PROGRESS: AtomicBool = AtomicBool::new(false);
+
+const UPDATER_ENDPOINT: &str =
+    "https://github.com/23parsival23/bionischer-regalhalter/releases/latest/download/latest.json";
+const RELEASES_LATEST_URL: &str =
+    "https://github.com/23parsival23/bionischer-regalhalter/releases/latest";
 
 struct ExportBusyGuard;
 
@@ -15,8 +21,18 @@ impl Drop for ExportBusyGuard {
     }
 }
 
+struct UpdateBusyGuard;
+
+impl Drop for UpdateBusyGuard {
+    fn drop(&mut self) {
+        UPDATE_IN_PROGRESS.store(false, Ordering::SeqCst);
+    }
+}
+
 use serde::{Deserialize, Serialize};
+use tauri::Emitter;
 use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_updater::UpdaterExt;
 
 use crate::bionic_core::BracketParams;
 use crate::mesh_gen::{generate_mesh, mirror_mesh_z, write_3mf, write_3mf_pair, write_binary_stl};
@@ -28,6 +44,31 @@ pub struct AppInfo {
     pub os: &'static str,
     pub arch: &'static str,
     pub threads: usize,
+    pub signed_updater_ready: bool,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateCheckResult {
+    pub signed_updater_ready: bool,
+    pub update_available: bool,
+    pub current_version: String,
+    pub latest_version: Option<String>,
+    pub release_notes: Option<String>,
+    pub release_url: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct UpdateProgressPayload {
+    downloaded: u64,
+    total: Option<u64>,
+}
+
+fn compiled_updater_pubkey() -> Option<&'static str> {
+    option_env!("TAURI_UPDATER_PUBKEY")
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
 }
 
 #[derive(Debug, Deserialize)]
@@ -59,7 +100,110 @@ fn get_app_info() -> AppInfo {
         os: std::env::consts::OS,
         arch: std::env::consts::ARCH,
         threads: rayon::current_num_threads(),
+        signed_updater_ready: compiled_updater_pubkey().is_some(),
     }
+}
+
+#[tauri::command]
+async fn check_desktop_update(app: tauri::AppHandle) -> Result<UpdateCheckResult, String> {
+    let current = env!("CARGO_PKG_VERSION").to_string();
+    let Some(pubkey) = compiled_updater_pubkey() else {
+        return Ok(UpdateCheckResult {
+            signed_updater_ready: false,
+            update_available: false,
+            current_version: current,
+            latest_version: None,
+            release_notes: None,
+            release_url: RELEASES_LATEST_URL.to_string(),
+        });
+    };
+
+    let endpoint = UPDATER_ENDPOINT
+        .parse()
+        .map_err(|e| format!("Invalid updater endpoint URL: {e}"))?;
+    let updater = app
+        .updater_builder()
+        .pubkey(pubkey)
+        .endpoints(vec![endpoint])
+        .map_err(|e| format!("Updater endpoint error: {e}"))?
+        .build()
+        .map_err(|e| format!("Updater initialization failed: {e}"))?;
+
+    match updater
+        .check()
+        .await
+        .map_err(|e| format!("Update check failed: {e}"))?
+    {
+        Some(update) => Ok(UpdateCheckResult {
+            signed_updater_ready: true,
+            update_available: true,
+            current_version: current,
+            latest_version: Some(update.version.clone()),
+            release_notes: update.body.clone(),
+            release_url: RELEASES_LATEST_URL.to_string(),
+        }),
+        None => Ok(UpdateCheckResult {
+            signed_updater_ready: true,
+            update_available: false,
+            current_version: current,
+            latest_version: None,
+            release_notes: None,
+            release_url: RELEASES_LATEST_URL.to_string(),
+        }),
+    }
+}
+
+#[tauri::command]
+async fn install_desktop_update(app: tauri::AppHandle) -> Result<(), String> {
+    if UPDATE_IN_PROGRESS
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        return Err("Another update installation is already in progress.".to_string());
+    }
+    let _busy_guard = UpdateBusyGuard;
+
+    let Some(pubkey) = compiled_updater_pubkey() else {
+        return Err("Signed Ed25519 updater key is not configured in this build.".to_string());
+    };
+
+    let endpoint = UPDATER_ENDPOINT
+        .parse()
+        .map_err(|e| format!("Invalid updater endpoint URL: {e}"))?;
+    let updater = app
+        .updater_builder()
+        .pubkey(pubkey)
+        .endpoints(vec![endpoint])
+        .map_err(|e| format!("Updater endpoint error: {e}"))?
+        .build()
+        .map_err(|e| format!("Updater initialization failed: {e}"))?;
+
+    let update = updater
+        .check()
+        .await
+        .map_err(|e| format!("Update check failed: {e}"))?
+        .ok_or_else(|| "No newer signed update is currently available.".to_string())?;
+
+    let mut downloaded: u64 = 0;
+    let app_emit = app.clone();
+    update
+        .download_and_install(
+            move |chunk_len, content_len| {
+                downloaded = downloaded.saturating_add(chunk_len as u64);
+                let _ = app_emit.emit(
+                    "updater-progress",
+                    UpdateProgressPayload {
+                        downloaded,
+                        total: content_len,
+                    },
+                );
+            },
+            || {},
+        )
+        .await
+        .map_err(|e| format!("Update download or signature verification failed: {e}"))?;
+
+    app.restart()
 }
 
 #[tauri::command]
@@ -235,9 +379,17 @@ async fn export_bracket_file(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![get_app_info, export_bracket_file])
+    let mut builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    if let Some(pk) = compiled_updater_pubkey() {
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().pubkey(pk).build());
+    }
+    builder
+        .invoke_handler(tauri::generate_handler![
+            get_app_info,
+            export_bracket_file,
+            check_desktop_update,
+            install_desktop_update
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Bionik-Regalhalter Studio");
 }

@@ -138,38 +138,63 @@ jobs:
           mkdir -p src-tauri/dist
           cp index.html styles.css mesh-core.js app.js manifest.webmanifest sw.js icon.svg src-tauri/dist/
 
-      - name: Configure Windows Authenticode signing (when secret is set)
-        id: win_sign
-        if: matrix.platform == 'windows-latest'
+      - name: Configure Windows Authenticode & Tauri Ed25519 updater (when secrets are set)
+        id: ci_cfg
         shell: pwsh
         env:
+          IS_WIN: ${{ matrix.platform == 'windows-latest' && 'true' || 'false' }}
           WIN_PFX_B64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
           WIN_PFX_PASS: ${{ secrets.WINDOWS_CERT_PASSWORD }}
           WIN_TIMESTAMP_URL: ${{ secrets.WINDOWS_TIMESTAMP_URL }}
+          UPDATER_PRIV: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          UPDATER_PRIV_PW: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          UPDATER_PUB: ${{ secrets.TAURI_SIGNING_PUBLIC_KEY }}
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:WIN_PFX_B64) -or [string]::IsNullOrWhiteSpace($env:WIN_PFX_PASS)) {
-            Write-Host "::notice::WINDOWS_CERT_PFX_BASE64 not set - building unsigned Windows installers."
-            "tauri_args=" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-            exit 0
+          $cfgObj = @{}
+          $includeJson = 'false'
+
+          if (-not [string]::IsNullOrWhiteSpace($env:UPDATER_PRIV) -and -not [string]::IsNullOrWhiteSpace($env:UPDATER_PUB)) {
+            "TAURI_SIGNING_PRIVATE_KEY=$($env:UPDATER_PRIV.Trim())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            if (-not [string]::IsNullOrWhiteSpace($env:UPDATER_PRIV_PW)) {
+              "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$($env:UPDATER_PRIV_PW)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            }
+            "TAURI_UPDATER_PUBKEY=$($env:UPDATER_PUB.Trim())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            if (-not $cfgObj.ContainsKey('bundle')) { $cfgObj['bundle'] = @{} }
+            $cfgObj['bundle']['createUpdaterArtifacts'] = $true
+            $includeJson = 'true'
+            Write-Host "Configured Ed25519 Tauri updater signing & latest.json generation."
+          } else {
+            Write-Host "::notice::TAURI_SIGNING_PRIVATE_KEY / TAURI_SIGNING_PUBLIC_KEY not set - building without signed updater artifacts."
           }
-          $pfxPath = Join-Path $env:RUNNER_TEMP 'win-signing.pfx'
-          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WIN_PFX_B64.Trim()))
-          $secPass = ConvertTo-SecureString -String $env:WIN_PFX_PASS -AsPlainText -Force
-          $cert = Import-PfxCertificate -FilePath $pfxPath -CertStoreLocation 'Cert:\CurrentUser\My' -Password $secPass
-          $tsUrl = if ([string]::IsNullOrWhiteSpace($env:WIN_TIMESTAMP_URL)) { 'http://timestamp.digicert.com' } else { $env:WIN_TIMESTAMP_URL.Trim() }
-          $cfgPath = Join-Path $env:RUNNER_TEMP 'tauri-win-sign.json'
-          $cfgJson = @{
-            bundle = @{
-              windows = @{
+
+          if ($env:IS_WIN -eq 'true') {
+            if (-not [string]::IsNullOrWhiteSpace($env:WIN_PFX_B64) -and -not [string]::IsNullOrWhiteSpace($env:WIN_PFX_PASS)) {
+              $pfxPath = Join-Path $env:RUNNER_TEMP 'win-signing.pfx'
+              [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WIN_PFX_B64.Trim()))
+              $secPass = ConvertTo-SecureString -String $env:WIN_PFX_PASS -AsPlainText -Force
+              $cert = Import-PfxCertificate -FilePath $pfxPath -CertStoreLocation 'Cert:\CurrentUser\My' -Password $secPass
+              $tsUrl = if ([string]::IsNullOrWhiteSpace($env:WIN_TIMESTAMP_URL)) { 'http://timestamp.digicert.com' } else { $env:WIN_TIMESTAMP_URL.Trim() }
+              if (-not $cfgObj.ContainsKey('bundle')) { $cfgObj['bundle'] = @{} }
+              $cfgObj['bundle']['windows'] = @{
                 certificateThumbprint = $cert.Thumbprint
                 digestAlgorithm = 'sha256'
                 timestampUrl = $tsUrl
               }
+              Write-Host "Configured Windows Authenticode signing (Thumbprint: $($cert.Thumbprint))."
+            } else {
+              Write-Host "::notice::WINDOWS_CERT_PFX_BASE64 not set - building unsigned Windows installers."
             }
-          } | ConvertTo-Json -Depth 5
-          [IO.File]::WriteAllText($cfgPath, $cfgJson, [Text.UTF8Encoding]::new($false))
-          "tauri_args=--config `"$cfgPath`"" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          Write-Host "Configured Windows Authenticode signing (Thumbprint: $($cert.Thumbprint))."
+          }
+
+          $tauriArgs = ''
+          if ($cfgObj.Count -gt 0) {
+            $cfgPath = Join-Path $env:RUNNER_TEMP 'tauri-ci-override.json'
+            $cfgJson = $cfgObj | ConvertTo-Json -Depth 6
+            [IO.File]::WriteAllText($cfgPath, $cfgJson, [Text.UTF8Encoding]::new($false))
+            $tauriArgs = "--config `"$cfgPath`""
+          }
+          "tauri_args=$tauriArgs" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "include_updater_json=$includeJson" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Configure macOS Developer ID signing & notarization (when secrets are set)
         if: matrix.platform == 'macos-latest'
@@ -200,7 +225,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: src-tauri
-          args: ${{ matrix.args }} ${{ steps.win_sign.outputs.tauri_args || '' }}
+          args: ${{ matrix.args }} ${{ steps.ci_cfg.outputs.tauri_args || '' }}
+          includeUpdaterJson: ${{ steps.ci_cfg.outputs.include_updater_json == 'true' }}
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
           releaseName: 'Bionic Shelf Bracket Studio ${{ github.ref_name }}'
           releaseBody: 'Cross-platform offline desktop installers (Windows x64, Linux x64, macOS Universal) powered by Tauri v2 + multi-threaded Rust 3D-SDF core. Zero telemetry, zero external runtime dependencies.'
@@ -211,7 +237,7 @@ jobs:
         if: always() && matrix.platform == 'windows-latest'
         shell: pwsh
         run: |
-          Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $env:RUNNER_TEMP 'win-signing.pfx'), (Join-Path $env:RUNNER_TEMP 'tauri-win-sign.json')
+          Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $env:RUNNER_TEMP 'win-signing.pfx'), (Join-Path $env:RUNNER_TEMP 'tauri-ci-override.json')
 
       - name: Upload built installers as workflow artifacts
         uses: actions/upload-artifact@v4

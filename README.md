@@ -1,4 +1,4 @@
-# Bionic Shelf Bracket Studio (v3.8)
+# Bionic Shelf Bracket Studio (v3.9)
 
 [![Build Desktop Installers & CRA Security Checks](https://github.com/23parsival23/bionischer-regalhalter/actions/workflows/build-desktop.yml/badge.svg)](https://github.com/23parsival23/bionischer-regalhalter/actions/workflows/build-desktop.yml)
 [![License: Noncommercial](https://img.shields.io/badge/License-PolyForm--NC--1.0-f59e0b.svg)](LICENSE)
@@ -13,7 +13,9 @@
 
 ---
 
-## Key Capabilities (v3.8)
+## Key Capabilities (v3.9)
+
+- **Opt-In Secure 1-Click Updater (v3.9, Offline by Default):** Stays **100% offline** with zero background network calls until you click **Updates** (or explicitly enable opt-in startup checks in the submenu). Desktop uses Tauri v2 + Ed25519 signature verification (`tauri-plugin-updater`) with hardcoded GitHub Releases endpoints and anti-downgrade SemVer checks; Web/PWA stages Service Worker updates for 1-click activation; Standalone HTML fetches read-only English GitHub Release Notes (`textContent`-only, zero `innerHTML`) and links directly to the verified GitHub release.
 
 - **9 Parametric Design Variants (`A`–`I`):** From organic bionic struts with offset mounting channels (**A**) and symmetrical `2+1` centered bionic (**B**) to 3D double-wishbone topology (**C**), compact open-corner cages (**D**), generative X-arch trusses (**E**), `45°` heavy braces (**F**), rib trusses with fixed `Ø 10 mm` screwdriver channels (**G**), heavy-duty chamfered gussets with `Ø 14 mm` bores (**H**), and T-profile K-truss brackets with `4+4` dual-row flange screws (**I**).
 - **Planar Inner Flanges & Clean Root Fillets (v3.8):** Open wall and shelf plate faces on all bionic and topology variants stay strictly flat right up to compact `~4 mm` strut exit fillets — eliminating contour-ring ripples on upright or angled slicer cuts.
@@ -130,7 +132,7 @@ To prevent documentation and screenshots from drifting behind UI or CAD changes:
 
 ## Security, EU CRA Compliance & TARA
 
-- **Zero Telemetry & Zero External Assets:** Strictly enforced `default-src 'none'; object-src 'none';` CSP in both the web app and Tauri WebView.
+- **Zero Telemetry & Opt-In Update Check:** Strictly enforced CSP (`default-src 'none'; object-src 'none'; connect-src 'self' ipc: http://ipc.localhost https://api.github.com;`) with zero network activity until the user explicitly checks for updates or enables the startup opt-in toggle. Desktop in-place updates require compiled Ed25519 signature verification (`TAURI_UPDATER_PUBKEY`).
 - **Zero-CVE Pure-Rust 3MF Packaging (v3.7):** Replaced the external `zip` crate with an in-repo IEEE CRC-32 + `flate2` DEFLATE PKZIP writer to eliminate all upstream `zip` advisories; continuously audited via `cargo audit` + CycloneDX SBOM generation (`eu-cra-sbom` workflow artifact).
 - **Full Audit & Conformity Docs:**
   - **[`docs/SECURITY_CRA_TARA.md`](docs/SECURITY_CRA_TARA.md)** — Attack vector audit (`V01`–`V10`), EU Cyber Resilience Act (Regulation (EU) 2024/2847) Annex I Part I & II compliance matrix, SBOM, and ISO/SAE 21434 + STRIDE TARA (`T01`–`T09`).

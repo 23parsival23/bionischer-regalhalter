@@ -33,7 +33,25 @@ Benötigt ein **Apple Developer Program**-Konto (`Developer ID Application`-Zert
 
 ---
 
-## 3. Automatische Prüfsummen (`SHA256SUMS.txt`)
+## 3. Tauri v2 Ed25519 Updater-Signatur (1-Klick-Desktop-Updates)
+
+Für signierte 1-Klick-In-App-Updates per `tauri-plugin-updater` einmalig ein Ed25519-Schlüsselpaar erzeugen:
+
+```bash
+npx @tauri-apps/cli signer generate -w ~/.tauri/bionik-studio.key
+```
+
+| GitHub Secret | Erforderlich | Inhalt |
+| :--- | :---: | :--- |
+| `TAURI_SIGNING_PRIVATE_KEY` | Ja | Inhalt der privaten `.key`-Datei |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Falls gesetzt | Passwort des privaten Update-Schlüssels |
+| `TAURI_SIGNING_PUBLIC_KEY` | Ja | Zugehöriger öffentlicher Ed25519-Schlüssel (wird fest ins Binary eincompiliert) |
+
+Sind `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PUBLIC_KEY` gesetzt, erzeugt `tauri-action` beim Tag-Release automatisch `.sig`-Signaturen und die signierte `latest.json` für Windows, Linux und macOS. Fehlt das Schlüsselpaar, bleibt die App trotzdem voll funktionsfähig und verweist im Update-Dialog sicher auf das GitHub Release.
+
+---
+
+## 4. Automatische Prüfsummen (`SHA256SUMS.txt`)
 
 Bei jedem Tag-Release (`v*`) lädt der Job `publish-checksums` automatisch alle erzeugten `.msi`, `.exe`, `.deb`, `.rpm`, `.AppImage`, `.dmg` und `.app.tar.gz`-Pakete herunter, berechnet einheitliche `sha256sum`-Hashes und hängt `SHA256SUMS.txt` direkt an das GitHub Release an.
 

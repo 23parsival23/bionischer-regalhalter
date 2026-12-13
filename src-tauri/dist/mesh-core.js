@@ -1830,15 +1830,15 @@ function createBionicMeshCore() {
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const side = p.mirrorZ ? 'R' : 'L';
     const designPrefixes = {
-      bionic_sym: 'Symmetric Bionic v3.8 ',
-      compact: 'Compact Bracket v3.8 ',
-      topology: 'Topology Bracket v3.8 ',
-      genarch: 'GenArch X-Bracket v3.8 ',
-      brace: 'Heavy Brace Bracket v3.8 ',
-      truss: 'Rib Truss Bracket v3.8 ',
-      tough: 'Heavy Gusset Bracket v3.8 ',
-      ttruss: 'T-Profile K-Truss v3.8 ',
-      bionic: 'Bionic Shelf Bracket v3.8 '
+      bionic_sym: 'Symmetric Bionic v3.9 ',
+      compact: 'Compact Bracket v3.9 ',
+      topology: 'Topology Bracket v3.9 ',
+      genarch: 'GenArch X-Bracket v3.9 ',
+      brace: 'Heavy Brace Bracket v3.9 ',
+      truss: 'Rib Truss Bracket v3.9 ',
+      tough: 'Heavy Gusset Bracket v3.9 ',
+      ttruss: 'T-Profile K-Truss v3.9 ',
+      bionic: 'Bionic Shelf Bracket v3.9 '
     };
     const prefix = designPrefixes[normalizeDesignType(p.designType)];
     const hdr = prefix + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
@@ -1976,15 +1976,15 @@ function createBionicMeshCore() {
       '</Relationships>\n';
 
     const titlePrefixes = {
-      bionic_sym: 'Bionischer Regalhalter Symmetrisch v3.8 ',
-      compact: 'Kompakt-Regalhalter v3.8 ',
-      topology: 'Topologie-Regalhalter v3.8 ',
-      genarch: 'X-Bogen-Regalhalter v3.8 ',
-      brace: 'Streben-Regalhalter v3.8 ',
-      truss: 'Fachwerk-Regalhalter v3.8 ',
-      tough: 'Schwerlast-Winkel H v3.8 ',
-      ttruss: 'T-Profil-Fachwerk I v3.8 ',
-      bionic: 'Bionischer Regalhalter v3.8 '
+      bionic_sym: 'Bionischer Regalhalter Symmetrisch v3.9 ',
+      compact: 'Kompakt-Regalhalter v3.9 ',
+      topology: 'Topologie-Regalhalter v3.9 ',
+      genarch: 'X-Bogen-Regalhalter v3.9 ',
+      brace: 'Streben-Regalhalter v3.9 ',
+      truss: 'Fachwerk-Regalhalter v3.9 ',
+      tough: 'Schwerlast-Winkel H v3.9 ',
+      ttruss: 'T-Profil-Fachwerk I v3.9 ',
+      bionic: 'Bionischer Regalhalter v3.9 '
     };
     const expMode = (p && (p.exportOrient === 'upright' || p.exportOrient === 'tilted45')) ? p.exportOrient : 'flat';
     const fiberAdvice = expMode === 'tilted45'
@@ -2077,15 +2077,15 @@ function createBionicMeshCore() {
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const dt = normalizeDesignType(p.designType);
     const metaTitles = {
-      bionic_sym: 'Bionischer Regalhalter Symmetrisch v3.8 Paar L+R (',
-      compact: 'Kompakt-Regalhalter v3.8 Paar L+R (',
-      topology: 'Topologie-Regalhalter v3.8 Paar L+R (',
-      genarch: 'X-Bogen-Regalhalter v3.8 Paar L+R (',
-      brace: 'Streben-Regalhalter v3.8 Paar L+R (',
-      truss: 'Fachwerk-Regalhalter v3.8 Paar L+R (',
-      tough: 'Schwerlast-Winkel H v3.8 Paar L+R (',
-      ttruss: 'T-Profil-Fachwerk I v3.8 Paar L+R (',
-      bionic: 'Bionischer Regalhalter v3.8 Paar L+R ('
+      bionic_sym: 'Bionischer Regalhalter Symmetrisch v3.9 Paar L+R (',
+      compact: 'Kompakt-Regalhalter v3.9 Paar L+R (',
+      topology: 'Topologie-Regalhalter v3.9 Paar L+R (',
+      genarch: 'X-Bogen-Regalhalter v3.9 Paar L+R (',
+      brace: 'Streben-Regalhalter v3.9 Paar L+R (',
+      truss: 'Fachwerk-Regalhalter v3.9 Paar L+R (',
+      tough: 'Schwerlast-Winkel H v3.9 Paar L+R (',
+      ttruss: 'T-Profil-Fachwerk I v3.9 Paar L+R (',
+      bionic: 'Bionischer Regalhalter v3.9 Paar L+R ('
     };
     const objBases = {
       bionic_sym: 'Bionik_Sym_Regalhalter',

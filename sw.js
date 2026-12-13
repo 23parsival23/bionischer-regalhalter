@@ -1,7 +1,7 @@
-/* Bionik-Regalhalter Studio v3.8 - Offline Cache-First Service Worker */
+/* Bionik-Regalhalter Studio v3.9 - Offline Cache-First Service Worker */
 'use strict';
 
-const CACHE_NAME = 'bionik-studio-v3.8';
+const CACHE_NAME = 'bionik-studio-v3.9';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -16,8 +16,13 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE_ASSETS))
-      .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {

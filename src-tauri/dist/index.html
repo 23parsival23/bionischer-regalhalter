@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' ipc: http://ipc.localhost; base-uri 'none'; form-action 'none'; object-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none';" />
   <meta name="theme-color" content="#0f1115" />
   <meta name="description" content="100% Offline 3D-CAD Generator &amp; Statik-Studio für bionische Regalhalter (STL &amp; 3MF)" />
   <title>Bionik-Regalhalter Studio</title>
@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v3.8 • Offline PWA • 9 Designs • 3D-FEM
+            v3.9 • Offline PWA • 9 Designs • 3D-FEM
           </span>
           <span id="projectStatusBadge" class="hidden px-2 py-0.5 text-xs font-medium rounded-md bg-[var(--secondary)] text-[var(--success)]"></span>
         </div>
@@ -77,6 +77,11 @@
 
         <button id="btnResetProject" type="button" class="btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer">
           <span id="t_btnResetProj">Reset</span>
+        </button>
+
+        <button id="btnOpenUpdates" type="button" class="btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium transition flex items-center gap-1.5 cursor-pointer">
+          <span id="updateBadgeDot" class="update-dot hidden"></span>
+          <span id="t_btnUpdates">Updates</span>
         </button>
       </div>
     </div>
@@ -761,6 +766,53 @@
       <span id="t_disclaimerText">Alle Berechnungen sind vereinfachte Ingenieur-Richtwerte und ersetzen keine geprüfte Statik bzw. FEM-Analyse. Die tatsächliche Tragfähigkeit hängt maßgeblich von Druckqualität, Layer-Haftung, Materialfeuchte, Schrauben, Dübeln und der Wandbeschaffenheit ab. Verwendung auf eigene Verantwortung; 100 % Offline-Ausführung ohne Telemetrie.</span>
     </footer>
 
+  </div>
+
+  <!-- Opt-In Secure Updater Modal (100% Offline Until User Action or Opt-In) -->
+  <div id="updateModal" class="update-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="t_updTitle">
+    <div class="update-modal-card">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="t_updTitle" class="text-base font-semibold text-[var(--foreground)]">Software-Updates &amp; Release Notes</h2>
+        <button id="btnCloseUpdateModal" type="button" class="btn-secondary px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">
+          <span id="t_updClose">Schließen</span>
+        </button>
+      </div>
+
+      <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+        <span id="updCurrentMeta" class="font-mono">v3.9.0</span>
+        <span id="updSecurityNote">Offline bis Klick • Verifiziert über GitHub HTTPS / Ed25519</span>
+      </div>
+
+      <label class="flex items-center gap-2 text-xs text-[var(--foreground)] cursor-pointer">
+        <input id="chkAutoUpdateCheck" type="checkbox" />
+        <span id="t_updAutoLbl">Beim Programmstart automatisch nach Updates suchen (Opt-in)</span>
+      </label>
+
+      <div class="rounded-lg p-2.5 bg-[var(--background)] border border-[var(--border)] text-xs space-y-2">
+        <div id="updStatusText" class="font-medium text-[var(--foreground)]">Offline-Modus aktiv — noch keine Update-Prüfung gestartet.</div>
+        <div id="updProgressWrap" class="hidden space-y-1">
+          <progress id="updProgressBar" class="update-progress" max="100" value="0"></progress>
+          <div id="updProgressText" class="text-xs font-mono text-[var(--muted-foreground)]">0 %</div>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <div id="t_updNotesLbl" class="text-xs font-medium text-[var(--muted-foreground)]">Release Notes (English / GitHub Releases):</div>
+        <pre id="updNotesBox" class="update-notes-box">No release notes fetched yet. Click "Check for Updates" to load the latest English GitHub release notes.</pre>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <button id="btnCheckUpdates" type="button" class="btn-active-hc px-3 py-1.5 rounded-lg text-xs cursor-pointer">
+          <span id="t_updBtnCheck">Nach Updates suchen</span>
+        </button>
+        <button id="btnInstallUpdate" type="button" class="hidden btn-active-hc px-3 py-1.5 rounded-lg text-xs cursor-pointer">
+          <span id="t_updBtnInstall">Jetzt mit 1 Klick aktualisieren</span>
+        </button>
+        <a id="linkReleaseDownload" href="https://github.com/23parsival23/bionischer-regalhalter/releases/latest" target="_blank" rel="noopener noreferrer" class="hidden btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">
+          <span id="t_updBtnGitHub">GitHub Release öffnen</span>
+        </a>
+      </div>
+    </div>
   </div>
 
   <script src="./mesh-core.js" defer></script>

@@ -1,6 +1,6 @@
-# Sicherheitsanalyse, Schwachstellenprüfung, EU CRA & TARA (Stand v3.8.2)
+# Sicherheitsanalyse, Schwachstellenprüfung, EU CRA & TARA (Stand v3.9.0)
 
-Dieses Dokument fasst die technische Sicherheitsprüfung (**Code-Audit & Angriffsvektoren**), die Konformitätsanalyse nach dem **EU Cyber Resilience Act (Verordnung (EU) 2024/2847 – CRA)** sowie die strukturierte **Threat Analysis and Risk Assessment (TARA nach ISO/SAE 21434 & STRIDE)** für **Bionik-Regalhalter Studio (v3.8.2)** — 9 parametrische Design-Varianten `A`–`I` — zusammen.
+Dieses Dokument fasst die technische Sicherheitsprüfung (**Code-Audit & Angriffsvektoren**), die Konformitätsanalyse nach dem **EU Cyber Resilience Act (Verordnung (EU) 2024/2847 – CRA)** sowie die strukturierte **Threat Analysis and Risk Assessment (TARA nach ISO/SAE 21434 & STRIDE)** für **Bionik-Regalhalter Studio (v3.9.0)** — 9 parametrische Design-Varianten `A`–`I` & Opt-In 1-Klick-Updater — zusammen.
 
 ---
 
@@ -15,10 +15,10 @@ Das Produkt wird in drei Ausführungen betrieben:
 flowchart LR
     U["Benutzer (UI / Schieberegler / JSON-Datei)"] -->|"TB1: Eingabe-Validierung & Clamping"| UI["Web-Frontend (app.js + Strict CSP)"]
     UI -->|"TB2: Copy/Transferables (kein eval)"| WK["Isolierte Blob-WebWorker (mesh-core.js)"]
-    UI -->|"TB3: Tauri IPC (nur 2 Commands)"| RS["Rust Backend (lib.rs / bionic_core.rs / mesh_gen.rs)"]
+    UI -->|"TB3: Tauri IPC (Export & Opt-in Updater)"| RS["Rust Backend (lib.rs / bionic_core.rs / mesh_gen.rs)"]
     RS -->|"Nur per nativem OS Save-Dialog"| FS["Lokales Dateisystem (.stl / .3mf)"]
     UI -->|"TextDecoder / SVG DOM / Blob Download"| DL["Browser-Downloads (.stl / .3mf / .zip / .svg / .json)"]
-    UI <-->|"TB4: Strikt validiertes JSON (max 32 KB)"| LS["localStorage (Schluessel v38)"]
+    UI <-->|"TB4: Strikt validiertes JSON (max 32 KB)"| LS["localStorage (Schluessel v39)"]
     GH["GitHub Actions CI/CD (.github/workflows/build-desktop.yml)"] -->|"cargo test + cargo audit + SBOM"| REL["Signatur-Kandidaten (MSI/EXE/DEB/AppImage/DMG)"]
 ```
 
@@ -40,8 +40,9 @@ flowchart LR
 | **V06** | **Concurrent Export DoS über Tauri IPC** | `src-tauri/src/lib.rs` | Mitigiert (neu v3.6) | Globale `AtomicBool` + RAII-Guard (`EXPORT_IN_PROGRESS` / `ExportBusyGuard`) verhindert parallele Multi-Millionen-Voxel-Läufe durch schnelles Doppelklicken oder geskriptete IPC-Aufrufe. |
 | **V07** | **Path Traversal bei paarweisem STL-Export (`L`+`R`)** | `src-tauri/src/lib.rs` | Gehärtet (v3.6) | Dateipfadwahl ausschließlich durch nativen OS-Save-Dialog (`tauri_plugin_dialog`). Der Dateistamm wird vor Erzeugung der `_L.stl` / `_R.stl` Geschwisterdateien auf ASCII-Alphanumerik (`_`, `-`) bereinigt; bei leerem Ergebnis greift ein sicherer Fallback-Stamm. |
 | **V08** | **Tauri Capabilities / Over-Privileged IPC** | `src-tauri/capabilities/default.json` | Minimal / Sicher | Ausschließlich `"core:default"`; kein `fs:allow-*`, kein `shell:allow-open`, kein `http:allow-*` aktiviert. Exponiert nur `get_app_info` und `export_bracket_file`. |
-| **V09** | **Cache-Poisoning / Origin-Leak im Service Worker** | `sw.js` | Sicher | Reagiert nur auf `GET`-Anfragen derselben Origin (`url.origin === self.location.origin`), versionierter Cache-Schlüssel (`bionik-studio-v3.8`), alte Caches werden beim Aktivieren bereinigt. |
+| **V09** | **Cache-Poisoning / Origin-Leak im Service Worker** | `sw.js` | Sicher | Reagiert nur auf `GET`-Anfragen derselben Origin (`url.origin === self.location.origin`), versionierter Cache-Schlüssel (`bionik-studio-v3.9`), alte Caches werden beim Aktivieren bereinigt; `SKIP_WAITING` erst nach Nutzerklick im Update-Menü. |
 | **V10** | **GitHub Actions Token Over-Privilege & Supply Chain** | `.github/workflows/build-desktop.yml`, `src-tauri/Cargo.toml` | Behoben (v3.7) | Top-Level `permissions: contents: read` nach Minimalprinzip; `contents: write` ausschließlich auf dem Release-Job `build-desktop` bei Tag-Push / manuellem Start. `zip 2.6.1` (6 gemeldete RUSTSEC-Advisories + transitive `chrono`-Warnung) in v3.7 komplett durch eigenen Pure-Rust-PKZIP-Writer + `flate2` ersetzt; automatisches `cargo test`, strikt fehlschlagendes `cargo audit`, `check-docs-sync.py` und CycloneDX-SBOM-Artefakt in CI. **Hinweis:** Die ältere C#-Batch-Hilfsdatei [`archive/legacy-csharp/MeshGenerator3D.cs`](../archive/legacy-csharp/MeshGenerator3D.cs) liegt archiviert und ist nicht Teil der Desktop-App. |
+| **V11** | **Updater MITM / Rollback / Release-Notes-XSS** | `src-tauri/src/lib.rs`, `app.js`, `index.html` | Gehärtet (v3.9) | Standardmäßig **100 % offline** (`0` Netzwerkanfragen ohne Klick oder Opt-in-Haken). Desktop-Updates über fest codierte `https://github.com/23parsival23/bionischer-regalhalter/releases/latest/download/latest.json` mit Ed25519-Signaturpflicht (`tauri-plugin-updater` + `TAURI_UPDATER_PUBKEY`), `UPDATE_IN_PROGRESS`-Lock, Anti-Downgrade-SemVer (`compareSemver > 0`), `textContent`-Darstellung englischer Release Notes (`0 innerHTML`) und Allowlist-Check auf Release-URLs. |
 
 ---
 

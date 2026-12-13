@@ -1,12 +1,12 @@
-# Security Policy & Architecture (v3.8.2)
+# Security Policy & Architecture (v3.9.0)
 
 ## Security Architecture
 
 **Bionik-Regalhalter Studio** is engineered as a **100 % offline, zero-telemetry** CAD & 3D-FEM tool across Web/PWA and native Tauri v2 Desktop (Windows, Linux, macOS):
 
-- **Zero External Network Dependencies:** No external CDNs, analytics, fonts, update pings, or third-party JavaScript are loaded at runtime.
+- **Offline by Default & Opt-In Updater Security:** Zero external CDNs, analytics, fonts, or automatic background pings unless the user explicitly checks for updates or enables the opt-in startup toggle. Desktop updates use `tauri-plugin-updater` with a compiled Ed25519 public key (`TAURI_UPDATER_PUBKEY`), hardcoded `releases/latest/download/latest.json` endpoint, concurrency lock (`UPDATE_IN_PROGRESS`), and anti-downgrade SemVer verification. GitHub Release Notes are displayed in English as plain text (`textContent`, zero `innerHTML`) and download links are allowlist-validated (`^https://github\.com/23parsival23/bionischer-regalhalter/releases/`).
 - **Strict Content Security Policy (CSP):** Both [`index.html`](index.html) and [`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json) enforce:
-  `default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' ipc: http://ipc.localhost; base-uri 'none'; form-action 'none'; object-src 'none';`
+  `default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none';`
 - **XSS & Prototype-Pollution Prevention:** Zero `innerHTML`, `eval`, `new Function`, or inline `style="..."` attributes. XML outputs (`.3mf`, `.svg` drill template) escape all metadata (`escapeXml` / `escape_xml`). Project `.json` imports and `localStorage` persistence enforce a **32 KB size limit**, strip `__proto__`/`constructor`/`prototype`, strictly clamp all numeric parameters, and allowlist-validate every enum.
 - **Resource & Memory Guards:**
   - Strict voxel caps (`45,000,000` in JS, `65,000,000` in Rust) and FEM PCG iteration caps (`280` iterations).
@@ -28,4 +28,4 @@ Calculated structural capacities (analytical table & 3D-FEM) are engineering app
 In accordance with **EU CRA Annex I Part II**:
 1. Please do **not** disclose vulnerabilities in public issues before a fix is released.
 2. Report privately via **GitHub Security Advisories** (*Security → Advisories → Report a vulnerability*) or directly to the maintainer.
-3. Include reproduction steps, affected file(s), version (`v3.8.2`), and impact. Reports are acknowledged within **72 hours**, with remediation targets prioritized by CVSS/TARA severity.
+3. Include reproduction steps, affected file(s), version (`v3.9.0`), and impact. Reports are acknowledged within **72 hours**, with remediation targets prioritized by CVSS/TARA severity.
