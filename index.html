@@ -362,9 +362,9 @@
               <div class="space-y-1">
                 <label for="selExportOrient" id="t_lblExportOrient" class="block text-[var(--muted-foreground)] truncate">Export-Drucklage (STL/3MF)</label>
                 <select id="selExportOrient" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)] cursor-pointer">
-                  <option value="flat" selected id="t_optExpFlat">Seitenlage (optimal X/Y)</option>
+                  <option value="upright" selected id="t_optExpUp">Wandplatte flach (ebene Front, Z-Schichten)</option>
                   <option value="tilted45" id="t_optExp45">45°-Diagonallage (keine 90°-Sollbruchstelle)</option>
-                  <option value="upright" id="t_optExpUp">Wandplatte flach (ebene Front, Z-Schichten)</option>
+                  <option value="flat" id="t_optExpFlat">Seitenlage (optimal X/Y)</option>
                 </select>
               </div>
             </div>
@@ -428,8 +428,8 @@
                 <div class="flex items-center gap-1.5">
                   <label for="selFemOrient" id="t_femOrientLbl" class="text-[var(--muted-foreground)] whitespace-nowrap">Druckrichtung:</label>
                   <select id="selFemOrient" class="rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
-                    <option value="flat" selected id="t_femOrientFlat">Liegend (X/Y)</option>
-                    <option value="upright" id="t_femOrientUp">Stehend (Z-Layer)</option>
+                    <option value="upright" selected id="t_femOrientUp">Stehend (Z-Layer)</option>
+                    <option value="flat" id="t_femOrientFlat">Liegend (X/Y)</option>
                   </select>
                 </div>
               </div>

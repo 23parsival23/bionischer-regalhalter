@@ -2150,56 +2150,58 @@ function createBionicMeshCore() {
   }
 
   function orientMeshForExport(mesh, p) {
-    const mode = p && p.exportOrient;
+    const rawMode = p && p.exportOrient;
+    const mode = (rawMode === 'flat' || rawMode === 'tilted45') ? rawMode : 'upright';
     const nv = mesh.nv;
     const srcV = mesh.verts;
     const dstV = new Float32Array(srcV.length);
     const bf = clamp(Number(p && p.BFlange), 10, 200, 42);
     if (mode === 'upright') {
-      // Right-handed +90 deg rotation around Y: (x, y, z) -> (bf - z, y, x), shifted to z_min = 0
-      let minZOut = 1e9;
-      for (let i = 0; i < nv; i++) {
-        const x = srcV[i * 3];
-        if (x < minZOut) minZOut = x;
-      }
-      if (!Number.isFinite(minZOut)) minZOut = 0;
+      // Right-handed +90 deg rotation around Y: (x, y, z) -> (bf - z, y, x), wall side flat on z = 0
       for (let i = 0; i < nv; i++) {
         const ix3 = i * 3;
         dstV[ix3] = bf - srcV[ix3 + 2];
         dstV[ix3 + 1] = srcV[ix3 + 1];
-        dstV[ix3 + 2] = srcV[ix3] - minZOut;
+        dstV[ix3 + 2] = srcV[ix3];
       }
     } else if (mode === 'tilted45') {
       // Right-handed +90 deg around Y then -45 deg around X: V-pose on outer L-corner, slices 45 deg across both flanges (~max(L,H)*0.707 height)
       const c = 0.70710678;
-      let minZOut = 1e9;
-      for (let i = 0; i < nv; i++) {
-        const ix3 = i * 3;
-        const zRot = (srcV[ix3] - srcV[ix3 + 1]) * c;
-        if (zRot < minZOut) minZOut = zRot;
-      }
-      if (!Number.isFinite(minZOut)) minZOut = 0;
       for (let i = 0; i < nv; i++) {
         const ix3 = i * 3;
         const x = srcV[ix3], y = srcV[ix3 + 1], z = srcV[ix3 + 2];
         dstV[ix3] = bf - z;
         dstV[ix3 + 1] = (x + y) * c;
-        dstV[ix3 + 2] = (x - y) * c - minZOut;
+        dstV[ix3 + 2] = (x - y) * c;
       }
     } else {
-      // Optimal side-lying print orientation (X/Y tensile loops), seated flat on z = 0
-      let minZOut = 1e9;
-      for (let i = 0; i < nv; i++) {
-        const z = srcV[i * 3 + 2];
-        if (z < minZOut) minZOut = z;
-      }
-      if (!Number.isFinite(minZOut)) minZOut = 0;
+      // Optional side-lying print orientation (X/Y tensile loops), seated flat on z = 0
       for (let i = 0; i < nv; i++) {
         const ix3 = i * 3;
         dstV[ix3] = srcV[ix3];
         dstV[ix3 + 1] = srcV[ix3 + 1];
-        dstV[ix3 + 2] = srcV[ix3 + 2] - minZOut;
+        dstV[ix3 + 2] = srcV[ix3 + 2];
       }
+    }
+    // Always center X/Y footprint on (0, 0) for uniform heated-bed positioning, with z_min = 0
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZOut = 1e9;
+    for (let i = 0; i < nv; i++) {
+      const ix3 = i * 3;
+      const vx = dstV[ix3], vy = dstV[ix3 + 1], vz = dstV[ix3 + 2];
+      if (vx < minX) minX = vx;
+      if (vx > maxX) maxX = vx;
+      if (vy < minY) minY = vy;
+      if (vy > maxY) maxY = vy;
+      if (vz < minZOut) minZOut = vz;
+    }
+    const cx = (Number.isFinite(minX) && Number.isFinite(maxX)) ? (minX + maxX) * 0.5 : 0;
+    const cy = (Number.isFinite(minY) && Number.isFinite(maxY)) ? (minY + maxY) * 0.5 : 0;
+    if (!Number.isFinite(minZOut)) minZOut = 0;
+    for (let i = 0; i < nv; i++) {
+      const ix3 = i * 3;
+      dstV[ix3] -= cx;
+      dstV[ix3 + 1] -= cy;
+      dstV[ix3 + 2] -= minZOut;
     }
     return {
       verts: dstV,
@@ -2304,7 +2306,7 @@ function createBionicMeshCore() {
     const spec = DESIGN_SPECS[dt];
     const rawProf = (p && typeof p.slicerProfile === 'string') ? p.slicerProfile : 'universal';
     const profile = SLICER_PROFILE_IDS.indexOf(rawProf) >= 0 ? rawProf : 'universal';
-    const orient = (p && (p.exportOrient === 'upright' || p.exportOrient === 'tilted45')) ? p.exportOrient : 'flat';
+    const orient = (p && (p.exportOrient === 'flat' || p.exportOrient === 'tilted45')) ? p.exportOrient : 'upright';
     const sp = (p && p.slicerParams && typeof p.slicerParams === 'object') ? p.slicerParams : {};
     const wallLoops = Math.round(clamp(Number(sp.wallCount !== undefined ? sp.wallCount : (p && p.recWalls !== undefined ? p.recWalls : 4)), 2, 10, 4));
     const infillPct = Math.round(clamp(Number(sp.infillPct !== undefined ? sp.infillPct : (p && p.recInfill !== undefined ? p.recInfill : 35)), 0, 100, 35));
@@ -2626,14 +2628,21 @@ function createBionicMeshCore() {
       append3mfObjectXml(parts, 2, nameR, meshB);
       objectsMeta.push({ id: 1, name: nameL }, { id: 2, name: nameR });
       const isZBedRot = sp.orient === 'upright' || sp.orient === 'tilted45';
-      const pairTransform = isZBedRot
-        ? ('1 0 0 0 1 0 0 0 1 ' + Math.round(bf + 18) + ' 0 0')
-        : ('1 0 0 0 1 0 0 0 1 0 ' + Math.round((Number(p.H) || 180) + 18) + ' 0');
+      const pairGap = 18;
+      const pairHalf = isZBedRot
+        ? Math.round((bf + pairGap) * 0.5)
+        : Math.round(((Number(p.H) || 180) + pairGap) * 0.5);
+      const tfL = isZBedRot
+        ? ('1 0 0 0 1 0 0 0 1 ' + (-pairHalf) + ' 0 0')
+        : ('1 0 0 0 1 0 0 0 1 0 ' + (-pairHalf) + ' 0');
+      const tfR = isZBedRot
+        ? ('1 0 0 0 1 0 0 0 1 ' + pairHalf + ' 0 0')
+        : ('1 0 0 0 1 0 0 0 1 0 ' + pairHalf + ' 0');
       parts.push(
         '  </resources>\n' +
         '  <build>\n' +
-        '    <item objectid="1"/>\n' +
-        '    <item objectid="2" transform="' + pairTransform + '"/>\n' +
+        '    <item objectid="1" transform="' + tfL + '"/>\n' +
+        '    <item objectid="2" transform="' + tfR + '"/>\n' +
         '  </build>\n' +
         '</model>\n'
       );
@@ -3008,6 +3017,13 @@ function createBionicMeshCore() {
 
     const L0 = clamp(Number(p.L), 100, 600, 300);
     const dtFem = normalizeDesignType(p.designType);
+    const isTopo = dtFem === 'topology';
+    const isCompact = dtFem === 'compact';
+    const isGenArch = dtFem === 'genarch';
+    const isBrace = dtFem === 'brace';
+    const isTruss = dtFem === 'truss';
+    const isTough = dtFem === 'tough';
+    const isTTruss = dtFem === 'ttruss';
     const defHFem = DESIGN_SPECS[dtFem].defaultH(L0);
     const H0 = clamp(Number(p.H), 80, 620, defHFem);
     const B0 = clamp(Number(p.B), 16, 60, 30);

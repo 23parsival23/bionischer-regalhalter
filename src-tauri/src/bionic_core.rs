@@ -77,7 +77,7 @@ fn default_wall_screw() -> f64 { 4.0 }
 fn default_shelf_screw() -> f64 { 2.5 }
 fn default_design_type() -> String { "bionic".to_string() }
 fn default_screw_head() -> String { "countersink".to_string() }
-fn default_export_orient() -> String { "flat".to_string() }
+fn default_export_orient() -> String { "upright".to_string() }
 fn default_slicer_profile() -> String { "universal".to_string() }
 
 #[derive(Debug, Clone, Deserialize)]

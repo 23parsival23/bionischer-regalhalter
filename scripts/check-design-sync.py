@@ -86,6 +86,16 @@ def main() -> int:
     else:
         errors.append("Could not isolate createBionicMeshCore() body for Worker check")
 
+    # 8. Verify solveBracketFEM() declares every legacy design flag it uses (prevents v3.10 ReferenceError)
+    m_fem = re.search(r"function solveBracketFEM\([^)]*\)\s*\{(.*?)\n  return \{", mesh, re.S)
+    fem_body = m_fem.group(1) if m_fem else ""
+    if not fem_body:
+        errors.append("Could not isolate solveBracketFEM() body for scope check")
+    else:
+        for flag in ("isTopo", "isCompact", "isGenArch", "isBrace", "isTruss", "isTough", "isTTruss"):
+            if re.search(rf"\b{flag}\b", fem_body) and not re.search(rf"\bconst\s+{flag}\s*=", fem_body):
+                errors.append(f"solveBracketFEM() uses '{flag}' without declaring it (ReferenceError!)")
+
     if errors:
         print("DESIGN SYNC CHECK FAILED:", file=sys.stderr)
         for e in errors:

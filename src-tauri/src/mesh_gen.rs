@@ -442,33 +442,41 @@ fn escape_xml(s: &str) -> String {
 
 pub fn orient_mesh_for_export(mesh: &Mesh3D, p: &BracketParams) -> Mesh3D {
     let bf = p.b_flange as f32;
-    let verts = if p.is_export_tilted45() {
+    let is_flat = p.export_orient.trim().eq_ignore_ascii_case("flat");
+    let mut verts: Vec<Vec3f> = if p.is_export_tilted45() {
         let c = 0.70710678_f32;
-        let min_z = mesh
-            .verts
-            .iter()
-            .map(|v| (v.x - v.y) * c)
-            .fold(f32::INFINITY, f32::min);
-        let shift = if min_z.is_finite() { min_z } else { 0.0 };
         mesh.verts
             .iter()
-            .map(|v| Vec3f::new(bf - v.z, (v.x + v.y) * c, (v.x - v.y) * c - shift))
+            .map(|v| Vec3f::new(bf - v.z, (v.x + v.y) * c, (v.x - v.y) * c))
             .collect()
-    } else if p.is_export_upright() {
-        let min_x = mesh.verts.iter().map(|v| v.x).fold(f32::INFINITY, f32::min);
-        let shift = if min_x.is_finite() { min_x } else { 0.0 };
+    } else if !is_flat {
+        // Default: upright — wall side flat on z = 0
         mesh.verts
             .iter()
-            .map(|v| Vec3f::new(bf - v.z, v.y, v.x - shift))
+            .map(|v| Vec3f::new(bf - v.z, v.y, v.x))
             .collect()
     } else {
-        let min_z = mesh.verts.iter().map(|v| v.z).fold(f32::INFINITY, f32::min);
-        let shift = if min_z.is_finite() { min_z } else { 0.0 };
-        mesh.verts
-            .iter()
-            .map(|v| Vec3f::new(v.x, v.y, v.z - shift))
-            .collect()
+        mesh.verts.clone()
     };
+    // Center X/Y footprint on (0, 0) for uniform heated-bed positioning, with z_min = 0
+    let (mut min_x, mut max_x) = (f32::INFINITY, f32::NEG_INFINITY);
+    let (mut min_y, mut max_y) = (f32::INFINITY, f32::NEG_INFINITY);
+    let mut min_z = f32::INFINITY;
+    for v in &verts {
+        if v.x < min_x { min_x = v.x; }
+        if v.x > max_x { max_x = v.x; }
+        if v.y < min_y { min_y = v.y; }
+        if v.y > max_y { max_y = v.y; }
+        if v.z < min_z { min_z = v.z; }
+    }
+    let cx = if min_x.is_finite() && max_x.is_finite() { (min_x + max_x) * 0.5 } else { 0.0 };
+    let cy = if min_y.is_finite() && max_y.is_finite() { (min_y + max_y) * 0.5 } else { 0.0 };
+    let shift_z = if min_z.is_finite() { min_z } else { 0.0 };
+    for v in &mut verts {
+        v.x -= cx;
+        v.y -= cy;
+        v.z -= shift_z;
+    }
     Mesh3D {
         verts,
         tris: mesh.tris.clone(),
@@ -599,10 +607,10 @@ fn resolve_slicer_export(p: &BracketParams) -> ResolvedSlicerExport {
     };
     let orient = if p.is_export_tilted45() {
         "tilted45"
-    } else if p.is_export_upright() {
-        "upright"
-    } else {
+    } else if p.export_orient.trim().eq_ignore_ascii_case("flat") {
         "flat"
+    } else {
+        "upright"
     };
     let wall_loops = p.slicer_walls.unwrap_or(4).clamp(2, 10);
     let infill_pct = p.slicer_infill_pct.unwrap_or(35).min(100);
@@ -935,17 +943,26 @@ pub fn write_3mf_pair(
     );
     let name_l = format!("{obj_base}_Links");
     let name_r = format!("{obj_base}_Rechts");
-    let tf_r = if p.is_export_upright() || p.is_export_tilted45() {
-        format!("1 0 0 0 1 0 0 0 1 {:.2} 0 0", p.b_flange + 18.0)
+    let is_flat = p.export_orient.trim().eq_ignore_ascii_case("flat");
+    let (tf_l, tf_r) = if !is_flat {
+        let half = (p.b_flange + 18.0) * 0.5;
+        (
+            format!("1 0 0 0 1 0 0 0 1 {:.2} 0 0", -half),
+            format!("1 0 0 0 1 0 0 0 1 {:.2} 0 0", half),
+        )
     } else {
-        format!("1 0 0 0 1 0 0 0 1 0 {:.2} 0", p.h + 18.0)
+        let half = (p.h + 18.0) * 0.5;
+        (
+            format!("1 0 0 0 1 0 0 0 1 0 {:.2} 0", -half),
+            format!("1 0 0 0 1 0 0 0 1 0 {:.2} 0", half),
+        )
     };
     write_3mf_with_objects(
         path,
         &title,
         &sp,
         &[
-            (1, &name_l, &mesh_l, None),
+            (1, &name_l, &mesh_l, Some(tf_l)),
             (2, &name_r, &mesh_r, Some(tf_r)),
         ],
     )
@@ -1069,7 +1086,13 @@ mod tests {
             );
             let oriented = orient_mesh_for_export(&mesh, &p);
             let min_z = oriented.verts.iter().map(|v| v.z).fold(f32::INFINITY, f32::min);
+            let min_x = oriented.verts.iter().map(|v| v.x).fold(f32::INFINITY, f32::min);
+            let max_x = oriented.verts.iter().map(|v| v.x).fold(f32::NEG_INFINITY, f32::max);
+            let min_y = oriented.verts.iter().map(|v| v.y).fold(f32::INFINITY, f32::min);
+            let max_y = oriented.verts.iter().map(|v| v.y).fold(f32::NEG_INFINITY, f32::max);
             assert!(min_z.abs() < 1e-3, "oriented mesh must sit on z=0 bed (min_z={min_z})");
+            assert!(((min_x + max_x) * 0.5).abs() < 1e-2, "oriented mesh must be X-centered");
+            assert!(((min_y + max_y) * 0.5).abs() < 1e-2, "oriented mesh must be Y-centered");
         }
     }
 
@@ -1083,6 +1106,8 @@ mod tests {
     #[test]
     fn test_3mf_slicer_profiles() {
         let mut p = BracketParams::default();
+        assert_eq!(p.export_orient, "upright", "default export orientation must be upright");
+        p.export_orient = "flat".to_string();
         p.shelf_depth_mm = 150.0;
         p.target_load_kg = 25.0;
         p.design_type = "brace".to_string();

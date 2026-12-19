@@ -1626,7 +1626,7 @@
     const rawHead = (document.getElementById('selScrewHead') || {}).value;
     const screwHead = rawHead === 'flat_washer' ? 'flat_washer' : 'countersink';
     const rawExpOrient = (document.getElementById('selExportOrient') || {}).value;
-    const exportOrient = (rawExpOrient === 'upright' || rawExpOrient === 'tilted45') ? rawExpOrient : 'flat';
+    const exportOrient = (rawExpOrient === 'flat' || rawExpOrient === 'tilted45') ? rawExpOrient : 'upright';
     const rawSlicerProf = (document.getElementById('selSlicerProfile') || {}).value;
     const slicerProfile = (meshCore.SLICER_PROFILE_IDS && meshCore.SLICER_PROFILE_IDS.indexOf(rawSlicerProf) >= 0) ? rawSlicerProf : 'universal';
 
@@ -2707,32 +2707,53 @@
       const isUpright = p.exportOrient === 'upright';
       const isTilted = p.exportOrient === 'tilted45';
       const bfBed = p.BFlange || p.B || 50;
-      const bedSpanZ = isUpright ? p.H : (isTilted ? (p.L + p.H) * 0.72 : (isPair ? p.H * 2 + 24 : p.H));
-      const bedSpanX = (isUpright || isTilted) ? (isPair ? bfBed * 2 + 24 : bfBed) : (isPair ? p.L + 24 : p.L);
+      const c45 = 0.70710678;
+      const bedSpanZ = isUpright ? p.H : (isTilted ? (p.L + p.H) * c45 : (isPair ? p.H * 2 + 24 : p.H));
+      const bedSpanX = (isUpright || isTilted) ? (isPair ? bfBed * 2 + 24 : bfBed) : p.L;
       const bed = Math.max(256, Math.ceil(Math.max(bedSpanX, bedSpanZ) / 50) * 50 + 40);
       gl.uniform3fv(uColor, bg[0] > 0.5 ? [0.80, 0.82, 0.86] : [0.18, 0.20, 0.24]);
-      const bedOffsetX = (isUpright || isTilted) ? -Math.max(30, Math.floor((bed - bedSpanX) * 0.45)) : -20;
-      const bedOffsetZ = isPair && !isUpright && !isTilted ? -bed + 12 : -bed + 20;
-      gl.uniformMatrix4fv(uModel, false, mat4ST(bed, 2.5, bed, bedOffsetX, -2.5, bedOffsetZ));
+      // Always center the heated bed at (0, 0) and place single/pair centered for uniform heating
+      gl.uniformMatrix4fv(uModel, false, mat4ST(bed, 2.5, bed, -bed * 0.5, -2.5, -bed * 0.5));
       gl.drawArrays(gl.TRIANGLES, 0, 36);
 
       gl.uniform3fv(uColor, fil.color);
-      const bedMatFn = (tx, ty, tz) => isTilted
-        ? mat4PrintBedTilted45(bfBed + tx, p.H * 0.70710678 + ty, tz)
-        : (isUpright ? mat4PrintBedUpright(bfBed + tx, ty, tz) : mat4PrintBed(tx, ty, tz));
       if (isPair) {
-        bindVbo(bracketVboL);
-        gl.uniformMatrix4fv(uModel, false, bedMatFn(0, 0, 0));
-        gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+        if (isTilted) {
+          const tz45 = (p.L + p.H) * c45 * 0.5;
+          const ty45 = p.H * c45;
+          bindVbo(bracketVboL);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBedTilted45(-12, ty45, tz45));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
 
-        bindVbo(bracketVboR);
-        gl.uniformMatrix4fv(uModel, false, (isUpright || isTilted)
-          ? bedMatFn(bfBed + 24, 0, 0)
-          : mat4PrintBedRot180(p.L + 24, 0, -(p.H + 24)));
-        gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+          bindVbo(bracketVboR);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBedTilted45(bfBed + 12, ty45, tz45));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+        } else if (isUpright) {
+          const tzUp = p.H * 0.5;
+          bindVbo(bracketVboL);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBedUpright(-12, 0, tzUp));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+
+          bindVbo(bracketVboR);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBedUpright(bfBed + 12, 0, tzUp));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+        } else {
+          bindVbo(bracketVboL);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBed(-p.L * 0.5, 0, -12));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+
+          bindVbo(bracketVboR);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBedRot180(p.L * 0.5, 0, 12));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+        }
       } else {
         bindVbo(p.sideMode === 'right' ? bracketVboR : bracketVboL);
-        gl.uniformMatrix4fv(uModel, false, bedMatFn(0, 0, 0));
+        const mSingle = isTilted
+          ? mat4PrintBedTilted45(bfBed * 0.5, p.H * c45, (p.L + p.H) * c45 * 0.5)
+          : (isUpright
+            ? mat4PrintBedUpright(bfBed * 0.5, 0, p.H * 0.5)
+            : mat4PrintBed(-p.L * 0.5, 0, p.H * 0.5));
+        gl.uniformMatrix4fv(uModel, false, mSingle);
         gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
       }
     }
@@ -3137,7 +3158,19 @@
         if (workerUrl) URL.revokeObjectURL(workerUrl);
         wRef.terminate();
         if (femWorker === wRef) femWorker = null;
-        if (mySeq !== femSeq || !ev.data || !ev.data.ok) return;
+        if (mySeq !== femSeq) return;
+        if (!ev.data || !ev.data.ok) {
+          console.error('[FEM worker error]', ev.data && ev.data.error);
+          try {
+            const syncRes = meshCore.solveBracketFEM(p, lastMeshL, femOpts);
+            lastFemSig = sig;
+            applyFemResult(syncRes, currentParams || p);
+          } catch (syncErr) {
+            console.error('[FEM sync fallback error]', syncErr);
+            if (deflEl) deflEl.textContent = 'FEM Err';
+          }
+          return;
+        }
         lastFemSig = ev.data.sig;
         applyFemResult(ev.data.res, currentParams || p);
       };
@@ -3809,7 +3842,7 @@
     const selHead = document.getElementById('selScrewHead');
     if (selHead) selHead.value = ALLOWED_HEADS.includes(raw.screwHead) ? raw.screwHead : 'countersink';
     const selExp = document.getElementById('selExportOrient');
-    if (selExp) selExp.value = ALLOWED_OR.includes(raw.exportOrient) ? raw.exportOrient : 'flat';
+    if (selExp) selExp.value = ALLOWED_OR.includes(raw.exportOrient) ? raw.exportOrient : 'upright';
     const selSlicer = document.getElementById('selSlicerProfile');
     if (selSlicer) {
       const allowedProf = meshCore.SLICER_PROFILE_IDS || ['universal', 'anycubic', 'prusa', 'cura', 'all_profiles'];
