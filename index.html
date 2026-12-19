@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v3.9 • Offline PWA • 9 Designs • 3D-FEM
+            v3.10 • Offline PWA • 9 Designs • 3D-FEM
           </span>
           <span id="projectStatusBadge" class="hidden px-2 py-0.5 text-xs font-medium rounded-md bg-[var(--secondary)] text-[var(--success)]"></span>
         </div>
@@ -362,11 +362,22 @@
               <div class="space-y-1">
                 <label for="selExportOrient" id="t_lblExportOrient" class="block text-[var(--muted-foreground)] truncate">Export-Drucklage (STL/3MF)</label>
                 <select id="selExportOrient" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)] cursor-pointer">
-                  <option value="flat" selected id="t_optExpFlat">Seitenlage (optimal X/Y)</option>
+                  <option value="upright" selected id="t_optExpUp">Wandplatte flach (ebene Front, Z-Schichten)</option>
                   <option value="tilted45" id="t_optExp45">45°-Diagonallage (keine 90°-Sollbruchstelle)</option>
-                  <option value="upright" id="t_optExpUp">Wandplatte flach (ebene Front, Z-Schichten)</option>
+                  <option value="flat" id="t_optExpFlat">Seitenlage (optimal X/Y)</option>
                 </select>
               </div>
+            </div>
+            <div class="space-y-1 text-xs">
+              <label for="selSlicerProfile" id="t_lblSlicerProfile" class="block text-[var(--muted-foreground)] truncate">3MF Slicer-Profil (DEFLATE-komprimiert)</label>
+              <select id="selSlicerProfile" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="universal" selected id="t_optSlicerUniv">Universal (Standard — alle Slicer)</option>
+                <option value="anycubic" id="t_optSlicerAnycubic">Anycubic Slicer Next / OrcaSlicer / Bambu Studio</option>
+                <option value="prusa" id="t_optSlicerPrusa">PrusaSlicer / SuperSlicer</option>
+                <option value="cura" id="t_optSlicerCura">UltiMaker Cura (Universal + Hinweise)</option>
+                <option value="all_profiles" id="t_optSlicerAll">Multi-Slicer (Anycubic/Orca/Bambu + Prusa kombiniert)</option>
+              </select>
+              <p id="t_slicerProfileNote" class="text-[11px] text-[var(--muted-foreground)] leading-snug">Nur neutrale Prozesswerte (Wandlinien, Infill, Support) — Filamenttemperatur, Düse &amp; Kühlung stets im Slicer prüfen.</p>
             </div>
           </div>
         </details>
@@ -417,8 +428,8 @@
                 <div class="flex items-center gap-1.5">
                   <label for="selFemOrient" id="t_femOrientLbl" class="text-[var(--muted-foreground)] whitespace-nowrap">Druckrichtung:</label>
                   <select id="selFemOrient" class="rounded-md bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 text-xs text-[var(--foreground)] cursor-pointer">
-                    <option value="flat" selected id="t_femOrientFlat">Liegend (X/Y)</option>
-                    <option value="upright" id="t_femOrientUp">Stehend (Z-Layer)</option>
+                    <option value="upright" selected id="t_femOrientUp">Stehend (Z-Layer)</option>
+                    <option value="flat" id="t_femOrientFlat">Liegend (X/Y)</option>
                   </select>
                 </div>
               </div>
@@ -779,7 +790,7 @@
       </div>
 
       <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-        <span id="updCurrentMeta" class="font-mono">v3.9.0</span>
+        <span id="updCurrentMeta" class="font-mono">v3.10.0</span>
         <span id="updSecurityNote">Offline bis Klick • Verifiziert über GitHub HTTPS / Ed25519</span>
       </div>
 

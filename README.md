@@ -1,4 +1,4 @@
-# Bionic Shelf Bracket Studio (v3.9)
+# Bionic Shelf Bracket Studio (v3.10)
 
 [![Build Desktop Installers & CRA Security Checks](https://github.com/23parsival23/bionischer-regalhalter/actions/workflows/build-desktop.yml/badge.svg)](https://github.com/23parsival23/bionischer-regalhalter/actions/workflows/build-desktop.yml)
 [![License: Noncommercial](https://img.shields.io/badge/License-PolyForm--NC--1.0-f59e0b.svg)](LICENSE)
@@ -13,7 +13,7 @@
 
 ---
 
-## Key Capabilities (v3.9)
+## Key Capabilities (v3.10)
 
 - **Opt-In Secure 1-Click Updater (v3.9, Offline by Default):** Stays **100% offline** with zero background network calls until you click **Updates** (or explicitly enable opt-in startup checks in the submenu). Desktop uses Tauri v2 + Ed25519 signature verification (`tauri-plugin-updater`) with hardcoded GitHub Releases endpoints and anti-downgrade SemVer checks; Web/PWA stages Service Worker updates for 1-click activation; Standalone HTML fetches read-only English GitHub Release Notes (`textContent`-only, zero `innerHTML`) and links directly to the verified GitHub release.
 

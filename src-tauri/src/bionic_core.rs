@@ -77,7 +77,8 @@ fn default_wall_screw() -> f64 { 4.0 }
 fn default_shelf_screw() -> f64 { 2.5 }
 fn default_design_type() -> String { "bionic".to_string() }
 fn default_screw_head() -> String { "countersink".to_string() }
-fn default_export_orient() -> String { "flat".to_string() }
+fn default_export_orient() -> String { "upright".to_string() }
+fn default_slicer_profile() -> String { "universal".to_string() }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -102,6 +103,20 @@ pub struct BracketParams {
     pub screw_head: String,
     #[serde(default = "default_export_orient")]
     pub export_orient: String,
+    #[serde(default = "default_slicer_profile")]
+    pub slicer_profile: String,
+    #[serde(default)]
+    pub slicer_walls: Option<u32>,
+    #[serde(default)]
+    pub slicer_infill_pct: Option<u32>,
+    #[serde(default)]
+    pub slicer_infill_pattern: Option<String>,
+    #[serde(default)]
+    pub slicer_layer_height_mm: Option<f64>,
+    #[serde(default)]
+    pub slicer_line_width_mm: Option<f64>,
+    #[serde(default)]
+    pub slicer_top_bot_layers: Option<u32>,
 
     #[serde(default)]
     pub l: f64,
@@ -132,6 +147,13 @@ impl Default for BracketParams {
             shelf_screw_d: 2.5,
             screw_head: default_screw_head(),
             export_orient: default_export_orient(),
+            slicer_profile: default_slicer_profile(),
+            slicer_walls: None,
+            slicer_infill_pct: None,
+            slicer_infill_pattern: None,
+            slicer_layer_height_mm: None,
+            slicer_line_width_mm: None,
+            slicer_top_bot_layers: None,
             l: 0.0,
             h: 0.0,
             b: 0.0,
@@ -188,6 +210,10 @@ impl BracketParams {
 
     pub fn is_export_tilted45(&self) -> bool {
         self.export_orient.trim().eq_ignore_ascii_case("tilted45")
+    }
+
+    pub fn is_support_free_flat(&self) -> bool {
+        self.is_brace() || self.is_tough()
     }
 
     pub fn compute_adaptive(&mut self) {

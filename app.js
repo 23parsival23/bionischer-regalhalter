@@ -1,4 +1,4 @@
-/* Bionik-Regalhalter Studio v3.9 - 9 Parametric Designs (A-I), Planar Flange Fillets, 45-Deg Anti-Delamination Pose, PolyForm Noncommercial, Color-Vision High Contrast, Opt-In 1-Click Updater */
+/* Bionik-Regalhalter Studio v3.10 - 9 Parametric Designs (A-I), Declarative DESIGN_SPECS, Multi-Slicer 3MF + DEFLATE, Planar Flange Fillets, 45-Deg Anti-Delamination Pose, PolyForm Noncommercial, Opt-In 1-Click Updater */
 (() => {
   'use strict';
   if (typeof document === 'undefined' || !window.BionicMeshCore) return;
@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.9 • Offline PWA • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.9 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.10 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.10 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -266,8 +266,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.9 • Offline PWA • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.9 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.10 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.10 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -1192,7 +1192,14 @@
       updStatPwaReady: "Neue Web/PWA-Version geladen — jetzt per 1 Klick aktivieren!",
       updStatInstalling: "Lade & verifiziere signiertes Update...",
       updStatRepoPrivate: "Kein öffentliches GitHub-Release gefunden (HTTP 404 — Repo noch privat oder offline).",
-      updStatErr: "Update-Prüfung fehlgeschlagen (Offline oder GitHub nicht erreichbar)."
+      updStatErr: "Update-Prüfung fehlgeschlagen (Offline oder GitHub nicht erreichbar).",
+      lblSlicerProfile: "3MF Slicer-Profil (DEFLATE-komprimiert)",
+      optSlicerUniv: "Universal (Standard — alle Slicer)",
+      optSlicerAnycubic: "Anycubic Slicer Next / OrcaSlicer / Bambu Studio",
+      optSlicerPrusa: "PrusaSlicer / SuperSlicer",
+      optSlicerCura: "UltiMaker Cura (Universal + Hinweise)",
+      optSlicerAll: "Multi-Slicer (Anycubic/Orca/Bambu + Prusa kombiniert)",
+      slicerProfileNote: "Nur neutrale Prozesswerte (Wandlinien, Infill, Support) — Filamenttemperatur, Düse & Kühlung stets im Slicer prüfen."
     },
     en: {
       btnDrillSvg: "1:1 Drill Template (.SVG)", btnSaveProj: "Save (.JSON)", btnLoadProj: "Load", btnResetProj: "Reset",
@@ -1213,11 +1220,18 @@
       updStatPwaReady: "New Web/PWA update staged — activate with 1 click!",
       updStatInstalling: "Downloading & verifying signed update...",
       updStatRepoPrivate: "No public GitHub release found (HTTP 404 — repository is still private or offline).",
-      updStatErr: "Update check failed (offline or GitHub unreachable)."
+      updStatErr: "Update check failed (offline or GitHub unreachable).",
+      lblSlicerProfile: "3MF Slicer Profile (DEFLATE compressed)",
+      optSlicerUniv: "Universal (Default — all slicers)",
+      optSlicerAnycubic: "Anycubic Slicer Next / OrcaSlicer / Bambu Studio",
+      optSlicerPrusa: "PrusaSlicer / SuperSlicer",
+      optSlicerCura: "UltiMaker Cura (Universal + Notes)",
+      optSlicerAll: "Multi-Slicer (Anycubic/Orca/Bambu + Prusa combined)",
+      slicerProfileNote: "Neutral process values only (walls, infill, support) — always verify filament temperature, nozzle & cooling in your slicer."
     },
     es: {
-      appBadge: "v3.9 • PWA Offline • 9 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.9 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.10 • PWA Offline • 9 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.10 Escritorio • Rust 3D • 3D-FEM",
       btnDrillSvg: "Plantilla 1:1 (.SVG)", btnSaveProj: "Guardar (.JSON)", btnLoadProj: "Cargar", btnResetProj: "Restaurar",
       lblScrewHead: "Cabeza de tornillo", optScrewCsk: "Avellanado 90° (DIN 7997)", optScrewFlat: "Arandela plana (DIN 9021)",
       lblExportOrient: "Orientación exportación", optExpFlat: "De lado (óptimo X/Y)", optExp45: "Diagonal 45° (Anti-Delaminación)", optExpUp: "Placa mural abajo (sin soporte)",
@@ -1254,11 +1268,18 @@
       updStatSignedAvail: "¡Actualización firmada v{new} lista (Ed25519)!", updStatPwaReady: "¡Nueva versión PWA lista para activar en 1 clic!",
       updStatInstalling: "Descargando y verificando actualización...",
       updStatRepoPrivate: "No hay release público en GitHub (HTTP 404 — repositorio privado u offline).",
-      updStatErr: "Error al comprobar actualizaciones (sin red)."
+      updStatErr: "Error al comprobar actualizaciones (sin red).",
+      lblSlicerProfile: "Perfil de laminador 3MF (DEFLATE)",
+      optSlicerUniv: "Universal (Estándar — todos los laminadores)",
+      optSlicerAnycubic: "Anycubic Slicer Next / OrcaSlicer / Bambu Studio",
+      optSlicerPrusa: "PrusaSlicer / SuperSlicer",
+      optSlicerCura: "UltiMaker Cura (Universal + notas)",
+      optSlicerAll: "Multi-laminador (Anycubic/Orca/Bambu + Prusa)",
+      slicerProfileNote: "Solo parámetros de proceso neutros (paredes, relleno, soporte) — revise temperatura y ventilación en el laminador."
     },
     fr: {
-      appBadge: "v3.9 • PWA Hors-ligne • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.9 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.10 • PWA Hors-ligne • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.10 Bureau • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarit 1:1 (.SVG)", btnSaveProj: "Enregistrer (.JSON)", btnLoadProj: "Charger", btnResetProj: "Réinitialiser",
       lblScrewHead: "Tête de vis", optScrewCsk: "Fraisée 90° (DIN 7997)", optScrewFlat: "Tête plate / Rondelle (DIN 9021)",
       lblExportOrient: "Orientation export STL/3MF", optExpFlat: "Sur le flanc (optimal X/Y)", optExp45: "Diagonale 45° (Anti-délaminage)", optExpUp: "Platine murale à plat",
@@ -1295,11 +1316,18 @@
       updStatSignedAvail: "Mise à jour signée v{new} prête (Ed25519) !", updStatPwaReady: "Nouvelle version PWA prête — activer en 1 clic !",
       updStatInstalling: "Téléchargement et vérification...",
       updStatRepoPrivate: "Aucune release publique trouvée (HTTP 404 — dépôt encore privé ou hors ligne).",
-      updStatErr: "Échec de vérification (hors ligne ou GitHub inaccessible)."
+      updStatErr: "Échec de vérification (hors ligne ou GitHub inaccessible).",
+      lblSlicerProfile: "Profil slicer 3MF (compressé DEFLATE)",
+      optSlicerUniv: "Universel (Standard — tous slicers)",
+      optSlicerAnycubic: "Anycubic Slicer Next / OrcaSlicer / Bambu Studio",
+      optSlicerPrusa: "PrusaSlicer / SuperSlicer",
+      optSlicerCura: "UltiMaker Cura (Universel + notes)",
+      optSlicerAll: "Multi-slicer (Anycubic/Orca/Bambu + Prusa)",
+      slicerProfileNote: "Paramètres de processus neutres uniquement (parois, remplissage, supports) — vérifiez température et refroidissement."
     },
     pt: {
-      appBadge: "v3.9 • PWA Offline • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.9 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.10 • PWA Offline • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.10 Desktop • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarito 1:1 (.SVG)", btnSaveProj: "Salvar (.JSON)", btnLoadProj: "Carregar", btnResetProj: "Reset",
       lblScrewHead: "Cabeça do parafuso", optScrewCsk: "Escareada 90° (DIN 7997)", optScrewFlat: "Arruela plana (DIN 9021)",
       lblExportOrient: "Orientação exportação", optExpFlat: "Deitado de lado (X/Y)", optExp45: "Diagonal 45° (Proteção fibra)", optExpUp: "Flange parede na mesa",
@@ -1336,11 +1364,18 @@
       updStatSignedAvail: "Atualização assinada v{new} pronta (Ed25519)!", updStatPwaReady: "Nova versão PWA pronta — ativar em 1 clique!",
       updStatInstalling: "Baixando e verificando atualização...",
       updStatRepoPrivate: "Nenhum release público encontrado (HTTP 404 — repositório privado ou offline).",
-      updStatErr: "Falha ao verificar atualizações (offline ou erro de rede)."
+      updStatErr: "Falha ao verificar atualizações (offline ou erro de rede).",
+      lblSlicerProfile: "Perfil de fatiador 3MF (DEFLATE)",
+      optSlicerUniv: "Universal (Padrão — todos os fatiadores)",
+      optSlicerAnycubic: "Anycubic Slicer Next / OrcaSlicer / Bambu Studio",
+      optSlicerPrusa: "PrusaSlicer / SuperSlicer",
+      optSlicerCura: "UltiMaker Cura (Universal + notas)",
+      optSlicerAll: "Multi-fatiador (Anycubic/Orca/Bambu + Prusa)",
+      slicerProfileNote: "Apenas valores de processo neutros (paredes, preenchimento, suporte) — confira temperatura e refrigeração no fatiador."
     },
     zh: {
-      appBadge: "v3.9 • 离线PWA • 9套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.9 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.10 • 离线PWA • 9套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.10 桌面版 • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 钻孔模板 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "导入", btnResetProj: "重置",
       lblScrewHead: "螺丝沉孔形式", optScrewCsk: "90° 沉头锥孔 (DIN 7997)", optScrewFlat: "平头/垫片平底孔 (DIN 9021)",
       lblExportOrient: "导出打印摆放方向", optExpFlat: "侧卧摆放 (X/Y最优强度)", optExp45: "45°斜立 (防层间断裂)", optExpUp: "墙板平贴热床 (免支撑)",
@@ -1377,11 +1412,18 @@
       updStatSignedAvail: "已验证 Ed25519 签名，一键更新 v{new} 已就绪！", updStatPwaReady: "新版 Web/PWA 已就绪 — 点击即可一键启用！",
       updStatInstalling: "正在下载并校验更新包...",
       updStatRepoPrivate: "未找到公开 GitHub 版本（HTTP 404 — 仓库仍为私有或未联网）。",
-      updStatErr: "检查更新失败（当前离线或无法连接 GitHub）。"
+      updStatErr: "检查更新失败（当前离线或无法连接 GitHub）。",
+      lblSlicerProfile: "3MF 切片器配置（DEFLATE 压缩）",
+      optSlicerUniv: "通用格式（默认 — 兼容所有切片器）",
+      optSlicerAnycubic: "Anycubic Slicer Next / OrcaSlicer / Bambu Studio",
+      optSlicerPrusa: "PrusaSlicer / SuperSlicer",
+      optSlicerCura: "UltiMaker Cura（通用 + 建议说明）",
+      optSlicerAll: "多切片器（Anycubic/Orca/Bambu + Prusa 组合）",
+      slicerProfileNote: "仅包含中性工艺参数（壁厚、填充、支撑）— 请在切片器中核对材料温度、喷嘴与散热。"
     },
     ja: {
-      appBadge: "v3.9 • オフラインPWA • 9デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.9 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.10 • オフラインPWA • 9デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.10 デスクトップ • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 穴あけ型紙 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "読込", btnResetProj: "リセット",
       lblScrewHead: "ネジ頭形状", optScrewCsk: "皿ネジ90° (DIN 7997)", optScrewFlat: "平座金 / ナベ頭 (DIN 9021)",
       lblExportOrient: "エクスポート造形向き", optExpFlat: "横置き (X/Y最適強)", optExp45: "45°斜め (層間剥離防止)", optExpUp: "壁板を下にフラット (サポート不要)",
@@ -1418,7 +1460,14 @@
       updStatSignedAvail: "署名済みアップデート v{new} の準備完了（Ed25519検証済）！", updStatPwaReady: "新しいPWA版が待機中です — ワンクリックで適用可能！",
       updStatInstalling: "署名付き更新をダウンロード・検証中...",
       updStatRepoPrivate: "公開GitHubリリースが見つかりません（HTTP 404 — 非公開リポジトリまたはオフライン）。",
-      updStatErr: "更新確認に失敗しました（オフラインまたは接続不可）。"
+      updStatErr: "更新確認に失敗しました（オフラインまたは接続不可）。",
+      lblSlicerProfile: "3MFスライサー設定（DEFLATE圧縮）",
+      optSlicerUniv: "ユニバーサル（標準・全スライサー対応）",
+      optSlicerAnycubic: "Anycubic Slicer Next / OrcaSlicer / Bambu Studio",
+      optSlicerPrusa: "PrusaSlicer / SuperSlicer",
+      optSlicerCura: "UltiMaker Cura（ユニバーサル＋注記）",
+      optSlicerAll: "マルチスライサー（Anycubic/Orca/Bambu + Prusa）",
+      slicerProfileNote: "中立プロセス値のみ（壁・充填・サポート）— 温度・ノズル・冷却はスライサーで確認してください。"
     }
   };
   for (const lk of Object.keys(I18N)) {
@@ -1543,14 +1592,9 @@
     return rawVal + ' ' + u.label + ' (~' + formatKgCompact(kgVal) + ' kg)';
   }
 
+  /** @param {string} raw @returns {DesignId} */
   function normalizeDesignType(raw) {
-    if (
-      raw === 'bionic_sym' || raw === 'topology' || raw === 'compact' || raw === 'genarch' ||
-      raw === 'brace' || raw === 'truss' || raw === 'tough' || raw === 'ttruss'
-    ) {
-      return raw;
-    }
-    return 'bionic';
+    return meshCore.normalizeDesignType(raw);
   }
 
   // =========================================================================
@@ -1582,21 +1626,15 @@
     const rawHead = (document.getElementById('selScrewHead') || {}).value;
     const screwHead = rawHead === 'flat_washer' ? 'flat_washer' : 'countersink';
     const rawExpOrient = (document.getElementById('selExportOrient') || {}).value;
-    const exportOrient = (rawExpOrient === 'upright' || rawExpOrient === 'tilted45') ? rawExpOrient : 'flat';
+    const exportOrient = (rawExpOrient === 'flat' || rawExpOrient === 'tilted45') ? rawExpOrient : 'upright';
+    const rawSlicerProf = (document.getElementById('selSlicerProfile') || {}).value;
+    const slicerProfile = (meshCore.SLICER_PROFILE_IDS && meshCore.SLICER_PROFILE_IDS.indexOf(rawSlicerProf) >= 0) ? rawSlicerProf : 'universal';
 
     const boardMassKg = (shelfDepth / 1000) * (shelfLength / 1000) * (boardThick / 1000) * boardRho;
     const totalMassKg = targetLoadKg + boardMassKg;
 
     const L = Math.round(Math.max(100, shelfDepth));
     const designType = normalizeDesignType(selectedDesignType);
-    const isBionicSym = designType === 'bionic_sym';
-    const isTopo = designType === 'topology';
-    const isCompact = designType === 'compact';
-    const isGenArch = designType === 'genarch';
-    const isBrace = designType === 'brace';
-    const isTruss = designType === 'truss';
-    const isTough = designType === 'tough';
-    const isTTruss = designType === 'ttruss';
     const sizeScale = L / 300.0;
 
     const distFactor = bracketCount >= 3 ? 1.15 : 1.06;
@@ -1604,61 +1642,13 @@
     const momentNm = forcePerBracketN * ((shelfDepth * 0.54) / 1000.0);
 
     const loadScale = Math.max(0.85, Math.min(1.45, Math.pow(Math.max(6, momentNm) / 48.0, 0.22))) * beefPct;
-    let B = Math.round(Math.max(22, Math.min(44, 30.0 * Math.pow(sizeScale, 0.55) * Math.pow(loadScale, 0.45))));
-
-    let H, BFlange, TPlate, offsetZ;
-    if (isCompact) {
-      H = L;
-      BFlange = Math.max(42, Math.round(40.0 * Math.pow(L / 125.0, 0.35) * Math.pow(loadScale, 0.25)));
-      TPlate = Math.round(Math.max(5.0, Math.min(10.5, 5.2 * Math.pow(L / 125.0, 0.42) * Math.pow(loadScale, 0.30))) * 10) / 10;
-      offsetZ = 0;
-    } else if (isGenArch) {
-      H = Math.round(L * (128.0 / 105.0));
-      BFlange = Math.max(44, Math.round(45.6 * Math.pow(L / 105.0, 0.35) * Math.pow(loadScale, 0.25)));
-      TPlate = Math.round(Math.max(5.0, Math.min(10.5, 5.5 * Math.pow(L / 105.0, 0.42) * Math.pow(loadScale, 0.30))) * 10) / 10;
-      offsetZ = 0;
-    } else if (isBrace) {
-      H = L;
-      BFlange = Math.max(28, Math.min(54, Math.round(40.0 * Math.pow(L / 240.0, 0.55) * Math.pow(loadScale, 0.25))));
-      TPlate = Math.round(Math.max(12.0, Math.min(28.0, 24.0 * Math.pow(L / 240.0, 0.65) * Math.pow(loadScale, 0.22))) * 10) / 10;
-      offsetZ = 0;
-    } else if (isTruss) {
-      H = Math.round(L * (175.5 / 170.0));
-      BFlange = Math.max(26, Math.min(44, Math.round(30.0 * Math.pow(L / 170.0, 0.45) * Math.pow(loadScale, 0.25))));
-      TPlate = Math.round(Math.max(5.0, Math.min(9.5, 5.5 * Math.pow(L / 170.0, 0.42) * Math.pow(loadScale, 0.28))) * 10) / 10;
-      offsetZ = 0;
-    } else if (isTough) {
-      H = L;
-      BFlange = Math.max(26, Math.min(56, Math.round(40.0 * Math.pow(L / 200.0, 0.55) * Math.pow(loadScale, 0.22))));
-      B = BFlange;
-      TPlate = Math.round(Math.max(9.0, Math.min(24.0, 16.0 * Math.pow(L / 200.0, 0.60) * Math.pow(loadScale, 0.22))) * 10) / 10;
-      offsetZ = 0;
-    } else if (isTTruss) {
-      H = Math.round(L * (193.56 / 240.0));
-      BFlange = Math.max(26, Math.min(52, Math.round(40.0 * Math.pow(L / 240.0, 0.70) * Math.pow(loadScale, 0.20))));
-      B = Math.round(Math.max(7.0, Math.min(16.0, 10.0 * Math.pow(L / 240.0, 0.45) * Math.pow(loadScale, 0.30))));
-      TPlate = Math.round(Math.max(6.0, Math.min(14.0, 9.25 * Math.pow(L / 240.0, 0.55) * Math.pow(loadScale, 0.25))) * 10) / 10;
-      offsetZ = 0;
-    } else if (isTopo) {
-      H = Math.round(L * 0.75);
-      BFlange = Math.max(42, Math.round(40.0 * Math.pow(L / 200.0, 0.45) * Math.pow(loadScale, 0.30)));
-      TPlate = Math.round(Math.max(5.5, Math.min(11.0, 5.4 * Math.pow(L / 200.0, 0.48) * Math.pow(loadScale, 0.35))) * 10) / 10;
-      offsetZ = 0;
-    } else if (isBionicSym) {
-      H = Math.round(L * (205.0 / 300.0));
-      BFlange = Math.max(48, Math.round(Math.max(48, B + 20)));
-      offsetZ = Math.min(BFlange * 0.5 - 5.5, Math.max(12.5, 15.0 * (BFlange / 50.0)));
-      TPlate = Math.round(Math.max(6.0, Math.min(11.0, 7.2 * Math.pow(sizeScale, 0.50) * Math.pow(loadScale, 0.35))) * 10) / 10;
-    } else {
-      H = Math.round(L * (205.0 / 300.0));
-      BFlange = Math.max(40, Math.round(Math.max(42, B + 12)));
-      const hScale = Math.pow(sizeScale, 0.55) * Math.pow(loadScale, 0.35);
-      const zWeb = Math.min(BFlange * 0.5 - 2.0, Math.max(9.2, 10.2 * hScale));
-      const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
-      const zHole = Math.max(zWeb + hFlareMax + 10.5, BFlange - 10.5);
-      offsetZ = Math.round(zHole - zWeb);
-      TPlate = Math.round(Math.max(6.0, Math.min(11.0, 7.2 * Math.pow(sizeScale, 0.50) * Math.pow(loadScale, 0.35))) * 10) / 10;
-    }
+    const baseB = Math.round(Math.max(22, Math.min(44, 30.0 * Math.pow(sizeScale, 0.55) * Math.pow(loadScale, 0.45))));
+    const dimSpec = meshCore.DESIGN_SPECS[designType].computeDims(L, baseB, loadScale, sizeScale);
+    const H = dimSpec.H;
+    const B = dimSpec.B;
+    const BFlange = dimSpec.BFlange;
+    const TPlate = dimSpec.TPlate;
+    const offsetZ = dimSpec.offsetZ;
 
     const overhangEnd = Math.min(120, shelfLength * 0.10);
     const clearSpanMm = Math.max(80, (shelfLength - 2 * overhangEnd) / Math.max(1, bracketCount - 1));
@@ -1672,6 +1662,15 @@
 
     const recWalls = momentNm > 58 ? 6 : (momentNm > 28 ? 5 : 4);
     const recInfill = momentNm > 65 ? 50 : (momentNm > 38 ? 45 : 35);
+    const femOptsNow = (typeof getFemOpts === 'function') ? getFemOpts() : null;
+    const slicerParams = {
+      wallCount: femOptsNow ? femOptsNow.walls : recWalls,
+      infillPct: femOptsNow ? femOptsNow.infillPct : recInfill,
+      infillPattern: femOptsNow ? femOptsNow.infillPattern : 'gyroid',
+      layerHeightMm: femOptsNow ? femOptsNow.layerHeightMm : 0.20,
+      lineWidthMm: femOptsNow ? femOptsNow.lineWidthMm : 0.42,
+      topBotLayers: femOptsNow ? femOptsNow.topBotLayers : 5
+    };
 
     return {
       shelfDepth, shelfLength, targetLoadKg, loadRaw, loadUnit, bracketCount,
@@ -1679,6 +1678,7 @@
       boardMassKg, totalMassKg, boardSagMm, sigmaBoardMpa, clearSpanMm,
       L, H, B, BFlange, designType, sideMode, mirrorZ, offsetZ, TPlate, sizeScale, loadScale,
       forcePerBracketN, momentNm, distFactor, wallScrewD, shelfScrewD, screwHead, exportOrient,
+      slicerProfile, slicerParams,
       recWalls, recInfill
     };
   }
@@ -1693,82 +1693,12 @@
     const effVolCm3 = shellVol + Math.max(0, volCm3 - shellVol) * infillFrac + 6.5;
 
     const dtEval = normalizeDesignType(p.designType);
-    const isTopo = dtEval === 'topology';
-    const isCompact = dtEval === 'compact';
-    const isGenArch = dtEval === 'genarch';
-    const isBrace = dtEval === 'brace';
-    const isTruss = dtEval === 'truss';
-    const isTough = dtEval === 'tough';
-    const isTTruss = dtEval === 'ttruss';
-    let areaArchFull, etaArch, hLeverMm, archLenMm, iMinArchMm4;
-    if (isCompact) {
-      const rLeg = 5.0 * Math.pow(p.L / 125.0, 0.60) * Math.pow(p.loadScale, 0.32);
-      areaArchFull = 1.90 * Math.PI * rLeg * rLeg;
-      const perimLeg = 2.0 * Math.PI * rLeg;
-      etaArch = Math.min(0.95, (perimLeg * wallThickMm) / (Math.PI * rLeg * rLeg) + 0.55 * infillFrac * 0.5);
-      hLeverMm = 0.74 * p.H;
-      archLenMm = Math.hypot(0.84 * p.L, 0.86 * p.H);
-      iMinArchMm4 = 1.90 * (Math.PI * Math.pow(rLeg, 4) / 4.0) * etaArch;
-    } else if (isGenArch) {
-      const rLeg = 7.4 * Math.pow(p.L / 105.0, 0.60) * Math.pow(p.loadScale, 0.32);
-      areaArchFull = 2.05 * Math.PI * rLeg * rLeg;
-      const perimLeg = 2.0 * Math.PI * rLeg;
-      etaArch = Math.min(0.95, (perimLeg * wallThickMm) / (Math.PI * rLeg * rLeg) + 0.55 * infillFrac * 0.5);
-      hLeverMm = 0.72 * p.H;
-      archLenMm = Math.hypot(0.82 * p.L, 0.88 * p.H);
-      iMinArchMm4 = 2.05 * (Math.PI * Math.pow(rLeg, 4) / 4.0) * etaArch;
-    } else if (isBrace) {
-      const hBeam = 0.15 * p.L * 0.7071 * Math.min(1.30, Math.max(0.85, Math.pow(p.loadScale, 0.22)));
-      const wBeam = p.BFlange || p.B;
-      areaArchFull = hBeam * wBeam;
-      const perimBeam = 2.0 * (hBeam + wBeam);
-      etaArch = Math.min(0.95, (perimBeam * wallThickMm) / Math.max(10.0, areaArchFull) + 0.55 * infillFrac * 0.6);
-      hLeverMm = 0.58 * p.H;
-      archLenMm = 0.55 * Math.hypot(p.L, p.H);
-      iMinArchMm4 = (Math.min(hBeam * Math.pow(wBeam, 3), wBeam * Math.pow(hBeam, 3)) / 12.0) * etaArch;
-    } else if (isTruss) {
-      const ribW = 2.0 * Math.max(2.3, 2.75 * Math.pow(p.L / 170.0, 0.55) * Math.pow(p.loadScale, 0.30));
-      const wSpan = p.BFlange || p.B;
-      areaArchFull = 2.2 * ribW * wSpan;
-      etaArch = Math.min(0.95, (2.0 * wallThickMm / ribW) + 0.55 * infillFrac * 0.45);
-      hLeverMm = 0.64 * p.H;
-      archLenMm = Math.hypot(0.75 * p.L, 0.75 * p.H);
-      iMinArchMm4 = (ribW * Math.pow(wSpan, 3) / 12.0) * 1.6 * etaArch;
-    } else if (isTough) {
-      const tCh = Math.max(10.5, p.TPlate * 0.96);
-      const wSpan = p.BFlange || p.B;
-      areaArchFull = 1.45 * tCh * wSpan;
-      const perimCh = 2.0 * (tCh + wSpan);
-      etaArch = Math.min(0.96, (perimCh * wallThickMm) / Math.max(12.0, tCh * wSpan) + 0.55 * infillFrac * 0.55);
-      hLeverMm = 0.68 * p.H;
-      archLenMm = 0.72 * Math.hypot(p.L, p.H);
-      iMinArchMm4 = (Math.min(tCh * Math.pow(wSpan, 3), wSpan * Math.pow(tCh, 3)) / 12.0) * 1.35 * etaArch;
-    } else if (isTTruss) {
-      const tCh = 17.5 * Math.sqrt((p.L / 240.0) * (p.H / 193.56));
-      const wWeb = p.B;
-      areaArchFull = 1.65 * tCh * wWeb;
-      etaArch = Math.min(0.95, (2.0 * wallThickMm / Math.max(6.0, wWeb)) + 0.55 * infillFrac * 0.45);
-      hLeverMm = 0.70 * p.H;
-      archLenMm = 0.65 * Math.hypot(p.L, p.H);
-      iMinArchMm4 = (tCh * Math.pow(wWeb, 3) / 12.0) * 1.8 * etaArch;
-    } else if (isTopo) {
-      const rLeg = 5.4 * Math.pow(p.L / 200.0, 0.62) * Math.pow(p.loadScale, 0.35);
-      areaArchFull = 1.75 * Math.PI * rLeg * rLeg;
-      const perimLeg = 2.0 * Math.PI * rLeg;
-      etaArch = Math.min(0.95, (perimLeg * wallThickMm) / (Math.PI * rLeg * rLeg) + 0.55 * infillFrac * 0.5);
-      hLeverMm = 0.72 * p.H;
-      archLenMm = Math.hypot(0.86 * p.L, 0.88 * p.H);
-      iMinArchMm4 = 1.75 * (Math.PI * Math.pow(rLeg, 4) / 4.0) * etaArch;
-    } else {
-      const sc = Math.pow(p.sizeScale, 0.75) * p.loadScale;
-      const rArchXY = 8.2 * sc, rArchZ = p.B * 0.27;
-      areaArchFull = Math.PI * rArchXY * rArchZ;
-      const perimArch = Math.PI * (1.5 * (rArchXY + rArchZ) - Math.sqrt(rArchXY * rArchZ));
-      etaArch = Math.min(0.95, (perimArch * wallThickMm) / areaArchFull + 0.55 * infillFrac * 0.5);
-      hLeverMm = 0.66 * p.H;
-      archLenMm = Math.hypot(0.81 * p.L, 0.84 * p.H);
-      iMinArchMm4 = (Math.PI * rArchXY * Math.pow(rArchZ, 3) / 4.0) * etaArch;
-    }
+    const archProps = meshCore.DESIGN_SPECS[dtEval].computeArchProps(p, wallThickMm, infillFrac);
+    const areaArchFull = archProps.areaArchFull;
+    const etaArch = archProps.etaArch;
+    const hLeverMm = archProps.hLeverMm;
+    const archLenMm = archProps.archLenMm;
+    const iMinArchMm4 = archProps.iMinArchMm4;
 
     const areaStrapNet = ((p.BFlange || p.B) - 2.0 * (p.shelfScrewD + 1.0)) * p.TPlate;
     const fOpts = typeof getFemOpts === 'function' ? getFemOpts() : { tempC: 23, infillPattern: 'gyroid', infillPct: 35, walls: 4, lineWidthMm: 0.42, layerHeightMm: 0.20, topBotLayers: 5, printQuality: 'std', orientation: 'flat', loadDuration: 'long' };
@@ -2777,32 +2707,53 @@
       const isUpright = p.exportOrient === 'upright';
       const isTilted = p.exportOrient === 'tilted45';
       const bfBed = p.BFlange || p.B || 50;
-      const bedSpanZ = isUpright ? p.H : (isTilted ? (p.L + p.H) * 0.72 : (isPair ? p.H * 2 + 24 : p.H));
-      const bedSpanX = (isUpright || isTilted) ? (isPair ? bfBed * 2 + 24 : bfBed) : (isPair ? p.L + 24 : p.L);
+      const c45 = 0.70710678;
+      const bedSpanZ = isUpright ? p.H : (isTilted ? (p.L + p.H) * c45 : (isPair ? p.H * 2 + 24 : p.H));
+      const bedSpanX = (isUpright || isTilted) ? (isPair ? bfBed * 2 + 24 : bfBed) : p.L;
       const bed = Math.max(256, Math.ceil(Math.max(bedSpanX, bedSpanZ) / 50) * 50 + 40);
       gl.uniform3fv(uColor, bg[0] > 0.5 ? [0.80, 0.82, 0.86] : [0.18, 0.20, 0.24]);
-      const bedOffsetX = (isUpright || isTilted) ? -Math.max(30, Math.floor((bed - bedSpanX) * 0.45)) : -20;
-      const bedOffsetZ = isPair && !isUpright && !isTilted ? -bed + 12 : -bed + 20;
-      gl.uniformMatrix4fv(uModel, false, mat4ST(bed, 2.5, bed, bedOffsetX, -2.5, bedOffsetZ));
+      // Always center the heated bed at (0, 0) and place single/pair centered for uniform heating
+      gl.uniformMatrix4fv(uModel, false, mat4ST(bed, 2.5, bed, -bed * 0.5, -2.5, -bed * 0.5));
       gl.drawArrays(gl.TRIANGLES, 0, 36);
 
       gl.uniform3fv(uColor, fil.color);
-      const bedMatFn = (tx, ty, tz) => isTilted
-        ? mat4PrintBedTilted45(bfBed + tx, p.H * 0.70710678 + ty, tz)
-        : (isUpright ? mat4PrintBedUpright(bfBed + tx, ty, tz) : mat4PrintBed(tx, ty, tz));
       if (isPair) {
-        bindVbo(bracketVboL);
-        gl.uniformMatrix4fv(uModel, false, bedMatFn(0, 0, 0));
-        gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+        if (isTilted) {
+          const tz45 = (p.L + p.H) * c45 * 0.5;
+          const ty45 = p.H * c45;
+          bindVbo(bracketVboL);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBedTilted45(-12, ty45, tz45));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
 
-        bindVbo(bracketVboR);
-        gl.uniformMatrix4fv(uModel, false, (isUpright || isTilted)
-          ? bedMatFn(bfBed + 24, 0, 0)
-          : mat4PrintBedRot180(p.L + 24, 0, -(p.H + 24)));
-        gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+          bindVbo(bracketVboR);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBedTilted45(bfBed + 12, ty45, tz45));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+        } else if (isUpright) {
+          const tzUp = p.H * 0.5;
+          bindVbo(bracketVboL);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBedUpright(-12, 0, tzUp));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+
+          bindVbo(bracketVboR);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBedUpright(bfBed + 12, 0, tzUp));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+        } else {
+          bindVbo(bracketVboL);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBed(-p.L * 0.5, 0, -12));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+
+          bindVbo(bracketVboR);
+          gl.uniformMatrix4fv(uModel, false, mat4PrintBedRot180(p.L * 0.5, 0, 12));
+          gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
+        }
       } else {
         bindVbo(p.sideMode === 'right' ? bracketVboR : bracketVboL);
-        gl.uniformMatrix4fv(uModel, false, bedMatFn(0, 0, 0));
+        const mSingle = isTilted
+          ? mat4PrintBedTilted45(bfBed * 0.5, p.H * c45, (p.L + p.H) * c45 * 0.5)
+          : (isUpright
+            ? mat4PrintBedUpright(bfBed * 0.5, 0, p.H * 0.5)
+            : mat4PrintBed(-p.L * 0.5, 0, p.H * 0.5));
+        gl.uniformMatrix4fv(uModel, false, mSingle);
         gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
       }
     }
@@ -2839,6 +2790,7 @@
       ['t_updTitle','updTitle'],['t_updClose','updClose'],['t_updAutoLbl','updAutoLbl'],['t_updNotesLbl','updNotesLbl'],['t_updBtnCheck','updBtnCheck'],['t_updBtnGitHub','updBtnGitHub'],['updSecurityNote','updSecNote'],
       ['t_lblScrewHead','lblScrewHead'],['t_optScrewCsk','optScrewCsk'],['t_optScrewFlat','optScrewFlat'],
       ['t_lblExportOrient','lblExportOrient'],['t_optExpFlat','optExpFlat'],['t_optExp45','optExp45'],['t_optExpUp','optExpUp'],
+      ['t_lblSlicerProfile','lblSlicerProfile'],['t_optSlicerUniv','optSlicerUniv'],['t_optSlicerAnycubic','optSlicerAnycubic'],['t_optSlicerPrusa','optSlicerPrusa'],['t_optSlicerCura','optSlicerCura'],['t_optSlicerAll','optSlicerAll'],['t_slicerProfileNote','slicerProfileNote'],
       ['t_tabSingle','tabSingle'],['t_tabAssembly','tabAssembly'],['t_tabStress','tabStress'],['t_tabBed','tabBed'],
       ['t_femLoadLbl','femLoadLbl'],['t_femLoadUniform','femLoadUniform'],['t_femLoadFront','femLoadFront'],['t_femLoadEdge','femLoadEdge'],
       ['t_femInfillPatLbl','femInfillPatLbl'],['t_femInfillPctLbl','femInfillPctLbl'],['t_femWallsLbl','femWallsLbl'],
@@ -2887,17 +2839,11 @@
   let lastGeoSignature = '';
   let exportBusy = false;
 
-  const DESIGN_UI_KEYS = {
-    bionic:     { wall: 'lblWallScrew',        shelf: 'lblShelfScrew',        holes: 'holesVal',        overlay: 'screwOverlay',        tip: 'slicerTip',        prefix: 'bionischer_regalhalter_' },
-    bionic_sym: { wall: 'lblWallScrewSym',     shelf: 'lblShelfScrewSym',     holes: 'holesValSym',     overlay: 'screwOverlaySym',     tip: 'slicerTipSym',     prefix: 'bionik_sym_regalhalter_' },
-    topology:   { wall: 'lblWallScrewTopo',    shelf: 'lblShelfScrew',        holes: 'holesValTopo',    overlay: 'screwOverlayTopo',    tip: 'slicerTipTopo',    prefix: 'topologie_regalhalter_' },
-    compact:    { wall: 'lblWallScrewCompact', shelf: 'lblShelfScrewCompact', holes: 'holesValCompact', overlay: 'screwOverlayCompact', tip: 'slicerTipCompact', prefix: 'kompakt_topologie_regalhalter_' },
-    genarch:    { wall: 'lblWallScrewGenArch', shelf: 'lblShelfScrewGenArch', holes: 'holesValGenArch', overlay: 'screwOverlayGenArch', tip: 'slicerTipGenArch', prefix: 'xbogen_regalhalter_' },
-    brace:      { wall: 'lblWallScrewBrace',   shelf: 'lblShelfScrewBrace',   holes: 'holesValBrace',   overlay: 'screwOverlayBrace',   tip: 'slicerTipBrace',   prefix: 'streben_regalhalter_' },
-    truss:      { wall: 'lblWallScrewTruss',   shelf: 'lblShelfScrewTruss',   holes: 'holesValTruss',   overlay: 'screwOverlayTruss',   tip: 'slicerTipTruss',   prefix: 'fachwerk_regalhalter_' },
-    tough:      { wall: 'lblWallScrewTough',   shelf: 'lblShelfScrewTough',   holes: 'holesValTough',   overlay: 'screwOverlayTough',   tip: 'slicerTipTough',   prefix: 'schwerlast_gusset_' },
-    ttruss:     { wall: 'lblWallScrewTTruss',  shelf: 'lblShelfScrewTTruss',  holes: 'holesValTTruss',  overlay: 'screwOverlayTTruss',  tip: 'slicerTipTTruss',  prefix: 'tprofil_kfachwerk_' }
-  };
+  const DESIGN_UI_KEYS = Object.create(null);
+  for (const id of meshCore.DESIGN_IDS) {
+    const spec = meshCore.DESIGN_SPECS[id];
+    DESIGN_UI_KEYS[id] = Object.assign({}, spec.uiKeys, { prefix: spec.filePrefix });
+  }
 
   function syncDesignUi(rawDesign) {
     selectedDesignType = normalizeDesignType(rawDesign);
@@ -3212,7 +3158,19 @@
         if (workerUrl) URL.revokeObjectURL(workerUrl);
         wRef.terminate();
         if (femWorker === wRef) femWorker = null;
-        if (mySeq !== femSeq || !ev.data || !ev.data.ok) return;
+        if (mySeq !== femSeq) return;
+        if (!ev.data || !ev.data.ok) {
+          console.error('[FEM worker error]', ev.data && ev.data.error);
+          try {
+            const syncRes = meshCore.solveBracketFEM(p, lastMeshL, femOpts);
+            lastFemSig = sig;
+            applyFemResult(syncRes, currentParams || p);
+          } catch (syncErr) {
+            console.error('[FEM sync fallback error]', syncErr);
+            if (deflEl) deflEl.textContent = 'FEM Err';
+          }
+          return;
+        }
         lastFemSig = ev.data.sig;
         applyFemResult(ev.data.res, currentParams || p);
       };
@@ -3306,15 +3264,7 @@
     });
     document.getElementById('kpiMoment').textContent = p.momentNm.toFixed(1) + ' Nm';
 
-    const topArmM = dt === 'compact'
-      ? (93.0 * (p.H / 125.0)) / 1000.0
-      : (dt === 'genarch'
-        ? (92.5 * (p.H / 128.0)) / 1000.0
-        : (dt === 'brace'
-          ? (0.748 * p.H) / 1000.0
-          : (dt === 'truss'
-            ? (p.H - Math.max(15.0, 18.8 * (p.H / 175.5))) / 1000.0
-            : (dt === 'topology' ? (p.H - Math.max(22.0, 25.0 * (p.H / 150.0))) / 1000.0 : (0.757 * p.H) / 1000.0))));
+    const topArmM = meshCore.DESIGN_SPECS[dt].computeTopArmM(p.H);
     const pullN = Math.round(p.momentNm / Math.max(0.05, topArmM));
     document.getElementById('kpiAnchor').textContent = pullN + ' N (~' + Math.round(pullN / 9.81) + ' kg)';
 
@@ -3490,7 +3440,7 @@
   function createExportWorkerScript() {
     return (
       'var core = (' + window.createBionicMeshCore.toString() + ')();\n' +
-      'self.onmessage = function(e) {\n' +
+      'self.onmessage = async function(e) {\n' +
       '  try {\n' +
       '    var d = e.data;\n' +
       '    var pL = Object.assign({}, d.params, { mirrorZ: false });\n' +
@@ -3499,15 +3449,15 @@
       '    if (d.params.sideMode === "pair") {\n' +
       '      var meshR = core.mirrorMeshZ(meshL, d.params.BFlange);\n' +
       '      fileBuf = d.format === "3mf"\n' +
-      '        ? core.build3mfPairBuffer(meshL, meshR, d.params)\n' +
+      '        ? await core.build3mfPairBufferAsync(meshL, meshR, d.params)\n' +
       '        : core.buildStlPairZipBuffer(meshL, meshR, d.params, d.baseName);\n' +
       '    } else if (d.params.sideMode === "right") {\n' +
       '      var meshOnlyR = core.mirrorMeshZ(meshL, d.params.BFlange);\n' +
       '      fileBuf = d.format === "3mf"\n' +
-      '        ? core.build3mfBuffer(meshOnlyR, Object.assign({}, d.params, { mirrorZ: true }))\n' +
+      '        ? await core.build3mfBufferAsync(meshOnlyR, Object.assign({}, d.params, { mirrorZ: true }))\n' +
       '        : core.buildBinaryStlBuffer(meshOnlyR, Object.assign({}, d.params, { mirrorZ: true }));\n' +
       '    } else {\n' +
-      '      fileBuf = d.format === "3mf" ? core.build3mfBuffer(meshL, pL) : core.buildBinaryStlBuffer(meshL, pL);\n' +
+      '      fileBuf = d.format === "3mf" ? await core.build3mfBufferAsync(meshL, pL) : core.buildBinaryStlBuffer(meshL, pL);\n' +
       '    }\n' +
       '    self.postMessage({ ok: true, fileBuf: fileBuf, verts: meshL.verts, vnorm: meshL.vnorm, tris: meshL.tris, nv: meshL.nv, nt: meshL.nt, stepUsed: meshL.stepUsed, volCm3: meshL.volCm3, areaCm2: meshL.areaCm2 }, [fileBuf, meshL.verts.buffer, meshL.vnorm.buffer, meshL.tris.buffer]);\n' +
       '  } catch (err) {\n' +
@@ -3517,22 +3467,22 @@
     );
   }
 
-  function runExportSync(format, p, stepFine, baseName) {
+  async function runExportSync(format, p, stepFine, baseName) {
     const pL = Object.assign({}, p, { mirrorZ: false });
     const meshL = meshCore.generateTrue3DMesh(pL, stepFine, 6);
     let fileBuf;
     if (p.sideMode === 'pair') {
       const meshR = meshCore.mirrorMeshZ(meshL, p.BFlange);
       fileBuf = format === '3mf'
-        ? meshCore.build3mfPairBuffer(meshL, meshR, p)
+        ? await meshCore.build3mfPairBufferAsync(meshL, meshR, p)
         : meshCore.buildStlPairZipBuffer(meshL, meshR, p, baseName);
     } else if (p.sideMode === 'right') {
       const meshR = meshCore.mirrorMeshZ(meshL, p.BFlange);
       fileBuf = format === '3mf'
-        ? meshCore.build3mfBuffer(meshR, Object.assign({}, p, { mirrorZ: true }))
+        ? await meshCore.build3mfBufferAsync(meshR, Object.assign({}, p, { mirrorZ: true }))
         : meshCore.buildBinaryStlBuffer(meshR, Object.assign({}, p, { mirrorZ: true }));
     } else {
-      fileBuf = format === '3mf' ? meshCore.build3mfBuffer(meshL, pL) : meshCore.buildBinaryStlBuffer(meshL, pL);
+      fileBuf = format === '3mf' ? await meshCore.build3mfBufferAsync(meshL, pL) : meshCore.buildBinaryStlBuffer(meshL, pL);
     }
     return { fileBuf, mesh: meshL };
   }
@@ -3640,7 +3590,14 @@
               wallScrewD: p.wallScrewD,
               shelfScrewD: p.shelfScrewD,
               screwHead: p.screwHead,
-              exportOrient: p.exportOrient
+              exportOrient: p.exportOrient,
+              slicerProfile: p.slicerProfile,
+              slicerWalls: Math.round(p.slicerParams.wallCount),
+              slicerInfillPct: Math.round(p.slicerParams.infillPct),
+              slicerInfillPattern: p.slicerParams.infillPattern,
+              slicerLayerHeightMm: p.slicerParams.layerHeightMm,
+              slicerLineWidthMm: p.slicerParams.lineWidthMm,
+              slicerTopBotLayers: Math.round(p.slicerParams.topBotLayers)
             }
           }
         });
@@ -3735,7 +3692,7 @@
     out.push('  <rect x="0" y="0" width="' + svgW + '" height="' + svgH + '" fill="#ffffff"/>\n');
     out.push('  <g font-family="Arial, Helvetica, sans-serif" fill="#0f172a">\n');
     out.push('    <text x="' + padL + '" y="9" font-size="3.8" font-weight="bold">' +
-      (isDe ? 'Bionik-Regalhalter Studio v3.9 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.9 — 1:1 Wall Drilling Template') +
+      (isDe ? 'Bionik-Regalhalter Studio v3.10 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.10 — 1:1 Wall Drilling Template') +
       '</text>\n');
     out.push('    <text x="' + padL + '" y="14.5" font-size="3.1" fill="#475569">' +
       escapeXml(
@@ -3822,6 +3779,7 @@
       shelfScrewD: p.shelfScrewD,
       screwHead: p.screwHead,
       exportOrient: p.exportOrient,
+      slicerProfile: p.slicerProfile,
       fem: {
         loadPos: f.loadPos,
         infillPattern: f.infillPattern,
@@ -3884,7 +3842,12 @@
     const selHead = document.getElementById('selScrewHead');
     if (selHead) selHead.value = ALLOWED_HEADS.includes(raw.screwHead) ? raw.screwHead : 'countersink';
     const selExp = document.getElementById('selExportOrient');
-    if (selExp) selExp.value = ALLOWED_OR.includes(raw.exportOrient) ? raw.exportOrient : 'flat';
+    if (selExp) selExp.value = ALLOWED_OR.includes(raw.exportOrient) ? raw.exportOrient : 'upright';
+    const selSlicer = document.getElementById('selSlicerProfile');
+    if (selSlicer) {
+      const allowedProf = meshCore.SLICER_PROFILE_IDS || ['universal', 'anycubic', 'prusa', 'cura', 'all_profiles'];
+      selSlicer.value = allowedProf.includes(raw.slicerProfile) ? raw.slicerProfile : 'universal';
+    }
 
     if (raw.fem && typeof raw.fem === 'object' && !Array.isArray(raw.fem)) {
       const fm = raw.fem;
@@ -4018,6 +3981,12 @@
     selExportOrientEl.addEventListener('change', () => {
       updateAll(false);
       if (viewMode === 'printbed') resetCamera();
+    });
+  }
+  const selSlicerProfileEl = document.getElementById('selSlicerProfile');
+  if (selSlicerProfileEl) {
+    selSlicerProfileEl.addEventListener('change', () => {
+      if (typeof scheduleSaveProject === 'function') scheduleSaveProject();
     });
   }
 
@@ -4288,7 +4257,7 @@
   // =========================================================================
   // 8. SECURE OPT-IN 1-CLICK UPDATER (DESKTOP TAURI ED25519 + PWA + STANDALONE)
   // =========================================================================
-  const APP_SEMVER = '3.9.0';
+  const APP_SEMVER = '3.10.0';
   const AUTO_UPDATE_KEY = 'bionik_auto_update_optin';
   const GITHUB_RELEASE_API = 'https://api.github.com/repos/23parsival23/bionischer-regalhalter/releases/latest';
   const RELEASES_LATEST_URL = 'https://github.com/23parsival23/bionischer-regalhalter/releases/latest';
