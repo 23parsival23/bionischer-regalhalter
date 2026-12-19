@@ -194,14 +194,557 @@ function createBionicMeshCore() {
     [  4.0,  43.0,  9.2, 4.0,   32.0,  41.0,  7.5, 4.4]
   ];
 
-  function normalizeDesignType(raw) {
-    if (
-      raw === 'bionic_sym' || raw === 'topology' || raw === 'compact' || raw === 'genarch' ||
-      raw === 'brace' || raw === 'truss' || raw === 'tough' || raw === 'ttruss'
-    ) {
-      return raw;
+  /** @type {readonly DesignId[]} */
+  const DESIGN_IDS = [
+    'bionic', 'bionic_sym', 'topology', 'compact',
+    'genarch', 'brace', 'truss', 'tough', 'ttruss'
+  ];
+
+  function makeBionicArchProps(p, wallThickMm, infillFrac) {
+    const sc = Math.pow(p.sizeScale, 0.75) * p.loadScale;
+    const rArchXY = 8.2 * sc, rArchZ = p.B * 0.27;
+    const areaArchFull = Math.PI * rArchXY * rArchZ;
+    const perimArch = Math.PI * (1.5 * (rArchXY + rArchZ) - Math.sqrt(rArchXY * rArchZ));
+    const etaArch = Math.min(0.95, (perimArch * wallThickMm) / areaArchFull + 0.55 * infillFrac * 0.5);
+    return {
+      areaArchFull: areaArchFull,
+      etaArch: etaArch,
+      hLeverMm: 0.66 * p.H,
+      archLenMm: Math.hypot(0.81 * p.L, 0.84 * p.H),
+      iMinArchMm4: (Math.PI * rArchXY * Math.pow(rArchZ, 3) / 4.0) * etaArch
+    };
+  }
+
+  /**
+   * Declarative Single-Source-of-Truth registry for all 9 parametric bracket designs (A-I).
+   * Kept strictly inside createBionicMeshCore() so Blob Web Workers remain self-contained.
+   * @type {Record<DesignId, DesignSpec>}
+   */
+  const DESIGN_SPECS = {
+    bionic: {
+      id: 'bionic',
+      letter: 'A',
+      asymmetric: true,
+      supportFlat: 'tree_build_plate',
+      stlPrefix: 'Bionic Shelf Bracket v3.9 ',
+      titlePrefix: 'Bionischer Regalhalter v3.9 ',
+      pairTitlePrefix: 'Bionischer Regalhalter v3.9 Paar L+R (',
+      objBase: 'Bionik_Regalhalter',
+      filePrefix: 'bionischer_regalhalter_',
+      uiKeys: { wall: 'lblWallScrew', shelf: 'lblShelfScrew', holes: 'holesVal', overlay: 'screwOverlay', tip: 'slicerTip' },
+      defaultH: function (_L) { return 205; },
+      computeDims: function (L, B, loadScale, sizeScale) {
+        const H = Math.round(L * (205.0 / 300.0));
+        const BFlange = Math.max(40, Math.round(Math.max(42, B + 12)));
+        const hScale = Math.pow(sizeScale, 0.55) * Math.pow(loadScale, 0.35);
+        const zWeb = Math.min(BFlange * 0.5 - 2.0, Math.max(9.2, 10.2 * hScale));
+        const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
+        const zHole = Math.max(zWeb + hFlareMax + 10.5, BFlange - 10.5);
+        return {
+          H: H,
+          B: B,
+          BFlange: BFlange,
+          offsetZ: Math.round(zHole - zWeb),
+          TPlate: Math.round(Math.max(6.0, Math.min(11.0, 7.2 * Math.pow(sizeScale, 0.50) * Math.pow(loadScale, 0.35))) * 10) / 10
+        };
+      },
+      computeTopArmM: function (H) { return (0.757 * H) / 1000.0; },
+      computeArchProps: makeBionicArchProps,
+      computeHoleLayout: function (ctx) {
+        const sx = ctx.L / 300.0, sy = ctx.H / 205.0;
+        const hScale = Math.pow(sx, 0.55) * Math.pow(ctx.loadScale, 0.35);
+        const zWeb = Math.min(ctx.hwFlange - 2.0, Math.max(9.2, 10.2 * hScale));
+        const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
+        const zHole = Math.max(zWeb + hFlareMax + 10.5, ctx.BFlange - 10.5);
+        return {
+          wallTopY: ctx.H,
+          shelfStartX: 0.0,
+          wallHoles: [
+            { y: 166.0 * sy, z: zHole, d: ctx.wallScrewD },
+            { y: 108.0 * sy, z: zHole, d: ctx.wallScrewD },
+            { y: 18.0 * sy, z: zHole, d: ctx.wallScrewD }
+          ],
+          shelfHoles: [
+            { x: 52.0 * sx, z: zHole, d: ctx.shelfScrewD },
+            { x: 274.0 * sx, z: ctx.hwFlange, d: ctx.shelfScrewD }
+          ],
+          accessBores: []
+        };
+      }
+    },
+    bionic_sym: {
+      id: 'bionic_sym',
+      letter: 'B',
+      asymmetric: false,
+      supportFlat: 'tree_build_plate',
+      stlPrefix: 'Symmetric Bionic v3.9 ',
+      titlePrefix: 'Bionischer Regalhalter Symmetrisch v3.9 ',
+      pairTitlePrefix: 'Bionischer Regalhalter Symmetrisch v3.9 Paar L+R (',
+      objBase: 'Bionik_Sym_Regalhalter',
+      filePrefix: 'bionik_sym_regalhalter_',
+      uiKeys: { wall: 'lblWallScrewSym', shelf: 'lblShelfScrewSym', holes: 'holesValSym', overlay: 'screwOverlaySym', tip: 'slicerTipSym' },
+      defaultH: function (_L) { return 205; },
+      computeDims: function (L, B, loadScale, sizeScale) {
+        const H = Math.round(L * (205.0 / 300.0));
+        const BFlange = Math.max(48, Math.round(Math.max(48, B + 20)));
+        return {
+          H: H,
+          B: B,
+          BFlange: BFlange,
+          offsetZ: Math.min(BFlange * 0.5 - 5.5, Math.max(12.5, 15.0 * (BFlange / 50.0))),
+          TPlate: Math.round(Math.max(6.0, Math.min(11.0, 7.2 * Math.pow(sizeScale, 0.50) * Math.pow(loadScale, 0.35))) * 10) / 10
+        };
+      },
+      computeTopArmM: function (H) { return (0.757 * H) / 1000.0; },
+      computeArchProps: makeBionicArchProps,
+      computeHoleLayout: function (ctx) {
+        const sx = ctx.L / 300.0, sy = ctx.H / 205.0;
+        const zOffW = Math.min(ctx.hwFlange - ctx.rWallOuter - 2.0, Math.max(12.5, 15.0 * (ctx.BFlange / 50.0)));
+        const zOffS = Math.min(ctx.hwFlange - ctx.rShelfOuter - 2.0, Math.max(12.5, 15.0 * (ctx.BFlange / 50.0)));
+        return {
+          wallTopY: ctx.H,
+          shelfStartX: 0.0,
+          wallHoles: [
+            { y: 158.0 * sy, z: ctx.hwFlange - zOffW, d: ctx.wallScrewD },
+            { y: 158.0 * sy, z: ctx.hwFlange + zOffW, d: ctx.wallScrewD },
+            { y: 13.5 * sy, z: ctx.hwFlange, d: ctx.wallScrewD }
+          ],
+          shelfHoles: [
+            { x: 48.0 * sx, z: ctx.hwFlange - zOffS, d: ctx.shelfScrewD },
+            { x: 48.0 * sx, z: ctx.hwFlange + zOffS, d: ctx.shelfScrewD },
+            { x: 274.0 * sx, z: ctx.hwFlange, d: ctx.shelfScrewD }
+          ],
+          accessBores: []
+        };
+      }
+    },
+    topology: {
+      id: 'topology',
+      letter: 'C',
+      asymmetric: false,
+      supportFlat: 'tree_build_plate',
+      stlPrefix: 'Topology Bracket v3.9 ',
+      titlePrefix: 'Topologie-Regalhalter v3.9 ',
+      pairTitlePrefix: 'Topologie-Regalhalter v3.9 Paar L+R (',
+      objBase: 'Topologie_Regalhalter',
+      filePrefix: 'topologie_regalhalter_',
+      uiKeys: { wall: 'lblWallScrewTopo', shelf: 'lblShelfScrew', holes: 'holesValTopo', overlay: 'screwOverlayTopo', tip: 'slicerTipTopo' },
+      defaultH: function (L) { return Math.round(L * 0.75); },
+      computeDims: function (L, B, loadScale, _sizeScale) {
+        return {
+          H: Math.round(L * 0.75),
+          B: B,
+          BFlange: Math.max(42, Math.round(40.0 * Math.pow(L / 200.0, 0.45) * Math.pow(loadScale, 0.30))),
+          offsetZ: 0,
+          TPlate: Math.round(Math.max(5.5, Math.min(11.0, 5.4 * Math.pow(L / 200.0, 0.48) * Math.pow(loadScale, 0.35))) * 10) / 10
+        };
+      },
+      computeTopArmM: function (H) { return (H - Math.max(22.0, 25.0 * (H / 150.0))) / 1000.0; },
+      computeArchProps: function (p, wallThickMm, infillFrac) {
+        const rLeg = 5.4 * Math.pow(p.L / 200.0, 0.62) * Math.pow(p.loadScale, 0.35);
+        const areaArchFull = 1.75 * Math.PI * rLeg * rLeg;
+        const perimLeg = 2.0 * Math.PI * rLeg;
+        const etaArch = Math.min(0.95, (perimLeg * wallThickMm) / (Math.PI * rLeg * rLeg) + 0.55 * infillFrac * 0.5);
+        return {
+          areaArchFull: areaArchFull,
+          etaArch: etaArch,
+          hLeverMm: 0.72 * p.H,
+          archLenMm: Math.hypot(0.86 * p.L, 0.88 * p.H),
+          iMinArchMm4: 1.75 * (Math.PI * Math.pow(rLeg, 4) / 4.0) * etaArch
+        };
+      },
+      computeHoleLayout: function (ctx) {
+        const sy = ctx.H / 150.0, sx = ctx.L / 200.0;
+        const yTop = ctx.H - Math.max(22.0, 25.0 * sy);
+        const yBot = Math.max(18.0, 20.0 * sy);
+        return {
+          wallTopY: ctx.H,
+          shelfStartX: 0.0,
+          wallHoles: [
+            { y: yTop, z: ctx.hwFlange, d: ctx.wallScrewD },
+            { y: yBot, z: ctx.hwFlange, d: ctx.wallScrewD }
+          ],
+          shelfHoles: [
+            { x: Math.max(24.0, 26.0 * sx), z: ctx.hwFlange, d: ctx.shelfScrewD },
+            { x: Math.min(ctx.L - 18.0, 178.0 * sx), z: ctx.hwFlange, d: ctx.shelfScrewD }
+          ],
+          accessBores: []
+        };
+      }
+    },
+    compact: {
+      id: 'compact',
+      letter: 'D',
+      asymmetric: false,
+      supportFlat: 'tree_build_plate',
+      stlPrefix: 'Compact Bracket v3.9 ',
+      titlePrefix: 'Kompakt-Regalhalter v3.9 ',
+      pairTitlePrefix: 'Kompakt-Regalhalter v3.9 Paar L+R (',
+      objBase: 'Kompakt_Regalhalter',
+      filePrefix: 'kompakt_topologie_regalhalter_',
+      uiKeys: { wall: 'lblWallScrewCompact', shelf: 'lblShelfScrewCompact', holes: 'holesValCompact', overlay: 'screwOverlayCompact', tip: 'slicerTipCompact' },
+      defaultH: function (L) { return L; },
+      computeDims: function (L, B, loadScale, _sizeScale) {
+        return {
+          H: L,
+          B: B,
+          BFlange: Math.max(42, Math.round(40.0 * Math.pow(L / 125.0, 0.35) * Math.pow(loadScale, 0.25))),
+          offsetZ: 0,
+          TPlate: Math.round(Math.max(5.0, Math.min(10.5, 5.2 * Math.pow(L / 125.0, 0.42) * Math.pow(loadScale, 0.30))) * 10) / 10
+        };
+      },
+      computeTopArmM: function (H) { return (93.0 * (H / 125.0)) / 1000.0; },
+      computeArchProps: function (p, wallThickMm, infillFrac) {
+        const rLeg = 5.0 * Math.pow(p.L / 125.0, 0.60) * Math.pow(p.loadScale, 0.32);
+        const areaArchFull = 1.90 * Math.PI * rLeg * rLeg;
+        const perimLeg = 2.0 * Math.PI * rLeg;
+        const etaArch = Math.min(0.95, (perimLeg * wallThickMm) / (Math.PI * rLeg * rLeg) + 0.55 * infillFrac * 0.5);
+        return {
+          areaArchFull: areaArchFull,
+          etaArch: etaArch,
+          hLeverMm: 0.74 * p.H,
+          archLenMm: Math.hypot(0.84 * p.L, 0.86 * p.H),
+          iMinArchMm4: 1.90 * (Math.PI * Math.pow(rLeg, 4) / 4.0) * etaArch
+        };
+      },
+      computeHoleLayout: function (ctx) {
+        const sx = ctx.L / 125.0, sy = ctx.H / 125.0;
+        const wallTopY = 102.0 * sy;
+        const shelfStartX = 23.0 * sx;
+        const zEdgeW = Math.max(7.2, ctx.rWallHead + 2.2);
+        const yTopW = Math.min(wallTopY - Math.max(7.5, ctx.rWallHead + 2.2), 93.0 * sy);
+        const yBotW = Math.max(8.5 * sy, ctx.rWallHead + 2.2);
+        const zEdgeS = Math.max(7.2, ctx.rShelfHead + 2.2);
+        const xRearS = shelfStartX + Math.max(8.5, ctx.rShelfHead + 2.2);
+        const xFrontS = Math.min(ctx.L - (ctx.rShelfHead + 2.2), ctx.L - 8.5 * sx);
+        return {
+          wallTopY: wallTopY,
+          shelfStartX: shelfStartX,
+          wallHoles: [
+            { y: yTopW, z: zEdgeW, d: ctx.wallScrewD },
+            { y: yTopW, z: ctx.BFlange - zEdgeW, d: ctx.wallScrewD },
+            { y: yBotW, z: ctx.hwFlange, d: ctx.wallScrewD }
+          ],
+          shelfHoles: [
+            { x: xRearS, z: zEdgeS, d: ctx.shelfScrewD },
+            { x: xRearS, z: ctx.BFlange - zEdgeS, d: ctx.shelfScrewD },
+            { x: xFrontS, z: ctx.hwFlange, d: ctx.shelfScrewD }
+          ],
+          accessBores: []
+        };
+      }
+    },
+    genarch: {
+      id: 'genarch',
+      letter: 'E',
+      asymmetric: false,
+      supportFlat: 'tree_build_plate',
+      stlPrefix: 'GenArch X-Bracket v3.9 ',
+      titlePrefix: 'X-Bogen-Regalhalter v3.9 ',
+      pairTitlePrefix: 'X-Bogen-Regalhalter v3.9 Paar L+R (',
+      objBase: 'XBogen_Regalhalter',
+      filePrefix: 'xbogen_regalhalter_',
+      uiKeys: { wall: 'lblWallScrewGenArch', shelf: 'lblShelfScrewGenArch', holes: 'holesValGenArch', overlay: 'screwOverlayGenArch', tip: 'slicerTipGenArch' },
+      defaultH: function (L) { return Math.round(L * (128.0 / 105.0)); },
+      computeDims: function (L, B, loadScale, _sizeScale) {
+        return {
+          H: Math.round(L * (128.0 / 105.0)),
+          B: B,
+          BFlange: Math.max(44, Math.round(45.6 * Math.pow(L / 105.0, 0.35) * Math.pow(loadScale, 0.25))),
+          offsetZ: 0,
+          TPlate: Math.round(Math.max(5.0, Math.min(10.5, 5.5 * Math.pow(L / 105.0, 0.42) * Math.pow(loadScale, 0.30))) * 10) / 10
+        };
+      },
+      computeTopArmM: function (H) { return (92.5 * (H / 128.0)) / 1000.0; },
+      computeArchProps: function (p, wallThickMm, infillFrac) {
+        const rLeg = 7.4 * Math.pow(p.L / 105.0, 0.60) * Math.pow(p.loadScale, 0.32);
+        const areaArchFull = 2.05 * Math.PI * rLeg * rLeg;
+        const perimLeg = 2.0 * Math.PI * rLeg;
+        const etaArch = Math.min(0.95, (perimLeg * wallThickMm) / (Math.PI * rLeg * rLeg) + 0.55 * infillFrac * 0.5);
+        return {
+          areaArchFull: areaArchFull,
+          etaArch: etaArch,
+          hLeverMm: 0.72 * p.H,
+          archLenMm: Math.hypot(0.82 * p.L, 0.88 * p.H),
+          iMinArchMm4: 2.05 * (Math.PI * Math.pow(rLeg, 4) / 4.0) * etaArch
+        };
+      },
+      computeHoleLayout: function (ctx) {
+        const sx = ctx.L / 105.0, sy = ctx.H / 128.0;
+        const wallTopY = 103.0 * sy;
+        const shelfStartX = 22.6 * sx;
+        const zEdgeW = Math.max(7.5, ctx.rWallHead + 2.4);
+        const yTopW = Math.min(wallTopY - Math.max(7.5, ctx.rWallHead + 2.4), 92.5 * sy);
+        const yBotW = Math.max(7.5 * sy, ctx.rWallHead + 2.2);
+        const zEdgeS = Math.max(7.5, ctx.rShelfHead + 2.4);
+        const xRearS = shelfStartX + Math.max(10.0 * sx, ctx.rShelfHead + 2.4);
+        const xFrontS = Math.min(ctx.L - (ctx.rShelfHead + 2.2), 97.6 * sx);
+        return {
+          wallTopY: wallTopY,
+          shelfStartX: shelfStartX,
+          wallHoles: [
+            { y: yTopW, z: zEdgeW, d: ctx.wallScrewD },
+            { y: yTopW, z: ctx.BFlange - zEdgeW, d: ctx.wallScrewD },
+            { y: yBotW, z: ctx.hwFlange, d: ctx.wallScrewD }
+          ],
+          shelfHoles: [
+            { x: xRearS, z: zEdgeS, d: ctx.shelfScrewD },
+            { x: xRearS, z: ctx.BFlange - zEdgeS, d: ctx.shelfScrewD },
+            { x: xFrontS, z: ctx.hwFlange, d: ctx.shelfScrewD }
+          ],
+          accessBores: []
+        };
+      }
+    },
+    brace: {
+      id: 'brace',
+      letter: 'F',
+      asymmetric: false,
+      supportFlat: 'none',
+      stlPrefix: 'Heavy Brace Bracket v3.9 ',
+      titlePrefix: 'Streben-Regalhalter v3.9 ',
+      pairTitlePrefix: 'Streben-Regalhalter v3.9 Paar L+R (',
+      objBase: 'Streben_Regalhalter',
+      filePrefix: 'streben_regalhalter_',
+      uiKeys: { wall: 'lblWallScrewBrace', shelf: 'lblShelfScrewBrace', holes: 'holesValBrace', overlay: 'screwOverlayBrace', tip: 'slicerTipBrace' },
+      defaultH: function (L) { return L; },
+      computeDims: function (L, B, loadScale, _sizeScale) {
+        return {
+          H: L,
+          B: B,
+          BFlange: Math.max(28, Math.min(54, Math.round(40.0 * Math.pow(L / 240.0, 0.55) * Math.pow(loadScale, 0.25)))),
+          offsetZ: 0,
+          TPlate: Math.round(Math.max(12.0, Math.min(28.0, 24.0 * Math.pow(L / 240.0, 0.65) * Math.pow(loadScale, 0.22))) * 10) / 10
+        };
+      },
+      computeTopArmM: function (H) { return (0.748 * H) / 1000.0; },
+      computeArchProps: function (p, wallThickMm, infillFrac) {
+        const hBeam = 0.15 * p.L * 0.7071 * Math.min(1.30, Math.max(0.85, Math.pow(p.loadScale, 0.22)));
+        const wBeam = p.BFlange || p.B;
+        const areaArchFull = hBeam * wBeam;
+        const perimBeam = 2.0 * (hBeam + wBeam);
+        const etaArch = Math.min(0.95, (perimBeam * wallThickMm) / Math.max(10.0, areaArchFull) + 0.55 * infillFrac * 0.6);
+        return {
+          areaArchFull: areaArchFull,
+          etaArch: etaArch,
+          hLeverMm: 0.58 * p.H,
+          archLenMm: 0.55 * Math.hypot(p.L, p.H),
+          iMinArchMm4: (Math.min(hBeam * Math.pow(wBeam, 3), wBeam * Math.pow(hBeam, 3)) / 12.0) * etaArch
+        };
+      },
+      computeHoleLayout: function (ctx) {
+        return {
+          wallTopY: ctx.H,
+          shelfStartX: 0.0,
+          wallHoles: [
+            { y: 0.748 * ctx.H, z: ctx.hwFlange, d: ctx.wallScrewD },
+            { y: 0.165 * ctx.H, z: ctx.hwFlange, d: ctx.wallScrewD }
+          ],
+          shelfHoles: [
+            { x: 0.334 * ctx.L, z: ctx.hwFlange, d: ctx.shelfScrewD },
+            { x: 0.876 * ctx.L, z: ctx.hwFlange, d: ctx.shelfScrewD }
+          ],
+          accessBores: []
+        };
+      }
+    },
+    truss: {
+      id: 'truss',
+      letter: 'G',
+      asymmetric: false,
+      supportFlat: 'tree_build_plate',
+      stlPrefix: 'Rib Truss Bracket v3.9 ',
+      titlePrefix: 'Fachwerk-Regalhalter v3.9 ',
+      pairTitlePrefix: 'Fachwerk-Regalhalter v3.9 Paar L+R (',
+      objBase: 'Fachwerk_Regalhalter',
+      filePrefix: 'fachwerk_regalhalter_',
+      uiKeys: { wall: 'lblWallScrewTruss', shelf: 'lblShelfScrewTruss', holes: 'holesValTruss', overlay: 'screwOverlayTruss', tip: 'slicerTipTruss' },
+      defaultH: function (L) { return Math.round(L * (175.5 / 170.0)); },
+      computeDims: function (L, B, loadScale, _sizeScale) {
+        return {
+          H: Math.round(L * (175.5 / 170.0)),
+          B: B,
+          BFlange: Math.max(26, Math.min(44, Math.round(30.0 * Math.pow(L / 170.0, 0.45) * Math.pow(loadScale, 0.25)))),
+          offsetZ: 0,
+          TPlate: Math.round(Math.max(5.0, Math.min(9.5, 5.5 * Math.pow(L / 170.0, 0.42) * Math.pow(loadScale, 0.28))) * 10) / 10
+        };
+      },
+      computeTopArmM: function (H) { return (H - Math.max(15.0, 18.8 * (H / 175.5))) / 1000.0; },
+      computeArchProps: function (p, wallThickMm, infillFrac) {
+        const ribW = 2.0 * Math.max(2.3, 2.75 * Math.pow(p.L / 170.0, 0.55) * Math.pow(p.loadScale, 0.30));
+        const wSpan = p.BFlange || p.B;
+        const areaArchFull = 2.2 * ribW * wSpan;
+        const etaArch = Math.min(0.95, (2.0 * wallThickMm / ribW) + 0.55 * infillFrac * 0.45);
+        return {
+          areaArchFull: areaArchFull,
+          etaArch: etaArch,
+          hLeverMm: 0.64 * p.H,
+          archLenMm: Math.hypot(0.75 * p.L, 0.75 * p.H),
+          iMinArchMm4: (ribW * Math.pow(wSpan, 3) / 12.0) * 1.6 * etaArch
+        };
+      },
+      computeHoleLayout: function (ctx) {
+        const scF = ctx.L / 170.0;
+        const yTopW = ctx.H - Math.max(15.0, 18.8 * (ctx.H / 175.5));
+        const yBotW = Math.max(Math.max(6.5, ctx.rWallHead + 1.8), ctx.H - 165.5 * (ctx.H / 175.5));
+        const xRearS = Math.max(16.0, 20.1 * scF);
+        const xFrontS = Math.min(ctx.L - Math.max(6.5, ctx.rShelfHead + 1.8), 160.1 * scF);
+        const dAccW = Math.max(5.0, ctx.rWallHead + 0.8) * 2.0;
+        const dAccS = Math.max(5.0, ctx.rShelfHead + 0.8) * 2.0;
+        return {
+          wallTopY: ctx.H,
+          shelfStartX: 0.0,
+          wallHoles: [
+            { y: yTopW, z: ctx.hwFlange, d: ctx.wallScrewD, accessD: dAccW },
+            { y: yBotW, z: ctx.hwFlange, d: ctx.wallScrewD }
+          ],
+          shelfHoles: [
+            { x: xRearS, z: ctx.hwFlange, d: ctx.shelfScrewD, accessD: dAccS },
+            { x: xFrontS, z: ctx.hwFlange, d: ctx.shelfScrewD }
+          ],
+          accessBores: [
+            { axis: 'x', y: yTopW, z: ctx.hwFlange, d: dAccW },
+            { axis: 'y', x: xRearS, z: ctx.hwFlange, d: dAccS }
+          ]
+        };
+      }
+    },
+    tough: {
+      id: 'tough',
+      letter: 'H',
+      asymmetric: false,
+      supportFlat: 'none',
+      stlPrefix: 'Heavy Gusset Bracket v3.9 ',
+      titlePrefix: 'Schwerlast-Winkel H v3.9 ',
+      pairTitlePrefix: 'Schwerlast-Winkel H v3.9 Paar L+R (',
+      objBase: 'Schwerlast_Winkel_H',
+      filePrefix: 'schwerlast_gusset_',
+      uiKeys: { wall: 'lblWallScrewTough', shelf: 'lblShelfScrewTough', holes: 'holesValTough', overlay: 'screwOverlayTough', tip: 'slicerTipTough' },
+      defaultH: function (L) { return L; },
+      computeDims: function (L, _B, loadScale, _sizeScale) {
+        const BFlange = Math.max(26, Math.min(56, Math.round(40.0 * Math.pow(L / 200.0, 0.55) * Math.pow(loadScale, 0.22))));
+        return {
+          H: L,
+          B: BFlange,
+          BFlange: BFlange,
+          offsetZ: 0,
+          TPlate: Math.round(Math.max(9.0, Math.min(24.0, 16.0 * Math.pow(L / 200.0, 0.60) * Math.pow(loadScale, 0.22))) * 10) / 10
+        };
+      },
+      computeTopArmM: function (H) { return (0.757 * H) / 1000.0; },
+      computeArchProps: function (p, wallThickMm, infillFrac) {
+        const tCh = Math.max(10.5, p.TPlate * 0.96);
+        const wSpan = p.BFlange || p.B;
+        const areaArchFull = 1.45 * tCh * wSpan;
+        const perimCh = 2.0 * (tCh + wSpan);
+        const etaArch = Math.min(0.96, (perimCh * wallThickMm) / Math.max(12.0, tCh * wSpan) + 0.55 * infillFrac * 0.55);
+        return {
+          areaArchFull: areaArchFull,
+          etaArch: etaArch,
+          hLeverMm: 0.68 * p.H,
+          archLenMm: 0.72 * Math.hypot(p.L, p.H),
+          iMinArchMm4: (Math.min(tCh * Math.pow(wSpan, 3), wSpan * Math.pow(tCh, 3)) / 12.0) * 1.35 * etaArch
+        };
+      },
+      computeHoleLayout: function (ctx) {
+        const sx = ctx.L / 200.0, sy = ctx.H / 200.0;
+        const dAccW = Math.max(6.2, ctx.rWallOuter + 1.2) * 2.0;
+        const dAccS = Math.max(6.2, ctx.rShelfOuter + 1.2) * 2.0;
+        const yTopW = ctx.H - Math.max(12.0, 24.0 * sy);
+        const yMidW = ctx.H - 92.6 * sy;
+        const yBotW = Math.max(Math.max(10.0, ctx.rWallOuter + 2.5), ctx.H - 178.0 * sy);
+        const xMidS = Math.max(ctx.TPlate + 12.0, 93.0 * sx);
+        const xFrontS = Math.min(ctx.L - Math.max(10.0, ctx.rShelfOuter + 2.5), 175.0 * sx);
+        return {
+          wallTopY: ctx.H,
+          shelfStartX: 0.0,
+          wallHoles: [
+            { y: yTopW, z: ctx.hwFlange, d: ctx.wallScrewD },
+            { y: yMidW, z: ctx.hwFlange, d: ctx.wallScrewD },
+            { y: yBotW, z: ctx.hwFlange, d: ctx.wallScrewD, accessD: dAccW }
+          ],
+          shelfHoles: [
+            { x: xMidS, z: ctx.hwFlange, d: ctx.shelfScrewD },
+            { x: xFrontS, z: ctx.hwFlange, d: ctx.shelfScrewD, accessD: dAccS }
+          ],
+          accessBores: [
+            { axis: 'x', y: yBotW, z: ctx.hwFlange, d: dAccW },
+            { axis: 'y', x: xFrontS, z: ctx.hwFlange, d: dAccS }
+          ]
+        };
+      }
+    },
+    ttruss: {
+      id: 'ttruss',
+      letter: 'I',
+      asymmetric: false,
+      supportFlat: 'tree_build_plate',
+      stlPrefix: 'T-Profile K-Truss v3.9 ',
+      titlePrefix: 'T-Profil-Fachwerk I v3.9 ',
+      pairTitlePrefix: 'T-Profil-Fachwerk I v3.9 Paar L+R (',
+      objBase: 'TProfil_Fachwerk_I',
+      filePrefix: 'tprofil_kfachwerk_',
+      uiKeys: { wall: 'lblWallScrewTTruss', shelf: 'lblShelfScrewTTruss', holes: 'holesValTTruss', overlay: 'screwOverlayTTruss', tip: 'slicerTipTTruss' },
+      defaultH: function (L) { return Math.round(L * (193.56 / 240.0)); },
+      computeDims: function (L, _B, loadScale, _sizeScale) {
+        return {
+          H: Math.round(L * (193.56 / 240.0)),
+          B: Math.round(Math.max(7.0, Math.min(16.0, 10.0 * Math.pow(L / 240.0, 0.45) * Math.pow(loadScale, 0.30)))),
+          BFlange: Math.max(26, Math.min(52, Math.round(40.0 * Math.pow(L / 240.0, 0.70) * Math.pow(loadScale, 0.20)))),
+          offsetZ: 0,
+          TPlate: Math.round(Math.max(6.0, Math.min(14.0, 9.25 * Math.pow(L / 240.0, 0.55) * Math.pow(loadScale, 0.25))) * 10) / 10
+        };
+      },
+      computeTopArmM: function (H) { return (0.757 * H) / 1000.0; },
+      computeArchProps: function (p, wallThickMm, infillFrac) {
+        const tCh = 17.5 * Math.sqrt((p.L / 240.0) * (p.H / 193.56));
+        const wWeb = p.B;
+        const areaArchFull = 1.65 * tCh * wWeb;
+        const etaArch = Math.min(0.95, (2.0 * wallThickMm / Math.max(6.0, wWeb)) + 0.55 * infillFrac * 0.45);
+        return {
+          areaArchFull: areaArchFull,
+          etaArch: etaArch,
+          hLeverMm: 0.70 * p.H,
+          archLenMm: 0.65 * Math.hypot(p.L, p.H),
+          iMinArchMm4: (tCh * Math.pow(wWeb, 3) / 12.0) * 1.8 * etaArch
+        };
+      },
+      computeHoleLayout: function (ctx) {
+        const sx = ctx.L / 240.0, sy = ctx.H / 193.56;
+        const bWebHalf = clamp(5.0 * Math.pow(sx, 0.45) * Math.pow(ctx.loadScale, 0.30), 3.4, Math.max(4.0, ctx.hwFlange - 6.0));
+        const zOffW = Math.max(bWebHalf + ctx.rWallOuter + 1.2, Math.min(ctx.hwFlange - ctx.rWallOuter - 1.5, Math.max(ctx.hwFlange * 0.66, 13.5 * (ctx.BFlange / 40.0))));
+        const zOffS = Math.max(bWebHalf + ctx.rShelfOuter + 1.2, Math.min(ctx.hwFlange - ctx.rShelfOuter - 1.5, Math.max(ctx.hwFlange * 0.66, 13.5 * (ctx.BFlange / 40.0))));
+        const yTopW = ctx.H - Math.max(ctx.TPlate + 12.0, 49.4 * sy);
+        const yBotW = Math.max(Math.max(18.0, ctx.rWallOuter + 3.0), ctx.H - 151.5 * sy);
+        const xRearS = Math.max(ctx.TPlate + 12.0, 37.5 * sx);
+        const xFrontS = Math.min(ctx.L - Math.max(18.0, ctx.rShelfOuter + 3.0), 178.5 * sx);
+        return {
+          wallTopY: ctx.H,
+          shelfStartX: 0.0,
+          wallHoles: [
+            { y: yTopW, z: ctx.hwFlange - zOffW, d: ctx.wallScrewD },
+            { y: yTopW, z: ctx.hwFlange + zOffW, d: ctx.wallScrewD },
+            { y: yBotW, z: ctx.hwFlange - zOffW, d: ctx.wallScrewD },
+            { y: yBotW, z: ctx.hwFlange + zOffW, d: ctx.wallScrewD }
+          ],
+          shelfHoles: [
+            { x: xRearS, z: ctx.hwFlange - zOffS, d: ctx.shelfScrewD },
+            { x: xRearS, z: ctx.hwFlange + zOffS, d: ctx.shelfScrewD },
+            { x: xFrontS, z: ctx.hwFlange - zOffS, d: ctx.shelfScrewD },
+            { x: xFrontS, z: ctx.hwFlange + zOffS, d: ctx.shelfScrewD }
+          ],
+          accessBores: []
+        };
+      }
     }
-    return 'bionic';
+  };
+
+  /**
+   * @param {string | undefined | null} raw
+   * @returns {DesignId}
+   */
+  function normalizeDesignType(raw) {
+    return (typeof raw === 'string' && Object.prototype.hasOwnProperty.call(DESIGN_SPECS, raw)) ? raw : 'bionic';
   }
 
   function evalScrewHoleR(depth, tPlate, rShaft, rHead, isFlatWasher) {
@@ -214,18 +757,16 @@ function createBionicMeshCore() {
     return depth < coneStart ? rShaft : (depth < tPlate + 0.1 ? rShaft + (depth - coneStart) : rHead + 0.4);
   }
 
+  /**
+   * Computes exact mounting hole positions and screwdriver access bores from DESIGN_SPECS.
+   * @param {BracketParams} p
+   * @returns {HoleLayout}
+   */
   function getBracketHoleLayout(p) {
     const designType = normalizeDesignType(p.designType);
+    const spec = DESIGN_SPECS[designType];
     const L = clamp(Number(p.L), 100, 600, 300);
-    const defaultH = designType === 'compact' || designType === 'brace' || designType === 'tough'
-      ? L
-      : (designType === 'topology'
-        ? Math.round(L * 0.75)
-        : (designType === 'genarch'
-          ? Math.round(L * (128.0 / 105.0))
-          : (designType === 'truss'
-            ? Math.round(L * (175.5 / 170.0))
-            : (designType === 'ttruss' ? Math.round(L * (193.56 / 240.0)) : 205))));
+    const defaultH = spec.defaultH(L);
     const H = clamp(Number(p.H), 80, 620, defaultH);
     const B = clamp(Number(p.B), 16, 60, 30);
     const BFlange = clamp(Number(p.BFlange) || Math.max(42, Math.round(Math.max(42, B + 12))), 24, 72, 42);
@@ -243,169 +784,19 @@ function createBionicMeshCore() {
     const rWallOuter = isFlatWasher ? Math.max(rWallHead * 1.18, rWallShaft * 2.55) : rWallHead;
     const rShelfOuter = isFlatWasher ? Math.max(rShelfHead * 1.18, rShelfShaft * 2.55) : rShelfHead;
 
-    let wallTopY = H, shelfStartX = 0.0;
-    let wallHoles = [], shelfHoles = [], accessBores = [];
-
-    if (designType === 'topology') {
-      const sy = H / 150.0, sx = L / 200.0;
-      const yTop = H - Math.max(22.0, 25.0 * sy);
-      const yBot = Math.max(18.0, 20.0 * sy);
-      wallHoles = [
-        { y: yTop, z: hwFlange, d: wallScrewD },
-        { y: yBot, z: hwFlange, d: wallScrewD }
-      ];
-      shelfHoles = [
-        { x: Math.max(24.0, 26.0 * sx), z: hwFlange, d: shelfScrewD },
-        { x: Math.min(L - 18.0, 178.0 * sx), z: hwFlange, d: shelfScrewD }
-      ];
-    } else if (designType === 'compact') {
-      const sx = L / 125.0, sy = H / 125.0;
-      wallTopY = 102.0 * sy;
-      shelfStartX = 23.0 * sx;
-      const zEdgeW = Math.max(7.2, rWallHead + 2.2);
-      const yTopW = Math.min(wallTopY - Math.max(7.5, rWallHead + 2.2), 93.0 * sy);
-      const yBotW = Math.max(8.5 * sy, rWallHead + 2.2);
-      wallHoles = [
-        { y: yTopW, z: zEdgeW, d: wallScrewD },
-        { y: yTopW, z: BFlange - zEdgeW, d: wallScrewD },
-        { y: yBotW, z: hwFlange, d: wallScrewD }
-      ];
-      const zEdgeS = Math.max(7.2, rShelfHead + 2.2);
-      const xRearS = shelfStartX + Math.max(8.5, rShelfHead + 2.2);
-      const xFrontS = Math.min(L - (rShelfHead + 2.2), L - 8.5 * sx);
-      shelfHoles = [
-        { x: xRearS, z: zEdgeS, d: shelfScrewD },
-        { x: xRearS, z: BFlange - zEdgeS, d: shelfScrewD },
-        { x: xFrontS, z: hwFlange, d: shelfScrewD }
-      ];
-    } else if (designType === 'genarch') {
-      const sx = L / 105.0, sy = H / 128.0;
-      wallTopY = 103.0 * sy;
-      shelfStartX = 22.6 * sx;
-      const zEdgeW = Math.max(7.5, rWallHead + 2.4);
-      const yTopW = Math.min(wallTopY - Math.max(7.5, rWallHead + 2.4), 92.5 * sy);
-      const yBotW = Math.max(7.5 * sy, rWallHead + 2.2);
-      wallHoles = [
-        { y: yTopW, z: zEdgeW, d: wallScrewD },
-        { y: yTopW, z: BFlange - zEdgeW, d: wallScrewD },
-        { y: yBotW, z: hwFlange, d: wallScrewD }
-      ];
-      const zEdgeS = Math.max(7.5, rShelfHead + 2.4);
-      const xRearS = shelfStartX + Math.max(10.0 * sx, rShelfHead + 2.4);
-      const xFrontS = Math.min(L - (rShelfHead + 2.2), 97.6 * sx);
-      shelfHoles = [
-        { x: xRearS, z: zEdgeS, d: shelfScrewD },
-        { x: xRearS, z: BFlange - zEdgeS, d: shelfScrewD },
-        { x: xFrontS, z: hwFlange, d: shelfScrewD }
-      ];
-    } else if (designType === 'brace') {
-      wallHoles = [
-        { y: 0.748 * H, z: hwFlange, d: wallScrewD },
-        { y: 0.165 * H, z: hwFlange, d: wallScrewD }
-      ];
-      shelfHoles = [
-        { x: 0.334 * L, z: hwFlange, d: shelfScrewD },
-        { x: 0.876 * L, z: hwFlange, d: shelfScrewD }
-      ];
-    } else if (designType === 'truss') {
-      const scF = L / 170.0;
-      const yTopW = H - Math.max(15.0, 18.8 * (H / 175.5));
-      const yBotW = Math.max(Math.max(6.5, rWallHead + 1.8), H - 165.5 * (H / 175.5));
-      const xRearS = Math.max(16.0, 20.1 * scF);
-      const xFrontS = Math.min(L - Math.max(6.5, rShelfHead + 1.8), 160.1 * scF);
-      const dAccW = Math.max(5.0, rWallHead + 0.8) * 2.0;
-      const dAccS = Math.max(5.0, rShelfHead + 0.8) * 2.0;
-      wallHoles = [
-        { y: yTopW, z: hwFlange, d: wallScrewD, accessD: dAccW },
-        { y: yBotW, z: hwFlange, d: wallScrewD }
-      ];
-      shelfHoles = [
-        { x: xRearS, z: hwFlange, d: shelfScrewD, accessD: dAccS },
-        { x: xFrontS, z: hwFlange, d: shelfScrewD }
-      ];
-      accessBores = [
-        { axis: 'x', y: yTopW, z: hwFlange, d: dAccW },
-        { axis: 'y', x: xRearS, z: hwFlange, d: dAccS }
-      ];
-    } else if (designType === 'tough') {
-      const sx = L / 200.0, sy = H / 200.0;
-      const dAccW = Math.max(6.2, rWallOuter + 1.2) * 2.0;
-      const dAccS = Math.max(6.2, rShelfOuter + 1.2) * 2.0;
-      const yTopW = H - Math.max(12.0, 24.0 * sy);
-      const yMidW = H - 92.6 * sy;
-      const yBotW = Math.max(Math.max(10.0, rWallOuter + 2.5), H - 178.0 * sy);
-      const xMidS = Math.max(TPlate + 12.0, 93.0 * sx);
-      const xFrontS = Math.min(L - Math.max(10.0, rShelfOuter + 2.5), 175.0 * sx);
-      wallHoles = [
-        { y: yTopW, z: hwFlange, d: wallScrewD },
-        { y: yMidW, z: hwFlange, d: wallScrewD },
-        { y: yBotW, z: hwFlange, d: wallScrewD, accessD: dAccW }
-      ];
-      shelfHoles = [
-        { x: xMidS, z: hwFlange, d: shelfScrewD },
-        { x: xFrontS, z: hwFlange, d: shelfScrewD, accessD: dAccS }
-      ];
-      accessBores = [
-        { axis: 'x', y: yBotW, z: hwFlange, d: dAccW },
-        { axis: 'y', x: xFrontS, z: hwFlange, d: dAccS }
-      ];
-    } else if (designType === 'ttruss') {
-      const sx = L / 240.0, sy = H / 193.56;
-      const bWebHalf = clamp(5.0 * Math.pow(sx, 0.45) * Math.pow(loadScale, 0.30), 3.4, Math.max(4.0, hwFlange - 6.0));
-      const zOffW = Math.max(bWebHalf + rWallOuter + 1.2, Math.min(hwFlange - rWallOuter - 1.5, Math.max(hwFlange * 0.66, 13.5 * (BFlange / 40.0))));
-      const zOffS = Math.max(bWebHalf + rShelfOuter + 1.2, Math.min(hwFlange - rShelfOuter - 1.5, Math.max(hwFlange * 0.66, 13.5 * (BFlange / 40.0))));
-      const yTopW = H - Math.max(TPlate + 12.0, 49.4 * sy);
-      const yBotW = Math.max(Math.max(18.0, rWallOuter + 3.0), H - 151.5 * sy);
-      const xRearS = Math.max(TPlate + 12.0, 37.5 * sx);
-      const xFrontS = Math.min(L - Math.max(18.0, rShelfOuter + 3.0), 178.5 * sx);
-      wallHoles = [
-        { y: yTopW, z: hwFlange - zOffW, d: wallScrewD },
-        { y: yTopW, z: hwFlange + zOffW, d: wallScrewD },
-        { y: yBotW, z: hwFlange - zOffW, d: wallScrewD },
-        { y: yBotW, z: hwFlange + zOffW, d: wallScrewD }
-      ];
-      shelfHoles = [
-        { x: xRearS, z: hwFlange - zOffS, d: shelfScrewD },
-        { x: xRearS, z: hwFlange + zOffS, d: shelfScrewD },
-        { x: xFrontS, z: hwFlange - zOffS, d: shelfScrewD },
-        { x: xFrontS, z: hwFlange + zOffS, d: shelfScrewD }
-      ];
-    } else if (designType === 'bionic_sym') {
-      const sx = L / 300.0, sy = H / 205.0;
-      const zOffW = Math.min(hwFlange - rWallOuter - 2.0, Math.max(12.5, 15.0 * (BFlange / 50.0)));
-      const zOffS = Math.min(hwFlange - rShelfOuter - 2.0, Math.max(12.5, 15.0 * (BFlange / 50.0)));
-      wallHoles = [
-        { y: 158.0 * sy, z: hwFlange - zOffW, d: wallScrewD },
-        { y: 158.0 * sy, z: hwFlange + zOffW, d: wallScrewD },
-        { y: 13.5 * sy, z: hwFlange, d: wallScrewD }
-      ];
-      shelfHoles = [
-        { x: 48.0 * sx, z: hwFlange - zOffS, d: shelfScrewD },
-        { x: 48.0 * sx, z: hwFlange + zOffS, d: shelfScrewD },
-        { x: 274.0 * sx, z: hwFlange, d: shelfScrewD }
-      ];
-    } else {
-      const sx = L / 300.0, sy = H / 205.0;
-      const hScale = Math.pow(sx, 0.55) * Math.pow(loadScale, 0.35);
-      const zWeb = Math.min(hwFlange - 2.0, Math.max(9.2, 10.2 * hScale));
-      const hFlareMax = Math.max(7.2, Math.min(zWeb - 0.8, 9.4 * hScale));
-      const zHole = Math.max(zWeb + hFlareMax + 10.5, BFlange - 10.5);
-      wallHoles = [
-        { y: 166.0 * sy, z: zHole, d: wallScrewD },
-        { y: 108.0 * sy, z: zHole, d: wallScrewD },
-        { y: 18.0 * sy, z: zHole, d: wallScrewD }
-      ];
-      shelfHoles = [
-        { x: 52.0 * sx, z: zHole, d: shelfScrewD },
-        { x: 274.0 * sx, z: hwFlange, d: shelfScrewD }
-      ];
-    }
+    const layout = spec.computeHoleLayout({
+      L: L, H: H, B: B, BFlange: BFlange, hwFlange: hwFlange, TPlate: TPlate,
+      loadScale: loadScale, wallScrewD: wallScrewD, shelfScrewD: shelfScrewD,
+      rWallHead: rWallHead, rShelfHead: rShelfHead, rWallOuter: rWallOuter, rShelfOuter: rShelfOuter
+    });
 
     return {
-      designType, L, H, B, BFlange, hwFlange, TPlate, loadScale,
-      wallScrewD, shelfScrewD, isFlatWasher,
-      rWallShaft, rWallHead, rShelfShaft, rShelfHead, rWallOuter, rShelfOuter,
-      wallTopY, shelfStartX, wallHoles, shelfHoles, accessBores
+      designType: designType, L: L, H: H, B: B, BFlange: BFlange, hwFlange: hwFlange, TPlate: TPlate, loadScale: loadScale,
+      wallScrewD: wallScrewD, shelfScrewD: shelfScrewD, isFlatWasher: isFlatWasher,
+      rWallShaft: rWallShaft, rWallHead: rWallHead, rShelfShaft: rShelfShaft, rShelfHead: rShelfHead,
+      rWallOuter: rWallOuter, rShelfOuter: rShelfOuter,
+      wallTopY: layout.wallTopY, shelfStartX: layout.shelfStartX,
+      wallHoles: layout.wallHoles, shelfHoles: layout.shelfHoles, accessBores: layout.accessBores
     };
   }
 
@@ -1829,18 +2220,7 @@ function createBionicMeshCore() {
     const dv = new DataView(buf);
     const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
     const side = p.mirrorZ ? 'R' : 'L';
-    const designPrefixes = {
-      bionic_sym: 'Symmetric Bionic v3.9 ',
-      compact: 'Compact Bracket v3.9 ',
-      topology: 'Topology Bracket v3.9 ',
-      genarch: 'GenArch X-Bracket v3.9 ',
-      brace: 'Heavy Brace Bracket v3.9 ',
-      truss: 'Rib Truss Bracket v3.9 ',
-      tough: 'Heavy Gusset Bracket v3.9 ',
-      ttruss: 'T-Profile K-Truss v3.9 ',
-      bionic: 'Bionic Shelf Bracket v3.9 '
-    };
-    const prefix = designPrefixes[normalizeDesignType(p.designType)];
+    const prefix = DESIGN_SPECS[normalizeDesignType(p.designType)].stlPrefix;
     const hdr = prefix + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm (' + side + ' Side)';
     for (let i = 0; i < Math.min(79, hdr.length); i++) dv.setUint8(i, hdr.charCodeAt(i));
     dv.setUint32(80, triCount, true);
@@ -1889,17 +2269,171 @@ function createBionicMeshCore() {
     return out;
   }
 
-  function buildZipStoreBuffer(entries) {
-    const prepared = [];
-    let totalSize = 22; // End of central directory
-    for (let i = 0; i < entries.length; i++) {
-      const nameBytes = encodeUtf8(entries[i].name);
-      const dataBytes = entries[i].data instanceof Uint8Array ? entries[i].data : encodeUtf8(entries[i].data);
-      const crc = crc32Bytes(dataBytes);
-      prepared.push({ nameBytes: nameBytes, dataBytes: dataBytes, crc: crc, offset: 0 });
-      totalSize += 30 + nameBytes.length + dataBytes.length + 46 + nameBytes.length;
-    }
+  /** @type {readonly SlicerProfileId[]} */
+  const SLICER_PROFILE_IDS = ['universal', 'anycubic', 'prusa', 'cura', 'all_profiles'];
 
+  const ORCA_INFILL_MAP = {
+    gyroid: 'gyroid', cubic: 'cubic', adaptive_cubic: 'adaptivecubic',
+    triangles: 'triangles', tri_hexagon: 'tri-hexagon', grid: 'grid',
+    honeycomb: 'honeycomb', honeycomb3d: '3dhoneycomb', rectilinear: 'rectilinear',
+    concentric: 'concentric', cross: 'crosshatch', lightning: 'lightning'
+  };
+  const PRUSA_INFILL_MAP = {
+    gyroid: 'gyroid', cubic: 'cubic', adaptive_cubic: 'adaptivecubic',
+    triangles: 'triangles', tri_hexagon: 'trihexagon', grid: 'grid',
+    honeycomb: 'honeycomb', honeycomb3d: '3dhoneycomb', rectilinear: 'rectilinear',
+    concentric: 'concentric', cross: 'gyroid', lightning: 'lightning'
+  };
+
+  function escapeXmlAttr(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /**
+   * Resolves neutral, slicer-safe process parameters for 3MF export.
+   * Never emits printer, bed-size, start-G-code, or temperature overrides.
+   * @param {BracketParams} p
+   * @returns {ResolvedSlicerExport}
+   */
+  function resolveSlicerExportParams(p) {
+    const dt = normalizeDesignType(p && p.designType);
+    const spec = DESIGN_SPECS[dt];
+    const rawProf = (p && typeof p.slicerProfile === 'string') ? p.slicerProfile : 'universal';
+    const profile = SLICER_PROFILE_IDS.indexOf(rawProf) >= 0 ? rawProf : 'universal';
+    const orient = (p && (p.exportOrient === 'upright' || p.exportOrient === 'tilted45')) ? p.exportOrient : 'flat';
+    const sp = (p && p.slicerParams && typeof p.slicerParams === 'object') ? p.slicerParams : {};
+    const wallLoops = Math.round(clamp(Number(sp.wallCount !== undefined ? sp.wallCount : (p && p.recWalls !== undefined ? p.recWalls : 4)), 2, 10, 4));
+    const infillPct = Math.round(clamp(Number(sp.infillPct !== undefined ? sp.infillPct : (p && p.recInfill !== undefined ? p.recInfill : 35)), 0, 100, 35));
+    const rawPat = (typeof sp.infillPattern === 'string' && Object.prototype.hasOwnProperty.call(ORCA_INFILL_MAP, sp.infillPattern)) ? sp.infillPattern : 'gyroid';
+    const layerHeight = Math.round(clamp(Number(sp.layerHeightMm !== undefined ? sp.layerHeightMm : 0.20), 0.08, 0.40, 0.20) * 100) / 100;
+    const lineWidth = Math.round(clamp(Number(sp.lineWidthMm !== undefined ? sp.lineWidthMm : 0.42), 0.30, 1.20, 0.42) * 100) / 100;
+    const topBotLayers = Math.round(clamp(Number(sp.topBotLayers !== undefined ? sp.topBotLayers : 5), 2, 12, 5));
+    const needsSupport = (orient === 'tilted45') ? true : (orient === 'upright' ? true : spec.supportFlat !== 'none');
+    const fiberAdvice = orient === 'tilted45'
+      ? '45-deg tilted pose: layers cut diagonally across corner; zero 90-deg delamination plane; enable tree support build-plate only.'
+      : (orient === 'upright'
+        ? 'Upright Z-layer pose: planar wall back; use 5-6 walls, +5-10C nozzle temp, max 25-30% fan, +-45 deg Gyroid for Z-layer adhesion.'
+        : (needsSupport
+          ? 'Side-lying X/Y pose: optimal continuous tensile loops along struts and flanges; build-plate tree support recommended.'
+          : 'Side-lying X/Y pose: optimal continuous tensile loops; prints virtually support-free.'));
+    const materialNote = 'Verify filament temperatures, nozzle type (hardened for CF), and cooling in your slicer before printing. Recommended: PETG, PETG-CF, or ASA.';
+    return {
+      profile: profile,
+      orient: orient,
+      wallLoops: wallLoops,
+      infillPct: infillPct,
+      infillPattern: rawPat,
+      orcaInfillPattern: ORCA_INFILL_MAP[rawPat],
+      prusaInfillPattern: PRUSA_INFILL_MAP[rawPat],
+      layerHeight: layerHeight,
+      lineWidth: lineWidth,
+      topBotLayers: topBotLayers,
+      enableSupport: needsSupport,
+      supportBuildPlateOnly: true,
+      fiberAdvice: fiberAdvice,
+      materialNote: materialNote
+    };
+  }
+
+  function buildOrcaProjectSettingsJson(sp) {
+    return JSON.stringify({
+      from: 'project',
+      wall_loops: String(sp.wallLoops),
+      sparse_infill_density: String(sp.infillPct) + '%',
+      sparse_infill_pattern: sp.orcaInfillPattern,
+      layer_height: String(sp.layerHeight),
+      initial_layer_print_height: String(sp.layerHeight),
+      line_width: String(sp.lineWidth),
+      top_shell_layers: String(sp.topBotLayers),
+      bottom_shell_layers: String(sp.topBotLayers),
+      enable_support: sp.enableSupport ? '1' : '0',
+      support_type: 'tree(auto)',
+      support_on_build_plate_only: sp.supportBuildPlateOnly ? '1' : '0'
+    }, null, 2) + '\n';
+  }
+
+  function buildOrcaModelSettingsXml(objects, sp) {
+    const out = [
+      '<?xml version="1.0" encoding="UTF-8"?>\n',
+      '<config>\n'
+    ];
+    for (let i = 0; i < objects.length; i++) {
+      const obj = objects[i];
+      out.push(
+        '  <object id="' + obj.id + '">\n',
+        '    <metadata key="name" value="' + escapeXmlAttr(obj.name) + '"/>\n',
+        '    <metadata key="extruder" value="1"/>\n',
+        '    <metadata key="wall_loops" value="' + sp.wallLoops + '"/>\n',
+        '    <metadata key="sparse_infill_density" value="' + sp.infillPct + '%"/>\n',
+        '    <metadata key="sparse_infill_pattern" value="' + escapeXmlAttr(sp.orcaInfillPattern) + '"/>\n',
+        '    <metadata key="layer_height" value="' + sp.layerHeight + '"/>\n',
+        '    <metadata key="line_width" value="' + sp.lineWidth + '"/>\n',
+        '    <metadata key="top_shell_layers" value="' + sp.topBotLayers + '"/>\n',
+        '    <metadata key="bottom_shell_layers" value="' + sp.topBotLayers + '"/>\n',
+        '    <metadata key="enable_support" value="' + (sp.enableSupport ? '1' : '0') + '"/>\n',
+        '    <metadata key="support_type" value="tree(auto)"/>\n',
+        '    <metadata key="support_on_build_plate_only" value="1"/>\n',
+        '  </object>\n'
+      );
+    }
+    out.push('</config>\n');
+    return out.join('');
+  }
+
+  function buildPrusaConfigIni(sp) {
+    return [
+      '; generated by Bionic Shelf Bracket Studio (neutral process recommendations only)',
+      '; ' + sp.materialNote,
+      'perimeters = ' + sp.wallLoops,
+      'fill_density = ' + sp.infillPct + '%',
+      'fill_pattern = ' + sp.prusaInfillPattern,
+      'layer_height = ' + sp.layerHeight,
+      'first_layer_height = ' + sp.layerHeight,
+      'extrusion_width = ' + sp.lineWidth,
+      'top_solid_layers = ' + sp.topBotLayers,
+      'bottom_solid_layers = ' + sp.topBotLayers,
+      'support_material = ' + (sp.enableSupport ? '1' : '0'),
+      'support_material_buildplate_only = ' + (sp.supportBuildPlateOnly ? '1' : '0'),
+      'support_material_style = organic',
+      ''
+    ].join('\n');
+  }
+
+  function buildPrusaModelConfigXml(objects, sp) {
+    const out = [
+      '<?xml version="1.0" encoding="UTF-8"?>\n',
+      '<config>\n'
+    ];
+    for (let i = 0; i < objects.length; i++) {
+      const obj = objects[i];
+      out.push(
+        '  <object id="' + obj.id + '" instances_count="1">\n',
+        '    <metadata type="object" key="name" value="' + escapeXmlAttr(obj.name) + '"/>\n',
+        '    <metadata type="object" key="perimeters" value="' + sp.wallLoops + '"/>\n',
+        '    <metadata type="object" key="fill_density" value="' + sp.infillPct + '%"/>\n',
+        '    <metadata type="object" key="fill_pattern" value="' + escapeXmlAttr(sp.prusaInfillPattern) + '"/>\n',
+        '    <metadata type="object" key="layer_height" value="' + sp.layerHeight + '"/>\n',
+        '    <metadata type="object" key="extrusion_width" value="' + sp.lineWidth + '"/>\n',
+        '    <metadata type="object" key="top_solid_layers" value="' + sp.topBotLayers + '"/>\n',
+        '    <metadata type="object" key="bottom_solid_layers" value="' + sp.topBotLayers + '"/>\n',
+        '    <metadata type="object" key="support_material" value="' + (sp.enableSupport ? '1' : '0') + '"/>\n',
+        '    <metadata type="object" key="support_material_buildplate_only" value="1"/>\n',
+        '  </object>\n'
+      );
+    }
+    out.push('</config>\n');
+    return out.join('');
+  }
+
+  function buildZipBufferFromPrepared(prepared) {
+    let totalSize = 22;
+    for (let i = 0; i < prepared.length; i++) {
+      totalSize += 30 + prepared[i].nameBytes.length + prepared[i].compBytes.length + 46 + prepared[i].nameBytes.length;
+    }
     const out = new Uint8Array(totalSize);
     const dv = new DataView(out.buffer);
     let pos = 0;
@@ -1910,17 +2444,17 @@ function createBionicMeshCore() {
       dv.setUint32(pos, 0x04034B50, true);     // Local file header signature
       dv.setUint16(pos + 4, 20, true);         // Version needed (2.0)
       dv.setUint16(pos + 6, 0x0800, true);     // UTF-8 filename flag
-      dv.setUint16(pos + 8, 0, true);          // Compression: store
+      dv.setUint16(pos + 8, e.method, true);   // 0 = store, 8 = deflate
       dv.setUint16(pos + 10, 0, true);         // Mod time
       dv.setUint16(pos + 12, 0x5421, true);    // Mod date
       dv.setUint32(pos + 14, e.crc, true);
-      dv.setUint32(pos + 18, e.dataBytes.length, true);
+      dv.setUint32(pos + 18, e.compBytes.length, true);
       dv.setUint32(pos + 22, e.dataBytes.length, true);
       dv.setUint16(pos + 26, e.nameBytes.length, true);
       dv.setUint16(pos + 28, 0, true);
       pos += 30;
       out.set(e.nameBytes, pos); pos += e.nameBytes.length;
-      out.set(e.dataBytes, pos); pos += e.dataBytes.length;
+      out.set(e.compBytes, pos); pos += e.compBytes.length;
     }
 
     const cdStart = pos;
@@ -1930,11 +2464,11 @@ function createBionicMeshCore() {
       dv.setUint16(pos + 4, 20, true);
       dv.setUint16(pos + 6, 20, true);
       dv.setUint16(pos + 8, 0x0800, true);
-      dv.setUint16(pos + 10, 0, true);
+      dv.setUint16(pos + 10, e.method, true);
       dv.setUint16(pos + 12, 0, true);
       dv.setUint16(pos + 14, 0x5421, true);
       dv.setUint32(pos + 16, e.crc, true);
-      dv.setUint32(pos + 20, e.dataBytes.length, true);
+      dv.setUint32(pos + 20, e.compBytes.length, true);
       dv.setUint32(pos + 24, e.dataBytes.length, true);
       dv.setUint16(pos + 28, e.nameBytes.length, true);
       dv.setUint16(pos + 30, 0, true);
@@ -1960,87 +2494,53 @@ function createBionicMeshCore() {
     return out.buffer;
   }
 
-  function build3mfBuffer(meshIn, p) {
-    const mesh = orientMeshForExport(meshIn, p);
-    const contentTypesXml =
-      '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
-      '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
-      '  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n' +
-      '</Types>\n';
-
-    const relsXml =
-      '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
-      '  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n' +
-      '</Relationships>\n';
-
-    const titlePrefixes = {
-      bionic_sym: 'Bionischer Regalhalter Symmetrisch v3.9 ',
-      compact: 'Kompakt-Regalhalter v3.9 ',
-      topology: 'Topologie-Regalhalter v3.9 ',
-      genarch: 'X-Bogen-Regalhalter v3.9 ',
-      brace: 'Streben-Regalhalter v3.9 ',
-      truss: 'Fachwerk-Regalhalter v3.9 ',
-      tough: 'Schwerlast-Winkel H v3.9 ',
-      ttruss: 'T-Profil-Fachwerk I v3.9 ',
-      bionic: 'Bionischer Regalhalter v3.9 '
-    };
-    const expMode = (p && (p.exportOrient === 'upright' || p.exportOrient === 'tilted45')) ? p.exportOrient : 'flat';
-    const fiberAdvice = expMode === 'tilted45'
-      ? '45-deg tilted pose: layers cut diagonally across corner; zero 90-deg delamination plane; enable tree support build-plate only.'
-      : (expMode === 'upright'
-        ? 'Upright Z-layer pose: planar wall back; use 5-6 walls, +5-10C nozzle temp, max 25-30% fan, +-45 deg Gyroid for Z-layer adhesion.'
-        : 'Side-lying X/Y pose: optimal continuous tensile loops along struts and flanges; build-plate tree support recommended.');
-    const titlePrefix = titlePrefixes[normalizeDesignType(p.designType)];
-    const parts = [];
-    parts.push(
-      '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
-      '  <metadata name="Title">' + titlePrefix + (p.mirrorZ ? 'R' : 'L') + ' (' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12)))) + 'mm)</metadata>\n' +
-      '  <metadata name="PrintOrientation">' + expMode + '</metadata>\n' +
-      '  <metadata name="FiberDirectionAdvice">' + fiberAdvice + '</metadata>\n' +
-      '  <resources>\n' +
-      '    <object id="1" type="model">\n' +
-      '      <mesh>\n' +
-      '        <vertices>\n'
-    );
-
-    const verts = mesh.verts, tris = mesh.tris, nv = mesh.nv, nt = mesh.nt;
-    const vLines = new Array(nv);
-    for (let i = 0; i < nv; i++) {
-      const ix3 = i * 3;
-      vLines[i] = '          <vertex x="' + verts[ix3].toFixed(4) + '" y="' + verts[ix3 + 1].toFixed(4) + '" z="' + verts[ix3 + 2].toFixed(4) + '"/>\n';
+  function buildZipStoreBuffer(entries) {
+    const prepared = [];
+    for (let i = 0; i < entries.length; i++) {
+      const nameBytes = encodeUtf8(entries[i].name);
+      const dataBytes = entries[i].data instanceof Uint8Array ? entries[i].data : encodeUtf8(entries[i].data);
+      prepared.push({ nameBytes: nameBytes, dataBytes: dataBytes, compBytes: dataBytes, method: 0, crc: crc32Bytes(dataBytes), offset: 0 });
     }
-    parts.push(vLines.join(''));
-    parts.push('        </vertices>\n        <triangles>\n');
+    return buildZipBufferFromPrepared(prepared);
+  }
 
-    const tLines = new Array(nt);
-    for (let t = 0; t < nt; t++) {
-      const tx3 = t * 3;
-      tLines[t] = '          <triangle v1="' + tris[tx3] + '" v2="' + tris[tx3 + 1] + '" v3="' + tris[tx3 + 2] + '"/>\n';
+  async function deflateRawBytes(u8) {
+    if (typeof CompressionStream === 'undefined' || typeof Response === 'undefined') return null;
+    try {
+      const cs = new CompressionStream('deflate-raw');
+      const abPromise = new Response(cs.readable).arrayBuffer();
+      const writer = cs.writable.getWriter();
+      await writer.write(u8);
+      await writer.close();
+      const ab = await abPromise;
+      const comp = new Uint8Array(ab);
+      return comp.length < u8.length ? comp : null;
+    } catch (_e) {
+      return null;
     }
-    parts.push(tLines.join(''));
-    parts.push(
-      '        </triangles>\n' +
-      '      </mesh>\n' +
-      '    </object>\n' +
-      '  </resources>\n' +
-      '  <build>\n' +
-      '    <item objectid="1"/>\n' +
-      '  </build>\n' +
-      '</model>\n'
-    );
+  }
 
-    return buildZipStoreBuffer([
-      { name: '[Content_Types].xml', data: contentTypesXml },
-      { name: '_rels/.rels', data: relsXml },
-      { name: '3D/3dmodel.model', data: parts.join('') }
-    ]);
+  async function buildZipBufferAsync(entries) {
+    const prepared = [];
+    for (let i = 0; i < entries.length; i++) {
+      const nameBytes = encodeUtf8(entries[i].name);
+      const dataBytes = entries[i].data instanceof Uint8Array ? entries[i].data : encodeUtf8(entries[i].data);
+      const crc = crc32Bytes(dataBytes);
+      const comp = dataBytes.length >= 256 ? await deflateRawBytes(dataBytes) : null;
+      prepared.push({
+        nameBytes: nameBytes,
+        dataBytes: dataBytes,
+        compBytes: comp || dataBytes,
+        method: comp ? 8 : 0,
+        crc: crc,
+        offset: 0
+      });
+    }
+    return buildZipBufferFromPrepared(prepared);
   }
 
   function append3mfObjectXml(parts, objId, objName, mesh) {
-    parts.push('    <object id="' + objId + '" name="' + objName + '" type="model">\n      <mesh>\n        <vertices>\n');
+    parts.push('    <object id="' + objId + '" name="' + escapeXmlAttr(objName) + '" type="model">\n      <mesh>\n        <vertices>\n');
     const verts = mesh.verts, tris = mesh.tris, nv = mesh.nv, nt = mesh.nt;
     const vLines = new Array(nv);
     for (let i = 0; i < nv; i++) {
@@ -2058,14 +2558,32 @@ function createBionicMeshCore() {
     parts.push('        </triangles>\n      </mesh>\n    </object>\n');
   }
 
-  function build3mfPairBuffer(meshLIn, meshRIn, p) {
-    const meshL = orientMeshForExport(meshLIn, p);
-    const meshR = orientMeshForExport(meshRIn, p);
+  /**
+   * Builds OPC 3MF archive entries for single or L+R pair export with optional slicer profiles.
+   * @param {MeshResult} meshAIn
+   * @param {MeshResult | null} meshBIn
+   * @param {BracketParams} p
+   * @returns {Array<{name: string, data: string}>}
+   */
+  function build3mfEntries(meshAIn, meshBIn, p) {
+    const isPair = Boolean(meshBIn);
+    const meshA = orientMeshForExport(meshAIn, p);
+    const meshB = isPair ? orientMeshForExport(meshBIn, p) : null;
+    const dt = normalizeDesignType(p.designType);
+    const spec = DESIGN_SPECS[dt];
+    const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
+    const sp = resolveSlicerExportParams(p);
+
+    const includeOrca = sp.profile === 'anycubic' || sp.profile === 'all_profiles';
+    const includePrusa = sp.profile === 'prusa' || sp.profile === 'all_profiles';
+    const hasConfig = includeOrca || includePrusa;
+
     const contentTypesXml =
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
       '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
       '  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n' +
+      (hasConfig ? '  <Default Extension="config" ContentType="application/octet-stream"/>\n' : '') +
       '</Types>\n';
 
     const relsXml =
@@ -2074,71 +2592,98 @@ function createBionicMeshCore() {
       '  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n' +
       '</Relationships>\n';
 
-    const bf = Math.round(Number(p.BFlange) || Math.max(40, Math.round(Math.max(42, p.B + 12))));
-    const dt = normalizeDesignType(p.designType);
-    const metaTitles = {
-      bionic_sym: 'Bionischer Regalhalter Symmetrisch v3.9 Paar L+R (',
-      compact: 'Kompakt-Regalhalter v3.9 Paar L+R (',
-      topology: 'Topologie-Regalhalter v3.9 Paar L+R (',
-      genarch: 'X-Bogen-Regalhalter v3.9 Paar L+R (',
-      brace: 'Streben-Regalhalter v3.9 Paar L+R (',
-      truss: 'Fachwerk-Regalhalter v3.9 Paar L+R (',
-      tough: 'Schwerlast-Winkel H v3.9 Paar L+R (',
-      ttruss: 'T-Profil-Fachwerk I v3.9 Paar L+R (',
-      bionic: 'Bionischer Regalhalter v3.9 Paar L+R ('
-    };
-    const objBases = {
-      bionic_sym: 'Bionik_Sym_Regalhalter',
-      compact: 'Kompakt_Regalhalter',
-      topology: 'Topologie_Regalhalter',
-      genarch: 'XBogen_Regalhalter',
-      brace: 'Streben_Regalhalter',
-      truss: 'Fachwerk_Regalhalter',
-      tough: 'Schwerlast_Winkel_H',
-      ttruss: 'TProfil_Fachwerk_I',
-      bionic: 'Bionik_Regalhalter'
-    };
-    const metaTitle = metaTitles[dt] + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)';
-    const objBase = objBases[dt];
-    const expMode = (p && (p.exportOrient === 'upright' || p.exportOrient === 'tilted45')) ? p.exportOrient : 'flat';
-    const fiberAdvice = expMode === 'tilted45'
-      ? '45-deg tilted pose: layers cut diagonally across corner; zero 90-deg delamination plane; enable tree support build-plate only.'
-      : (expMode === 'upright'
-        ? 'Upright Z-layer pose: planar wall back; use 5-6 walls, +5-10C nozzle temp, max 25-30% fan, +-45 deg Gyroid for Z-layer adhesion.'
-        : 'Side-lying X/Y pose: optimal continuous tensile loops along struts and flanges; build-plate tree support recommended.');
-    const parts = [];
-    parts.push(
+    const metaTitle = isPair
+      ? (spec.pairTitlePrefix + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)')
+      : (spec.titlePrefix + (p.mirrorZ ? 'R' : 'L') + ' (' + Math.round(p.L) + 'x' + Math.round(p.H) + 'x' + bf + 'mm)');
+
+    const parts = [
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
-      '  <metadata name="Title">' + metaTitle + '</metadata>\n' +
-      '  <metadata name="PrintOrientation">' + expMode + '</metadata>\n' +
-      '  <metadata name="FiberDirectionAdvice">' + fiberAdvice + '</metadata>\n' +
+      '  <metadata name="Title">' + escapeXmlAttr(metaTitle) + '</metadata>\n' +
+      '  <metadata name="Application">Bionic Shelf Bracket Studio v3.10</metadata>\n' +
+      '  <metadata name="SlicerProfile">' + escapeXmlAttr(sp.profile) + '</metadata>\n' +
+      '  <metadata name="PrintOrientation">' + escapeXmlAttr(sp.orient) + '</metadata>\n' +
+      '  <metadata name="FiberDirectionAdvice">' + escapeXmlAttr(sp.fiberAdvice) + '</metadata>\n' +
+      '  <metadata name="RecommendedWalls">' + sp.wallLoops + '</metadata>\n' +
+      '  <metadata name="RecommendedInfillPct">' + sp.infillPct + '%</metadata>\n' +
+      '  <metadata name="RecommendedInfillPattern">' + escapeXmlAttr(sp.infillPattern) + '</metadata>\n' +
+      '  <metadata name="RecommendedLayerHeight">' + sp.layerHeight + 'mm</metadata>\n' +
+      '  <metadata name="RecommendedLineWidth">' + sp.lineWidth + 'mm</metadata>\n' +
+      '  <metadata name="RecommendedTopBottomLayers">' + sp.topBotLayers + '</metadata>\n' +
+      '  <metadata name="RecommendedSupport">' + (sp.enableSupport ? 'tree_build_plate_only' : 'none') + '</metadata>\n' +
+      '  <metadata name="MaterialSafetyNote">' + escapeXmlAttr(sp.materialNote) + '</metadata>\n' +
+      (sp.profile === 'cura'
+        ? ('  <metadata name="Description">' + escapeXmlAttr(sp.wallLoops + ' walls, ' + sp.infillPct + '% ' + sp.infillPattern + ', ' + sp.layerHeight + 'mm layer height, ' + (sp.enableSupport ? 'Tree support (build plate only)' : 'Support-free') + '. ' + sp.materialNote) + '</metadata>\n')
+        : '') +
       '  <resources>\n'
-    );
+    ];
 
-    append3mfObjectXml(parts, 1, objBase + '_Links', meshL);
-    append3mfObjectXml(parts, 2, objBase + '_Rechts', meshR);
+    const objectsMeta = [];
+    if (isPair) {
+      const nameL = spec.objBase + '_Links';
+      const nameR = spec.objBase + '_Rechts';
+      append3mfObjectXml(parts, 1, nameL, meshA);
+      append3mfObjectXml(parts, 2, nameR, meshB);
+      objectsMeta.push({ id: 1, name: nameL }, { id: 2, name: nameR });
+      const isZBedRot = sp.orient === 'upright' || sp.orient === 'tilted45';
+      const pairTransform = isZBedRot
+        ? ('1 0 0 0 1 0 0 0 1 ' + Math.round(bf + 18) + ' 0 0')
+        : ('1 0 0 0 1 0 0 0 1 0 ' + Math.round((Number(p.H) || 180) + 18) + ' 0');
+      parts.push(
+        '  </resources>\n' +
+        '  <build>\n' +
+        '    <item objectid="1"/>\n' +
+        '    <item objectid="2" transform="' + pairTransform + '"/>\n' +
+        '  </build>\n' +
+        '</model>\n'
+      );
+    } else {
+      const nameSingle = spec.objBase + (p.mirrorZ ? '_Rechts' : '_Links');
+      append3mfObjectXml(parts, 1, nameSingle, meshA);
+      objectsMeta.push({ id: 1, name: nameSingle });
+      parts.push(
+        '  </resources>\n' +
+        '  <build>\n' +
+        '    <item objectid="1"/>\n' +
+        '  </build>\n' +
+        '</model>\n'
+      );
+    }
 
-    // Side-by-side placement flat on build plate (z = 0)
-    const isZBedRot = expMode === 'upright' || expMode === 'tilted45';
-    const pairTransform = isZBedRot
-      ? ('1 0 0 0 1 0 0 0 1 ' + Math.round(bf + 18) + ' 0 0')
-      : ('1 0 0 0 1 0 0 0 1 0 ' + Math.round((Number(p.H) || 180) + 18) + ' 0');
-
-    parts.push(
-      '  </resources>\n' +
-      '  <build>\n' +
-      '    <item objectid="1"/>\n' +
-      '    <item objectid="2" transform="' + pairTransform + '"/>\n' +
-      '  </build>\n' +
-      '</model>\n'
-    );
-
-    return buildZipStoreBuffer([
+    const entries = [
       { name: '[Content_Types].xml', data: contentTypesXml },
       { name: '_rels/.rels', data: relsXml },
       { name: '3D/3dmodel.model', data: parts.join('') }
-    ]);
+    ];
+    if (includeOrca) {
+      entries.push({ name: 'Metadata/project_settings.config', data: buildOrcaProjectSettingsJson(sp) });
+      entries.push({ name: 'Metadata/model_settings.config', data: buildOrcaModelSettingsXml(objectsMeta, sp) });
+    }
+    if (includePrusa) {
+      entries.push({ name: 'Metadata/Slic3r_PE.config', data: buildPrusaConfigIni(sp) });
+      entries.push({ name: 'Metadata/Slic3r_PE_model.config', data: buildPrusaModelConfigXml(objectsMeta, sp) });
+    }
+    return entries;
+  }
+
+  /** @param {MeshResult} meshIn @param {BracketParams} p @returns {ArrayBuffer} */
+  function build3mfBuffer(meshIn, p) {
+    return buildZipStoreBuffer(build3mfEntries(meshIn, null, p));
+  }
+
+  /** @param {MeshResult} meshLIn @param {MeshResult} meshRIn @param {BracketParams} p @returns {ArrayBuffer} */
+  function build3mfPairBuffer(meshLIn, meshRIn, p) {
+    return buildZipStoreBuffer(build3mfEntries(meshLIn, meshRIn, p));
+  }
+
+  /** @param {MeshResult} meshIn @param {BracketParams} p @returns {Promise<ArrayBuffer>} */
+  async function build3mfBufferAsync(meshIn, p) {
+    return buildZipBufferAsync(build3mfEntries(meshIn, null, p));
+  }
+
+  /** @param {MeshResult} meshLIn @param {MeshResult} meshRIn @param {BracketParams} p @returns {Promise<ArrayBuffer>} */
+  async function build3mfPairBufferAsync(meshLIn, meshRIn, p) {
+    return buildZipBufferAsync(build3mfEntries(meshLIn, meshRIn, p));
   }
 
   function buildStlPairZipBuffer(meshL, meshR, p, baseName) {
@@ -2463,22 +3008,7 @@ function createBionicMeshCore() {
 
     const L0 = clamp(Number(p.L), 100, 600, 300);
     const dtFem = normalizeDesignType(p.designType);
-    const isTopo = dtFem === 'topology';
-    const isCompact = dtFem === 'compact';
-    const isGenArch = dtFem === 'genarch';
-    const isBrace = dtFem === 'brace';
-    const isTruss = dtFem === 'truss';
-    const isTough = dtFem === 'tough';
-    const isTTruss = dtFem === 'ttruss';
-    const defHFem = isCompact || isBrace || isTough
-      ? L0
-      : (isTopo
-        ? Math.round(L0 * 0.75)
-        : (isGenArch
-          ? Math.round(L0 * (128.0 / 105.0))
-          : (isTruss
-            ? Math.round(L0 * (175.5 / 170.0))
-            : (isTTruss ? Math.round(L0 * (193.56 / 240.0)) : 205))));
+    const defHFem = DESIGN_SPECS[dtFem].defaultH(L0);
     const H0 = clamp(Number(p.H), 80, 620, defHFem);
     const B0 = clamp(Number(p.B), 16, 60, 30);
     const BF0 = clamp(Number(p.BFlange) || Math.max(42, Math.round(Math.max(42, B0 + 12))), 24, 72, 42);
@@ -3191,8 +3721,13 @@ function createBionicMeshCore() {
 
   return {
     MAX_VOXELS: MAX_VOXELS,
+    DESIGN_IDS: DESIGN_IDS,
+    DESIGN_SPECS: DESIGN_SPECS,
+    SLICER_PROFILE_IDS: SLICER_PROFILE_IDS,
     INFILL_PATTERNS: INFILL_PATTERNS,
+    normalizeDesignType: normalizeDesignType,
     resolveInfillSpec: resolveInfillSpec,
+    resolveSlicerExportParams: resolveSlicerExportParams,
     computeThermalMaterialState: computeThermalMaterialState,
     getBracketHoleLayout: getBracketHoleLayout,
     orientMeshForExport: orientMeshForExport,
@@ -3200,10 +3735,14 @@ function createBionicMeshCore() {
     mirrorMeshZ: mirrorMeshZ,
     solveBracketFEM: solveBracketFEM,
     buildBinaryStlBuffer: buildBinaryStlBuffer,
+    build3mfEntries: build3mfEntries,
     build3mfBuffer: build3mfBuffer,
     build3mfPairBuffer: build3mfPairBuffer,
+    build3mfBufferAsync: build3mfBufferAsync,
+    build3mfPairBufferAsync: build3mfPairBufferAsync,
     buildStlPairZipBuffer: buildStlPairZipBuffer,
-    buildZipStoreBuffer: buildZipStoreBuffer
+    buildZipStoreBuffer: buildZipStoreBuffer,
+    buildZipBufferAsync: buildZipBufferAsync
   };
 }
 

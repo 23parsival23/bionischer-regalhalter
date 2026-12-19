@@ -556,23 +556,260 @@ fn write_3mf_object<W: Write>(
     Ok(())
 }
 
+struct ResolvedSlicerExport {
+    profile: &'static str,
+    orient: &'static str,
+    wall_loops: u32,
+    infill_pct: u32,
+    infill_pattern: &'static str,
+    orca_infill_pattern: &'static str,
+    prusa_infill_pattern: &'static str,
+    layer_height: f64,
+    line_width: f64,
+    top_bot_layers: u32,
+    enable_support: bool,
+    fiber_advice: &'static str,
+    material_note: &'static str,
+}
+
+fn map_infill_patterns(raw: Option<&str>) -> (&'static str, &'static str, &'static str) {
+    match raw.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("cubic") => ("cubic", "cubic", "cubic"),
+        Some("adaptive_cubic") => ("adaptive_cubic", "adaptivecubic", "adaptivecubic"),
+        Some("triangles") => ("triangles", "triangles", "triangles"),
+        Some("tri_hexagon") => ("tri_hexagon", "tri-hexagon", "trihexagon"),
+        Some("grid") => ("grid", "grid", "grid"),
+        Some("honeycomb") => ("honeycomb", "honeycomb", "honeycomb"),
+        Some("honeycomb3d") => ("honeycomb3d", "3dhoneycomb", "3dhoneycomb"),
+        Some("rectilinear") => ("rectilinear", "rectilinear", "rectilinear"),
+        Some("concentric") => ("concentric", "concentric", "concentric"),
+        Some("cross") => ("cross", "crosshatch", "gyroid"),
+        Some("lightning") => ("lightning", "lightning", "lightning"),
+        _ => ("gyroid", "gyroid", "gyroid"),
+    }
+}
+
+fn resolve_slicer_export(p: &BracketParams) -> ResolvedSlicerExport {
+    let profile = match p.slicer_profile.trim().to_ascii_lowercase().as_str() {
+        "anycubic" => "anycubic",
+        "prusa" => "prusa",
+        "cura" => "cura",
+        "all_profiles" => "all_profiles",
+        _ => "universal",
+    };
+    let orient = if p.is_export_tilted45() {
+        "tilted45"
+    } else if p.is_export_upright() {
+        "upright"
+    } else {
+        "flat"
+    };
+    let wall_loops = p.slicer_walls.unwrap_or(4).clamp(2, 10);
+    let infill_pct = p.slicer_infill_pct.unwrap_or(35).min(100);
+    let (infill_pattern, orca_infill_pattern, prusa_infill_pattern) =
+        map_infill_patterns(p.slicer_infill_pattern.as_deref());
+    let layer_height = p
+        .slicer_layer_height_mm
+        .filter(|v| v.is_finite())
+        .map(|v| (v.clamp(0.08, 0.40) * 100.0).round() / 100.0)
+        .unwrap_or(0.20);
+    let line_width = p
+        .slicer_line_width_mm
+        .filter(|v| v.is_finite())
+        .map(|v| (v.clamp(0.30, 1.20) * 100.0).round() / 100.0)
+        .unwrap_or(0.42);
+    let top_bot_layers = p.slicer_top_bot_layers.unwrap_or(5).clamp(2, 12);
+    let enable_support = if orient == "tilted45" || orient == "upright" {
+        true
+    } else {
+        !p.is_support_free_flat()
+    };
+    let fiber_advice = match orient {
+        "tilted45" => "45-deg tilted pose: layers cut diagonally across corner; zero 90-deg delamination plane; enable tree support build-plate only.",
+        "upright" => "Upright Z-layer pose: planar wall back; use 5-6 walls, +5-10C nozzle temp, max 25-30% fan, +-45 deg Gyroid for Z-layer adhesion.",
+        _ if enable_support => "Side-lying X/Y pose: optimal continuous tensile loops along struts and flanges; build-plate tree support recommended.",
+        _ => "Side-lying X/Y pose: optimal continuous tensile loops; prints virtually support-free.",
+    };
+    ResolvedSlicerExport {
+        profile,
+        orient,
+        wall_loops,
+        infill_pct,
+        infill_pattern,
+        orca_infill_pattern,
+        prusa_infill_pattern,
+        layer_height,
+        line_width,
+        top_bot_layers,
+        enable_support,
+        fiber_advice,
+        material_note: "Verify filament temperatures, nozzle type (hardened for CF), and cooling in your slicer before printing. Recommended: PETG, PETG-CF, or ASA.",
+    }
+}
+
+fn build_orca_project_settings_json(sp: &ResolvedSlicerExport) -> Vec<u8> {
+    let val = serde_json::json!({
+        "from": "project",
+        "wall_loops": sp.wall_loops.to_string(),
+        "sparse_infill_density": format!("{}%", sp.infill_pct),
+        "sparse_infill_pattern": sp.orca_infill_pattern,
+        "layer_height": format!("{}", sp.layer_height),
+        "initial_layer_print_height": format!("{}", sp.layer_height),
+        "line_width": format!("{}", sp.line_width),
+        "top_shell_layers": sp.top_bot_layers.to_string(),
+        "bottom_shell_layers": sp.top_bot_layers.to_string(),
+        "enable_support": if sp.enable_support { "1" } else { "0" },
+        "support_type": "tree(auto)",
+        "support_on_build_plate_only": "1"
+    });
+    let mut s = serde_json::to_string_pretty(&val).unwrap_or_else(|_| "{}".to_string());
+    s.push('\n');
+    s.into_bytes()
+}
+
+fn build_orca_model_settings_xml(
+    objects: &[(u32, &str, &Mesh3D, Option<String>)],
+    sp: &ResolvedSlicerExport,
+) -> Vec<u8> {
+    let mut s = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<config>\n");
+    for (id, name, _, _) in objects {
+        s.push_str(&format!(
+            "  <object id=\"{id}\">\n\
+             \x20   <metadata key=\"name\" value=\"{name_esc}\"/>\n\
+             \x20   <metadata key=\"extruder\" value=\"1\"/>\n\
+             \x20   <metadata key=\"wall_loops\" value=\"{walls}\"/>\n\
+             \x20   <metadata key=\"sparse_infill_density\" value=\"{infill}%\"/>\n\
+             \x20   <metadata key=\"sparse_infill_pattern\" value=\"{pat}\"/>\n\
+             \x20   <metadata key=\"layer_height\" value=\"{lh}\"/>\n\
+             \x20   <metadata key=\"line_width\" value=\"{lw}\"/>\n\
+             \x20   <metadata key=\"top_shell_layers\" value=\"{tb}\"/>\n\
+             \x20   <metadata key=\"bottom_shell_layers\" value=\"{tb}\"/>\n\
+             \x20   <metadata key=\"enable_support\" value=\"{sup}\"/>\n\
+             \x20   <metadata key=\"support_type\" value=\"tree(auto)\"/>\n\
+             \x20   <metadata key=\"support_on_build_plate_only\" value=\"1\"/>\n\
+             \x20 </object>\n",
+            id = id,
+            name_esc = escape_xml(name),
+            walls = sp.wall_loops,
+            infill = sp.infill_pct,
+            pat = escape_xml(sp.orca_infill_pattern),
+            lh = sp.layer_height,
+            lw = sp.line_width,
+            tb = sp.top_bot_layers,
+            sup = if sp.enable_support { "1" } else { "0" },
+        ));
+    }
+    s.push_str("</config>\n");
+    s.into_bytes()
+}
+
+fn build_prusa_config_ini(sp: &ResolvedSlicerExport) -> Vec<u8> {
+    format!(
+        "; generated by Bionic Shelf Bracket Studio (neutral process recommendations only)\n\
+         ; {note}\n\
+         perimeters = {walls}\n\
+         fill_density = {infill}%\n\
+         fill_pattern = {pat}\n\
+         layer_height = {lh}\n\
+         first_layer_height = {lh}\n\
+         extrusion_width = {lw}\n\
+         top_solid_layers = {tb}\n\
+         bottom_solid_layers = {tb}\n\
+         support_material = {sup}\n\
+         support_material_buildplate_only = 1\n\
+         support_material_style = organic\n",
+        note = sp.material_note,
+        walls = sp.wall_loops,
+        infill = sp.infill_pct,
+        pat = sp.prusa_infill_pattern,
+        lh = sp.layer_height,
+        lw = sp.line_width,
+        tb = sp.top_bot_layers,
+        sup = if sp.enable_support { "1" } else { "0" },
+    )
+    .into_bytes()
+}
+
+fn build_prusa_model_config_xml(
+    objects: &[(u32, &str, &Mesh3D, Option<String>)],
+    sp: &ResolvedSlicerExport,
+) -> Vec<u8> {
+    let mut s = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<config>\n");
+    for (id, name, _, _) in objects {
+        s.push_str(&format!(
+            "  <object id=\"{id}\" instances_count=\"1\">\n\
+             \x20   <metadata type=\"object\" key=\"name\" value=\"{name_esc}\"/>\n\
+             \x20   <metadata type=\"object\" key=\"perimeters\" value=\"{walls}\"/>\n\
+             \x20   <metadata type=\"object\" key=\"fill_density\" value=\"{infill}%\"/>\n\
+             \x20   <metadata type=\"object\" key=\"fill_pattern\" value=\"{pat}\"/>\n\
+             \x20   <metadata type=\"object\" key=\"layer_height\" value=\"{lh}\"/>\n\
+             \x20   <metadata type=\"object\" key=\"extrusion_width\" value=\"{lw}\"/>\n\
+             \x20   <metadata type=\"object\" key=\"top_solid_layers\" value=\"{tb}\"/>\n\
+             \x20   <metadata type=\"object\" key=\"bottom_solid_layers\" value=\"{tb}\"/>\n\
+             \x20   <metadata type=\"object\" key=\"support_material\" value=\"{sup}\"/>\n\
+             \x20   <metadata type=\"object\" key=\"support_material_buildplate_only\" value=\"1\"/>\n\
+             \x20 </object>\n",
+            id = id,
+            name_esc = escape_xml(name),
+            walls = sp.wall_loops,
+            infill = sp.infill_pct,
+            pat = escape_xml(sp.prusa_infill_pattern),
+            lh = sp.layer_height,
+            lw = sp.line_width,
+            tb = sp.top_bot_layers,
+            sup = if sp.enable_support { "1" } else { "0" },
+        ));
+    }
+    s.push_str("</config>\n");
+    s.into_bytes()
+}
+
 fn write_3mf_with_objects(
     path: &Path,
     title: &str,
-    print_orient: &str,
-    fiber_advice: &str,
+    sp: &ResolvedSlicerExport,
     objects: &[(u32, &str, &Mesh3D, Option<String>)],
 ) -> Result<u64, String> {
-    let content_types = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
-<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n\
-  <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n\
-  <Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>\n\
-</Types>\n";
+    let include_orca = sp.profile == "anycubic" || sp.profile == "all_profiles";
+    let include_prusa = sp.profile == "prusa" || sp.profile == "all_profiles";
+    let has_config = include_orca || include_prusa;
+
+    let content_types = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+         <Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n\
+         \x20 <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n\
+         \x20 <Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>\n\
+         {}</Types>\n",
+        if has_config {
+            "  <Default Extension=\"config\" ContentType=\"application/octet-stream\"/>\n"
+        } else {
+            ""
+        }
+    );
 
     let rels = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
 <Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n\
   <Relationship Target=\"/3D/3dmodel.model\" Id=\"rel0\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/>\n\
 </Relationships>\n";
+
+    let cura_desc = if sp.profile == "cura" {
+        let desc = format!(
+            "{} walls, {}% {}, {}mm layer height, {}. {}",
+            sp.wall_loops,
+            sp.infill_pct,
+            sp.infill_pattern,
+            sp.layer_height,
+            if sp.enable_support {
+                "Tree support (build plate only)"
+            } else {
+                "Support-free"
+            },
+            sp.material_note
+        );
+        format!("  <metadata name=\"Description\">{}</metadata>\n", escape_xml(&desc))
+    } else {
+        String::new()
+    };
 
     let mut model_buf: Vec<u8> = Vec::with_capacity(262_144);
     writeln!(
@@ -580,12 +817,36 @@ fn write_3mf_with_objects(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
          <model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\">\n\
          \x20 <metadata name=\"Title\">{}</metadata>\n\
+         \x20 <metadata name=\"Application\">Bionic Shelf Bracket Studio v3.10</metadata>\n\
+         \x20 <metadata name=\"SlicerProfile\">{}</metadata>\n\
          \x20 <metadata name=\"PrintOrientation\">{}</metadata>\n\
          \x20 <metadata name=\"FiberDirectionAdvice\">{}</metadata>\n\
-         \x20 <resources>",
+         \x20 <metadata name=\"RecommendedWalls\">{}</metadata>\n\
+         \x20 <metadata name=\"RecommendedInfillPct\">{}%</metadata>\n\
+         \x20 <metadata name=\"RecommendedInfillPattern\">{}</metadata>\n\
+         \x20 <metadata name=\"RecommendedLayerHeight\">{}mm</metadata>\n\
+         \x20 <metadata name=\"RecommendedLineWidth\">{}mm</metadata>\n\
+         \x20 <metadata name=\"RecommendedTopBottomLayers\">{}</metadata>\n\
+         \x20 <metadata name=\"RecommendedSupport\">{}</metadata>\n\
+         \x20 <metadata name=\"MaterialSafetyNote\">{}</metadata>\n\
+         {}\x20 <resources>",
         escape_xml(title),
-        escape_xml(print_orient),
-        escape_xml(fiber_advice)
+        escape_xml(sp.profile),
+        escape_xml(sp.orient),
+        escape_xml(sp.fiber_advice),
+        sp.wall_loops,
+        sp.infill_pct,
+        escape_xml(sp.infill_pattern),
+        sp.layer_height,
+        sp.line_width,
+        sp.top_bot_layers,
+        if sp.enable_support {
+            "tree_build_plate_only"
+        } else {
+            "none"
+        },
+        escape_xml(sp.material_note),
+        cura_desc
     )
     .map_err(|e| e.to_string())?;
 
@@ -604,42 +865,50 @@ fn write_3mf_with_objects(
     }
     writeln!(model_buf, "  </build>\n</model>").map_err(|e| e.to_string())?;
 
-    write_zip_deflate(
-        path,
-        &[
-            ("[Content_Types].xml", content_types),
-            ("_rels/.rels", rels),
-            ("3D/3dmodel.model", &model_buf),
-        ],
-    )
-}
-
-fn orient_metadata(p: &BracketParams) -> (&'static str, &'static str) {
-    if p.is_export_tilted45() {
-        (
-            "tilted45",
-            "45-deg tilted pose: layers cut diagonally across corner; zero 90-deg delamination plane; enable tree support build-plate only.",
-        )
-    } else if p.is_export_upright() {
-        (
-            "upright",
-            "Upright Z-layer pose: planar wall back; use 5-6 walls, +5-10C nozzle temp, max 25-30% fan, +-45 deg Gyroid for Z-layer adhesion.",
-        )
+    let mut entries: Vec<(&str, &[u8])> = vec![
+        ("[Content_Types].xml", content_types.as_bytes()),
+        ("_rels/.rels", rels),
+        ("3D/3dmodel.model", &model_buf),
+    ];
+    let orca_proj = if include_orca {
+        Some(build_orca_project_settings_json(sp))
     } else {
-        (
-            "flat",
-            "Side-lying X/Y pose: optimal continuous tensile loops along struts and flanges; build-plate tree support recommended.",
-        )
+        None
+    };
+    let orca_model = if include_orca {
+        Some(build_orca_model_settings_xml(objects, sp))
+    } else {
+        None
+    };
+    let prusa_ini = if include_prusa {
+        Some(build_prusa_config_ini(sp))
+    } else {
+        None
+    };
+    let prusa_model = if include_prusa {
+        Some(build_prusa_model_config_xml(objects, sp))
+    } else {
+        None
+    };
+    if let (Some(pj), Some(pm)) = (orca_proj.as_deref(), orca_model.as_deref()) {
+        entries.push(("Metadata/project_settings.config", pj));
+        entries.push(("Metadata/model_settings.config", pm));
     }
+    if let (Some(pi), Some(pm)) = (prusa_ini.as_deref(), prusa_model.as_deref()) {
+        entries.push(("Metadata/Slic3r_PE.config", pi));
+        entries.push(("Metadata/Slic3r_PE_model.config", pm));
+    }
+
+    write_zip_deflate(path, &entries)
 }
 
 pub fn write_3mf(path: &Path, mesh_in: &Mesh3D, p: &BracketParams) -> Result<u64, String> {
     let mesh = orient_mesh_for_export(mesh_in, p);
     let side = if p.mirror_z { "R" } else { "L" };
     let (prefix, obj_base) = design_labels(p);
-    let (exp_mode, fiber_advice) = orient_metadata(p);
+    let sp = resolve_slicer_export(p);
     let title = format!(
-        "{} v3.8 {} ({:.0}x{:.0}x{:.0}mm)",
+        "{} v3.10 {} ({:.0}x{:.0}x{:.0}mm)",
         prefix, side, p.l, p.h, p.b_flange
     );
     let obj_name = format!(
@@ -647,13 +916,7 @@ pub fn write_3mf(path: &Path, mesh_in: &Mesh3D, p: &BracketParams) -> Result<u64
         obj_base,
         if p.mirror_z { "Rechts" } else { "Links" }
     );
-    write_3mf_with_objects(
-        path,
-        &title,
-        exp_mode,
-        fiber_advice,
-        &[(1, &obj_name, &mesh, None)],
-    )
+    write_3mf_with_objects(path, &title, &sp, &[(1, &obj_name, &mesh, None)])
 }
 
 pub fn write_3mf_pair(
@@ -665,9 +928,9 @@ pub fn write_3mf_pair(
     let mesh_l = orient_mesh_for_export(mesh_l_in, p);
     let mesh_r = orient_mesh_for_export(mesh_r_in, p);
     let (prefix, obj_base) = design_labels(p);
-    let (exp_mode, fiber_advice) = orient_metadata(p);
+    let sp = resolve_slicer_export(p);
     let title = format!(
-        "{} v3.8 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
+        "{} v3.10 Paar L+R ({:.0}x{:.0}x{:.0}mm)",
         prefix, p.l, p.h, p.b_flange
     );
     let name_l = format!("{obj_base}_Links");
@@ -680,8 +943,7 @@ pub fn write_3mf_pair(
     write_3mf_with_objects(
         path,
         &title,
-        exp_mode,
-        fiber_advice,
+        &sp,
         &[
             (1, &name_l, &mesh_l, None),
             (2, &name_r, &mesh_r, Some(tf_r)),
@@ -816,5 +1078,47 @@ mod tests {
         let p = BracketParams::default();
         let res = generate_mesh(p, 0.05, 1);
         assert!(res.is_err(), "step 0.05 must be rejected by guard");
+    }
+
+    #[test]
+    fn test_3mf_slicer_profiles() {
+        let mut p = BracketParams::default();
+        p.shelf_depth_mm = 150.0;
+        p.target_load_kg = 25.0;
+        p.design_type = "brace".to_string();
+        p.slicer_walls = Some(6);
+        p.slicer_infill_pct = Some(45);
+        p.slicer_infill_pattern = Some("cross".to_string());
+        p.slicer_layer_height_mm = Some(0.20);
+        p.slicer_line_width_mm = Some(0.42);
+        p.slicer_top_bot_layers = Some(5);
+        p.compute_adaptive();
+
+        let sp_flat = resolve_slicer_export(&p);
+        assert!(!sp_flat.enable_support, "brace flat should default to support-free");
+        assert_eq!(sp_flat.orca_infill_pattern, "crosshatch");
+        assert_eq!(sp_flat.prusa_infill_pattern, "gyroid");
+
+        let orca_json = String::from_utf8(build_orca_project_settings_json(&sp_flat)).unwrap();
+        assert!(serde_json::from_str::<serde_json::Value>(&orca_json).is_ok());
+        for forbidden in ["bed_temperature", "nozzle_temperature", "gcode", "machine_", "printable_area"] {
+            assert!(!orca_json.contains(forbidden), "forbidden override key {forbidden}");
+        }
+        let prusa_ini = String::from_utf8(build_prusa_config_ini(&sp_flat)).unwrap();
+        assert!(prusa_ini.contains("perimeters = 6"));
+        assert!(prusa_ini.contains("fill_density = 45%"));
+
+        let mesh = generate_mesh(p.clone(), 2.5, 2).expect("mesh generation should succeed");
+        let dir = std::env::temp_dir();
+        for prof in ["universal", "anycubic", "prusa", "cura", "all_profiles"] {
+            p.slicer_profile = prof.to_string();
+            let out = dir.join(format!("bionic_rust_prof_{prof}.3mf"));
+            let bytes = write_3mf(&out, &mesh, &p).expect("3mf profile write");
+            assert!(bytes > 1000, "3mf profile {prof} too small: {bytes}");
+            let mut hdr = [0_u8; 4];
+            File::open(&out).unwrap().read_exact(&mut hdr).unwrap();
+            assert_eq!(&hdr, b"PK\x03\x04");
+            let _ = std::fs::remove_file(&out);
+        }
     }
 }
