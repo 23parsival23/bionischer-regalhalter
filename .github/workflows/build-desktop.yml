@@ -59,7 +59,7 @@ jobs:
         run: python3 scripts/check-design-sync.py
 
       - name: TypeScript Syntax & Contract Check (pinned TypeScript 5.8.3)
-        run: npx --yes typescript@5.8.3 tsc -p tsconfig.check.json --noEmit
+        run: npx --yes --package=typescript@5.8.3 tsc -p tsconfig.check.json --noEmit
 
       - name: Verify Cargo dependency advisories (EU CRA Supply Chain)
         working-directory: src-tauri
