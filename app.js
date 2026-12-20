@@ -4257,7 +4257,7 @@
   // =========================================================================
   // 8. SECURE OPT-IN 1-CLICK UPDATER (DESKTOP TAURI ED25519 + PWA + STANDALONE)
   // =========================================================================
-  const APP_SEMVER = '3.10.1';
+  const APP_SEMVER = '3.10.2';
   const AUTO_UPDATE_KEY = 'bionik_auto_update_optin';
   const GITHUB_RELEASE_API = 'https://api.github.com/repos/23parsival23/bionischer-regalhalter/releases/latest';
   const RELEASES_LATEST_URL = 'https://github.com/23parsival23/bionischer-regalhalter/releases/latest';
