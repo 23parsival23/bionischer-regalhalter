@@ -7,5 +7,21 @@
 Thumbs.db
 desktop.ini
 src-tauri/target/
+src-tauri/dist/
 archive/local-references/
 STL Modelle und 3MF zum Release 3.9/
+
+# Secrets, private keys & local credentials (never commit)
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+
+# Logs, dependencies & local IDE configuration
+*.log
+node_modules/
+.vscode/
+.idea/
