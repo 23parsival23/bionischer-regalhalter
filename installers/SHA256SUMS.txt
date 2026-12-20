@@ -1,7 +1,0 @@
-d6e75fbe9c748f69a8d39f64f1255f148ff0276615078581edee0e585bee84a2  windows/Bionik-Regalhalter.Studio_3.8.2_x64-setup.exe
-f0d727e13adeeea7c2e2f68eeb62cbd1b1ee784459b45b546b4289122eb155e0  windows/Bionik-Regalhalter.Studio_3.8.2_x64_en-US.msi
-b29c871d9758f0001dfbf0ef5d2b2cd12ede5a330a1f90c0b583c1e68898a88f  linux/Bionik-Regalhalter.Studio-3.8.2-1.x86_64.rpm
-a99c15c7bcc7e8d63b71e595f982036d30cc318ea0377470decaef08e2440916  linux/Bionik-Regalhalter.Studio_3.8.2_amd64.AppImage
-d7fb2ee4c330e512b660c4c0e65d5eba785e15253cd880b63585e40ea66d4dc2  linux/Bionik-Regalhalter.Studio_3.8.2_amd64.deb
-b43afe6a70ce911e9d8ba9053da3fe5667cb0747d1458a041246610353d5d33f  macos/Bionik-Regalhalter.Studio_3.8.2_universal.dmg
-f7081595ba6a96fdcba8b5ed2db128fa9c9764a5d0a4ddc50f53ee2d18b1af67  macos/Bionik-Regalhalter.Studio_universal.app.tar.gz

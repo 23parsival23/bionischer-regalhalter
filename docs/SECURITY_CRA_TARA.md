@@ -130,7 +130,7 @@ flowchart LR
    - Pipeline-Integration ist in [`.github/workflows/build-desktop.yml`](../.github/workflows/build-desktop.yml) und [`docs/CODE_SIGNING_SETUP.md`](CODE_SIGNING_SETUP.md) vorbereitet (`✓`, fällt ohne hinterlegte Secrets sauber auf unsignierte Community-Builds zurück).
    - Windows: EV-/Authenticode-Zertifikat via `WINDOWS_CERT_PFX_BASE64` + `WINDOWS_CERT_PASSWORD` (bzw. Azure Trusted Signing) als Repository Secrets hinterlegen.
    - macOS: Apple Developer ID Application + Notarization (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` Secrets).
-   - Linux & Release-Assets: Automatischer Job `publish-checksums` erzeugt bei jedem `v*`-Tag-Release `SHA256SUMS.txt` (sowie [`installers/SHA256SUMS.txt`](../installers/SHA256SUMS.txt) im Repo `✓`).
+   - Linux & Release-Assets: Automatischer Job `publish-checksums` erzeugt bei jedem `v*`-Tag-Release `SHA256SUMS.txt` direkt auf GitHub Releases (`✓`).
 2. **Kontinuierliche Schwachstellenüberwachung:**
    - GitHub *Dependabot* (Cargo & GitHub Actions) + *Private Vulnerability Reporting* in den Repository-Einstellungen aktivieren.
    - CI-Workflow auf GitHub erfolgreich geprüft (`✓ cargo test`, `cargo audit`, `check-docs-sync.py`, `eu-cra-sbom` in Run `49141561282`).
