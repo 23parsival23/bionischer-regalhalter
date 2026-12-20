@@ -71,7 +71,7 @@
 
 ### Option 1 — Pre-Built Desktop Installers (Windows, Linux, macOS)
 
-Download the latest ready-to-run offline installers (**`v3.10.0`**) from **[GitHub Releases (`latest`)](https://github.com/23parsival23/bionischer-regalhalter/releases/latest)**:
+Download the latest ready-to-run offline installers (**`v3.10.1`**) from **[GitHub Releases (`latest`)](https://github.com/23parsival23/bionischer-regalhalter/releases/latest)**:
 
 - **Windows (`x64`):** `.exe` NSIS setup & `.msi` installer (`WebView2` built-in on Windows 10/11).
 - **Linux (`x64`):** `.deb`, `.rpm`, & portable `.AppImage`.
