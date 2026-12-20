@@ -35,6 +35,13 @@ Exported `.3mf` files now include a dedicated **3MF Slicer Profile** selector al
 - Added `scripts/check-design-sync.py` verifying consistency across `index.html`, `mesh-core.js`, `app.js`, `types.d.ts`, all 7 I18N languages, and Web Worker self-containment.
 - Added a pinned TypeScript check (`typescript@5.8.3`, no `@latest`) and `check-design-sync.py` to `.github/workflows/build-desktop.yml`.
 
+## Installation & Security Notice (Unsigned Builds)
+- **Windows SmartScreen:** Desktop installers are currently built unsigned in GitHub Actions. On first launch:
+  1. Verify the downloaded file's SHA-256 checksum against **`SHA256SUMS.txt`** from the release assets.
+  2. Click **More info** (*Weitere Informationen*) → **Run anyway** (*Trotzdem ausführen*).
+- **Microsoft Reputation Submission (Maintainer):** After publishing a release, the Windows `.exe` can be submitted free of charge as a software developer in the [Microsoft Security Intelligence Portal](https://www.microsoft.com/en-us/wdsi/filesubmission) (helps build reputation over time, though it does not replace a paid code-signing certificate).
+- **In-App Updater (`TAURI_UPDATER_PUBKEY`):** Using a free Ed25519 keypair stored in GitHub Secrets (`TAURI_SIGNING_PRIVATE_KEY` + `TAURI_SIGNING_PUBLIC_KEY`, optional `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) enables cryptographically verified **1-click in-app updates**. Note that this protects subsequent updates inside the app, not the initial SmartScreen warning during first installation.
+
 ## Compatibility & Scope Notes
 - **Desktop (Tauri) Native Export Parity:** Ported the exact same neutral multi-slicer `.3mf` profile generator (`universal`, `anycubic`, `prusa`, `cura`, `all_profiles`) into `src-tauri/src/bionic_core.rs` and `src-tauri/src/mesh_gen.rs` (compressed with existing `flate2` `DEFLATE` writer), and wired `app.js` to pass active FEM/slicer parameters to `export_bracket_file`.
 - **No Breaking Changes:** Existing `.json` project files load cleanly (defaulting `slicerProfile` to `universal` and `exportOrient` fallback to `upright`).

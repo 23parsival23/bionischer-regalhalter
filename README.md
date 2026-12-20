@@ -78,7 +78,12 @@ Download ready-to-run offline installers (`v3.8.2`) either directly from this re
 - **macOS (`Universal`):** [`installers/macos/`](installers/macos/) — `.dmg` (`4.78 MB`) & `.app.tar.gz` (`4.74 MB`, Apple Silicon + Intel).
 - **Checksums:** [`installers/SHA256SUMS.txt`](installers/SHA256SUMS.txt) (published both in-repo and on GitHub Releases).
 
-> **Note:** Desktop binaries are compiled in GitHub Actions and distributed unsigned; on first launch, macOS Gatekeeper / Windows SmartScreen may show a standard unsigned-publisher prompt. Verify SHA-256 checksums against `installers/SHA256SUMS.txt` and see [`docs/SECURITY_CRA_TARA.md`](docs/SECURITY_CRA_TARA.md).
+> **Note (Unsigned Builds / Windows SmartScreen):** Desktop binaries are compiled in GitHub Actions and distributed unsigned; on first launch, Windows SmartScreen / macOS Gatekeeper may show a standard unknown-publisher prompt.
+> 1. **Verify integrity:** Compare the downloaded file's SHA-256 hash against `SHA256SUMS.txt` on the [Releases page](https://github.com/23parsival23/bionischer-regalhalter/releases/latest) (or [`installers/SHA256SUMS.txt`](installers/SHA256SUMS.txt)).
+> 2. **Run on Windows:** Click **More info** (*Weitere Informationen*) → **Run anyway** (*Trotzdem ausführen*).
+> 3. **Maintainer note (Microsoft submission):** After each release, the `.exe` can optionally be submitted as a software developer via the free [Microsoft Security Intelligence Portal](https://www.microsoft.com/en-us/wdsi/filesubmission) to help build reputation (note: this does not replace a code-signing certificate).
+>
+> See [`docs/SECURITY_CRA_TARA.md`](docs/SECURITY_CRA_TARA.md) for full details.
 
 ### Option 2 — Web-App / Offline PWA (Zero Install)
 
@@ -133,6 +138,7 @@ To prevent documentation and screenshots from drifting behind UI or CAD changes:
 ## Security, EU CRA Compliance & TARA
 
 - **Zero Telemetry & Opt-In Update Check:** Strictly enforced CSP (`default-src 'none'; object-src 'none'; connect-src 'self' ipc: http://ipc.localhost https://api.github.com;`) with zero network activity until the user explicitly checks for updates or enables the startup opt-in toggle. Desktop in-place updates require compiled Ed25519 signature verification (`TAURI_UPDATER_PUBKEY`).
+  - **Signed In-App Updater Setup (Free Ed25519 Key):** The release workflow already supports free Tauri Ed25519 update signing via GitHub Secrets: `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PUBLIC_KEY` (mapped automatically to `TAURI_UPDATER_PUBKEY`), and optional `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Generate the keypair locally (`cargo tauri signer generate -w ~/.tauri/bionik.key`) and never commit the private key. This secures future **1-click in-app updates**, but does **not** remove the initial Windows SmartScreen prompt during first-time setup.
 - **Zero-CVE Pure-Rust 3MF Packaging (v3.7):** Replaced the external `zip` crate with an in-repo IEEE CRC-32 + `flate2` DEFLATE PKZIP writer to eliminate all upstream `zip` advisories; continuously audited via `cargo audit` + CycloneDX SBOM generation (`eu-cra-sbom` workflow artifact).
 - **Full Audit & Conformity Docs:**
   - **[`docs/SECURITY_CRA_TARA.md`](docs/SECURITY_CRA_TARA.md)** — Attack vector audit (`V01`–`V10`), EU Cyber Resilience Act (Regulation (EU) 2024/2847) Annex I Part I & II compliance matrix, SBOM, and ISO/SAE 21434 + STRIDE TARA (`T01`–`T09`).

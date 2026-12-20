@@ -62,4 +62,4 @@ Dieser Bericht fasst alle auf dem neuen Feature-Branch **`feat/v3.10-specs-3mf-t
 1. **Manueller Slicer-Check** im Anycubic Slicer (1–2 Minuten).
 2. **Optional (0 €):** Ed25519-Updater-Schlüsselpaar einmalig außerhalb des Repos erzeugen (`npx @tauri-apps/cli signer generate`) und in GitHub Secrets hinterlegen (siehe `docs/CODE_SIGNING_SETUP.md`).
 3. **Optionaler Folge-PR:** Dieselben `.3mf`-Slicer-Profile & `DEFLATE` auch im nativen Rust-Desktop-Export (`src-tauri/src/mesh_gen.rs`) nachziehen.
-4. **Repo-Synchronisation:** Nach dem Merge die lokale Kopie unter `C:\Users\ssoeh\.gemini\antigravity\projects\Bionischer-Regalhalter\repo` einmalig aktualisieren.
+4. **Repo-Synchronisation:** Nach dem Merge die lokale Projektkopie (`<local-project-dir>/repo`) einmalig aktualisieren.
