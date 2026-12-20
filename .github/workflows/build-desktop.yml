@@ -167,6 +167,14 @@ jobs:
             "TAURI_UPDATER_PUBKEY=$($env:UPDATER_PUB.Trim())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
             if (-not $cfgObj.ContainsKey('bundle')) { $cfgObj['bundle'] = @{} }
             $cfgObj['bundle']['createUpdaterArtifacts'] = $true
+            $cfgObj['plugins'] = @{
+              updater = @{
+                pubkey = $env:UPDATER_PUB.Trim()
+                endpoints = @(
+                  'https://github.com/23parsival23/bionischer-regalhalter/releases/latest/download/latest.json'
+                )
+              }
+            }
             $includeJson = 'true'
             Write-Host "Configured Ed25519 Tauri updater signing & latest.json generation."
           } else {
