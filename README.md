@@ -71,15 +71,15 @@
 
 ### Option 1 — Pre-Built Desktop Installers (Windows, Linux, macOS)
 
-Download ready-to-run offline installers (`v3.8.2`) either directly from this repository under **[`installers/`](installers/README.md)** or from **[GitHub Releases (`v3.8.2`)](https://github.com/23parsival23/bionischer-regalhalter/releases/tag/v3.8.2)**:
+Download the latest ready-to-run offline installers (**`v3.10.0`**) from **[GitHub Releases (`latest`)](https://github.com/23parsival23/bionischer-regalhalter/releases/latest)**:
 
-- **Windows (`x64`):** [`installers/windows/`](installers/windows/) — `.exe` NSIS setup (`2.07 MB`) & `.msi` installer (`3.09 MB`, `WebView2` built-in on Windows 10/11).
-- **Linux (`x64`):** [`installers/linux/`](installers/linux/) — `.deb` (`2.63 MB`), `.rpm` (`2.64 MB`), & portable `.AppImage` (`77.41 MB`).
-- **macOS (`Universal`):** [`installers/macos/`](installers/macos/) — `.dmg` (`4.78 MB`) & `.app.tar.gz` (`4.74 MB`, Apple Silicon + Intel).
-- **Checksums:** [`installers/SHA256SUMS.txt`](installers/SHA256SUMS.txt) (published both in-repo and on GitHub Releases).
+- **Windows (`x64`):** `.exe` NSIS setup & `.msi` installer (`WebView2` built-in on Windows 10/11).
+- **Linux (`x64`):** `.deb`, `.rpm`, & portable `.AppImage`.
+- **macOS (`Universal`):** `.dmg` & `.app.tar.gz` (Apple Silicon + Intel).
+- **Checksums:** `SHA256SUMS.txt` published alongside every release on GitHub Releases.
 
 > **Note (Unsigned Builds / Windows SmartScreen):** Desktop binaries are compiled in GitHub Actions and distributed unsigned; on first launch, Windows SmartScreen / macOS Gatekeeper may show a standard unknown-publisher prompt.
-> 1. **Verify integrity:** Compare the downloaded file's SHA-256 hash against `SHA256SUMS.txt` on the [Releases page](https://github.com/23parsival23/bionischer-regalhalter/releases/latest) (or [`installers/SHA256SUMS.txt`](installers/SHA256SUMS.txt)).
+> 1. **Verify integrity:** Compare the downloaded file's SHA-256 hash against `SHA256SUMS.txt` on the [Releases page](https://github.com/23parsival23/bionischer-regalhalter/releases/latest).
 > 2. **Run on Windows:** Click **More info** (*Weitere Informationen*) → **Run anyway** (*Trotzdem ausführen*).
 > 3. **Maintainer note (Microsoft submission):** After each release, the `.exe` can optionally be submitted as a software developer via the free [Microsoft Security Intelligence Portal](https://www.microsoft.com/en-us/wdsi/filesubmission) to help build reputation (note: this does not replace a code-signing certificate).
 >
@@ -109,11 +109,7 @@ cargo tauri build
 
 ```text
 ├── index.html / styles.css / app.js / mesh-core.js / sw.js   # Offline Web-App & PWA (Strict CSP)
-├── installers/
-│   ├── windows/         # v3.8.2 Windows x64 (.exe, .msi)
-│   ├── linux/           # v3.8.2 Linux x64 (.deb, .rpm, .AppImage)
-│   ├── macos/           # v3.8.2 macOS Universal (.dmg, .app.tar.gz)
-│   └── SHA256SUMS.txt   # SHA-256 verification hashes
+├── installers/          # Redirect notice to GitHub Releases (binaries are no longer committed to Git)
 ├── src-tauri/           # Native Tauri v2 + Multi-Threaded Rust Core
 ├── docs/                # EU CRA / TARA documentation & automated screenshots
 ├── scripts/             # CI consistency gate (check-docs-sync.py) & screenshot automation
