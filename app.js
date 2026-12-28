@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.10 • Offline PWA • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.10 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.11 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.11 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -266,8 +266,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.10 • Offline PWA • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.10 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.11 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.11 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -1230,8 +1230,8 @@
       slicerProfileNote: "Neutral process values only (walls, infill, support) — always verify filament temperature, nozzle & cooling in your slicer."
     },
     es: {
-      appBadge: "v3.10 • PWA Offline • 9 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.10 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.11 • PWA Offline • 9 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.11 Escritorio • Rust 3D • 3D-FEM",
       btnDrillSvg: "Plantilla 1:1 (.SVG)", btnSaveProj: "Guardar (.JSON)", btnLoadProj: "Cargar", btnResetProj: "Restaurar",
       lblScrewHead: "Cabeza de tornillo", optScrewCsk: "Avellanado 90° (DIN 7997)", optScrewFlat: "Arandela plana (DIN 9021)",
       lblExportOrient: "Orientación exportación", optExpFlat: "De lado (óptimo X/Y)", optExp45: "Diagonal 45° (Anti-Delaminación)", optExpUp: "Placa mural abajo (sin soporte)",
@@ -1278,8 +1278,8 @@
       slicerProfileNote: "Solo parámetros de proceso neutros (paredes, relleno, soporte) — revise temperatura y ventilación en el laminador."
     },
     fr: {
-      appBadge: "v3.10 • PWA Hors-ligne • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.10 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.11 • PWA Hors-ligne • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.11 Bureau • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarit 1:1 (.SVG)", btnSaveProj: "Enregistrer (.JSON)", btnLoadProj: "Charger", btnResetProj: "Réinitialiser",
       lblScrewHead: "Tête de vis", optScrewCsk: "Fraisée 90° (DIN 7997)", optScrewFlat: "Tête plate / Rondelle (DIN 9021)",
       lblExportOrient: "Orientation export STL/3MF", optExpFlat: "Sur le flanc (optimal X/Y)", optExp45: "Diagonale 45° (Anti-délaminage)", optExpUp: "Platine murale à plat",
@@ -1326,8 +1326,8 @@
       slicerProfileNote: "Paramètres de processus neutres uniquement (parois, remplissage, supports) — vérifiez température et refroidissement."
     },
     pt: {
-      appBadge: "v3.10 • PWA Offline • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.10 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.11 • PWA Offline • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.11 Desktop • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarito 1:1 (.SVG)", btnSaveProj: "Salvar (.JSON)", btnLoadProj: "Carregar", btnResetProj: "Reset",
       lblScrewHead: "Cabeça do parafuso", optScrewCsk: "Escareada 90° (DIN 7997)", optScrewFlat: "Arruela plana (DIN 9021)",
       lblExportOrient: "Orientação exportação", optExpFlat: "Deitado de lado (X/Y)", optExp45: "Diagonal 45° (Proteção fibra)", optExpUp: "Flange parede na mesa",
@@ -1374,8 +1374,8 @@
       slicerProfileNote: "Apenas valores de processo neutros (paredes, preenchimento, suporte) — confira temperatura e refrigeração no fatiador."
     },
     zh: {
-      appBadge: "v3.10 • 离线PWA • 9套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.10 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.11 • 离线PWA • 9套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.11 桌面版 • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 钻孔模板 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "导入", btnResetProj: "重置",
       lblScrewHead: "螺丝沉孔形式", optScrewCsk: "90° 沉头锥孔 (DIN 7997)", optScrewFlat: "平头/垫片平底孔 (DIN 9021)",
       lblExportOrient: "导出打印摆放方向", optExpFlat: "侧卧摆放 (X/Y最优强度)", optExp45: "45°斜立 (防层间断裂)", optExpUp: "墙板平贴热床 (免支撑)",
@@ -1422,8 +1422,8 @@
       slicerProfileNote: "仅包含中性工艺参数（壁厚、填充、支撑）— 请在切片器中核对材料温度、喷嘴与散热。"
     },
     ja: {
-      appBadge: "v3.10 • オフラインPWA • 9デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.10 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.11 • オフラインPWA • 9デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.11 デスクトップ • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 穴あけ型紙 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "読込", btnResetProj: "リセット",
       lblScrewHead: "ネジ頭形状", optScrewCsk: "皿ネジ90° (DIN 7997)", optScrewFlat: "平座金 / ナベ頭 (DIN 9021)",
       lblExportOrient: "エクスポート造形向き", optExpFlat: "横置き (X/Y最適強)", optExp45: "45°斜め (層間剥離防止)", optExpUp: "壁板を下にフラット (サポート不要)",
@@ -3056,7 +3056,7 @@
       singEl.classList.toggle('hidden', !showSing);
       if (showSing) singEl.textContent = tr('singTag') + ' (' + res.singularityRatio.toFixed(1) + '×)';
     }
-    if (deflEl) deflEl.textContent = 'Δ ' + res.tipDeflMm.toFixed(2) + ' mm';
+    if (deflEl) deflEl.textContent = 'Δ ' + res.tipDeflMm.toFixed(2) + ' mm' + (res.converged === false ? ' (⚠ PCG)' : '');
     if (strainEl) {
       const ep = pk.eps1Pct !== undefined ? pk.eps1Pct : 0.0;
       strainEl.textContent = 'ε₁ ' + ep.toFixed(2) + ' % / Bruch ' + (lim.epsBreakPct || 6.0).toFixed(1) + ' %';
@@ -3337,7 +3337,20 @@
     if (sl1SubEl) sl1SubEl.textContent = p.exportOrient === 'tilted45' ? tr('sl1Sub45') : (p.exportOrient === 'upright' ? tr('sl1SubUp') : tr('sl1Sub'));
     const tipKey = DESIGN_UI_KEYS[normalizeDesignType(p.designType)].tip;
     const fiberSuffix = p.exportOrient === 'tilted45' ? tr('fiberNote45') : (p.exportOrient === 'upright' ? tr('fiberNoteUp') : '');
-    document.getElementById('slicerAdviceText').textContent = tr(tipKey, { mat: sel.name }) + fiberSuffix;
+    const isBrittleOrCf = sel.id === 'pla' || sel.id === 'petgcf' || sel.id === 'pacf';
+    const isDeUi = currentLang === 'de';
+    let auditWarn = '';
+    if (p.exportOrient === 'upright' && (isBrittleOrCf || sel.sf < 2.0)) {
+      auditWarn += isDeUi
+        ? ' ⚠️ CAD-Hinweis (F-01): Hochkant-Druck legt Z-Layer quer zur Biegezugspannung (Delaminations-Risiko bei ' + sel.name + '/SF ' + sel.sf.toFixed(1) + ') — für hohe Lasten Seitenlage oder 45°-Diagonale wählen.'
+        : ' ⚠️ CAD Note (F-01): Upright pose places Z-layers perpendicular to peak bending tension (' + sel.name + '/SF ' + sel.sf.toFixed(1) + ') — prefer side-lying or 45° diagonal pose for heavy loads.';
+    }
+    if (p.screwHead === 'countersink' && isBrittleOrCf) {
+      auditWarn += isDeUi
+        ? ' ⚠️ Schrauben-Hinweis (F-03): 90°-Senkkopf (DIN 7997) wirkt in ' + sel.name + ' als Spreizkeil — DIN 9021 (Flachkopf + U-Scheibe) empfohlen. Dübelklasse/Wandbaustoff prüfen & Drehmoment begrenzen.'
+        : ' ⚠️ Fastener Note (F-03): 90° countersunk screw (DIN 7997) creates radial wedge stress in ' + sel.name + ' — DIN 9021 flat washer recommended. Verify wall substrate/anchors and limit torque.';
+    }
+    document.getElementById('slicerAdviceText').textContent = tr(tipKey, { mat: sel.name }) + fiberSuffix + auditWarn;
 
     const syncEl = document.getElementById('tableFemSyncBadge');
     if (syncEl) {
@@ -3692,7 +3705,7 @@
     out.push('  <rect x="0" y="0" width="' + svgW + '" height="' + svgH + '" fill="#ffffff"/>\n');
     out.push('  <g font-family="Arial, Helvetica, sans-serif" fill="#0f172a">\n');
     out.push('    <text x="' + padL + '" y="9" font-size="3.8" font-weight="bold">' +
-      (isDe ? 'Bionik-Regalhalter Studio v3.10 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.10 — 1:1 Wall Drilling Template') +
+      (isDe ? 'Bionik-Regalhalter Studio v3.11 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.11 — 1:1 Wall Drilling Template') +
       '</text>\n');
     out.push('    <text x="' + padL + '" y="14.5" font-size="3.1" fill="#475569">' +
       escapeXml(
@@ -4257,7 +4270,7 @@
   // =========================================================================
   // 8. SECURE OPT-IN 1-CLICK UPDATER (DESKTOP TAURI ED25519 + PWA + STANDALONE)
   // =========================================================================
-  const APP_SEMVER = '3.10.2';
+  const APP_SEMVER = '3.11.0';
   const AUTO_UPDATE_KEY = 'bionik_auto_update_optin';
   const GITHUB_RELEASE_API = 'https://api.github.com/repos/23parsival23/bionischer-regalhalter/releases/latest';
   const RELEASES_LATEST_URL = 'https://github.com/23parsival23/bionischer-regalhalter/releases/latest';

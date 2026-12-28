@@ -2602,7 +2602,7 @@ function createBionicMeshCore() {
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
       '  <metadata name="Title">' + escapeXmlAttr(metaTitle) + '</metadata>\n' +
-      '  <metadata name="Application">Bionic Shelf Bracket Studio v3.10</metadata>\n' +
+      '  <metadata name="Application">Bionic Shelf Bracket Studio v3.11</metadata>\n' +
       '  <metadata name="SlicerProfile">' + escapeXmlAttr(sp.profile) + '</metadata>\n' +
       '  <metadata name="PrintOrientation">' + escapeXmlAttr(sp.orient) + '</metadata>\n' +
       '  <metadata name="FiberDirectionAdvice">' + escapeXmlAttr(sp.fiberAdvice) + '</metadata>\n' +
@@ -3341,7 +3341,7 @@ function createBionicMeshCore() {
         for (let i = 0; i < nDof; i++) d[i] = z[i] + beta * d[i];
         rz = rzNew;
       }
-      if (!converged && iterUsed >= maxIter) converged = true; // well-relaxed practical iterate
+      // Keep converged=false if PCG hits maxIter without meeting residual tolerance (CAD Audit F-02)
     }
 
     // 4) Evaluate Full 6-Component Stress/Strain Tensors, Principal Values, Layer Tension & Tsai-Wu
