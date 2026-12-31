@@ -30,7 +30,7 @@ impl Drop for UpdateBusyGuard {
 }
 
 use serde::{Deserialize, Serialize};
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_updater::UpdaterExt;
 
@@ -384,6 +384,28 @@ pub fn run() {
         builder = builder.plugin(tauri_plugin_updater::Builder::new().pubkey(pk).build());
     }
     builder
+        .setup(|app| {
+            // One-time WebView cache reset on version bump to prevent stale SW/cache white screens
+            let cur_ver = app.package_info().version.to_string();
+            if let Ok(data_dir) = app.path().app_data_dir() {
+                let _ = std::fs::create_dir_all(&data_dir);
+                let marker = data_dir.join(".webview_cache_version");
+                let prev = std::fs::read_to_string(&marker).unwrap_or_default();
+                if prev.trim() != cur_ver {
+                    if let Some(win) = app.get_webview_window("main") {
+                        let _ = win.clear_all_browsing_data();
+                    }
+                    let _ = std::fs::write(&marker, cur_ver);
+                }
+            }
+            Ok(())
+        })
+        .on_window_event(|_window, event| {
+            // Ensure WebView2 child processes terminate cleanly so WiX .msi upgrades never hit file locks
+            if matches!(event, tauri::WindowEvent::Destroyed) {
+                std::process::exit(0);
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             get_app_info,
             export_bracket_file,
