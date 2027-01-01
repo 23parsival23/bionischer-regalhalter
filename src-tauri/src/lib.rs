@@ -377,6 +377,98 @@ async fn export_bracket_file(
     .map_err(|e| format!("Export worker failed: {e}"))?
 }
 
+#[tauri::command]
+async fn open_in_slicer(
+    params: BracketParams,
+    step_3d: f64,
+    base_name: String,
+) -> Result<String, String> {
+    let _busy = EXPORT_IN_PROGRESS
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .map_err(|_| "An export is already running.".to_string())
+        .map(|_| ExportBusyGuard)?;
+
+    let raw_stem: String = base_name
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
+        .take(80)
+        .collect();
+    let stem = if raw_stem.is_empty() {
+        "bionischer_regalhalter"
+    } else {
+        raw_stem.as_str()
+    };
+    let out_dir = std::env::temp_dir().join("bionik-regalhalter-slicer");
+    let _ = std::fs::create_dir_all(&out_dir);
+    let out_path = out_dir.join(format!("{stem}.3mf"));
+
+    let out_path_clone = out_path.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        let mut p = params;
+        p.compute_adaptive();
+        let mesh = generate_mesh(p.clone(), step_3d.clamp(0.45, 2.2), 10)?;
+        if p.side_mode == "pair" {
+            let mesh_r = mirror_mesh_z(&mesh, p.b_flange);
+            write_3mf_pair(&out_path_clone, &mesh, &mesh_r, &p)?;
+        } else {
+            write_3mf(&out_path_clone, &mesh, &p)?;
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|e| format!("Slicer export worker failed: {e}"))??;
+
+    // Try known safe slicer executables (fixed allowlist, no shell interpolation)
+    #[cfg(target_os = "windows")]
+    let candidates: &[&str] = &[
+        r"C:\Program Files\AnycubicSlicerNext\AnycubicSlicerNext.exe",
+        r"C:\Program Files\AnycubicSlicer\AnycubicSlicer.exe",
+        r"C:\Program Files\OrcaSlicer\orca-slicer.exe",
+        r"C:\Program Files\Bambu Studio\bambu-studio.exe",
+        r"C:\Program Files\Prusa3D\PrusaSlicer\prusa-slicer.exe",
+    ];
+    #[cfg(target_os = "macos")]
+    let candidates: &[&str] = &[
+        "/Applications/AnycubicSlicerNext.app/Contents/MacOS/AnycubicSlicerNext",
+        "/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer",
+        "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio",
+        "/Applications/PrusaSlicer.app/Contents/MacOS/PrusaSlicer",
+    ];
+    #[cfg(target_os = "linux")]
+    let candidates: &[&str] = &[
+        "/usr/bin/orca-slicer",
+        "/usr/bin/prusa-slicer",
+        "/usr/bin/bambu-studio",
+    ];
+
+    for exe in candidates {
+        if Path::new(exe).exists() {
+            let mut cmd = std::process::Command::new(exe);
+            cmd.arg(&out_path);
+            if cmd.spawn().is_ok() {
+                return Ok(format!("Opened in {}: {}", Path::new(exe).file_name().and_then(|s| s.to_str()).unwrap_or("Slicer"), out_path.display()));
+            }
+        }
+    }
+
+    // Fallback: OS file association
+    #[cfg(target_os = "windows")]
+    let opened = std::process::Command::new("cmd")
+        .args(["/C", "start", "", &out_path.display().to_string()])
+        .spawn()
+        .is_ok();
+    #[cfg(target_os = "macos")]
+    let opened = std::process::Command::new("open").arg(&out_path).spawn().is_ok();
+    #[cfg(target_os = "linux")]
+    let opened = std::process::Command::new("xdg-open").arg(&out_path).spawn().is_ok();
+
+    if opened {
+        Ok(format!("Opened via system default handler: {}", out_path.display()))
+    } else {
+        Ok(format!("Exported to {} (open manually in your slicer).", out_path.display()))
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
@@ -409,6 +501,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_app_info,
             export_bracket_file,
+            open_in_slicer,
             check_desktop_update,
             install_desktop_update
         ])

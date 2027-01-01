@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.12 • Offline PWA • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.12 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.13 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.13 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -266,8 +266,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.12 • Offline PWA • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.12 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.13 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.13 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -1230,8 +1230,8 @@
       slicerProfileNote: "Neutral process values only (walls, infill, support) — always verify filament temperature, nozzle & cooling in your slicer."
     },
     es: {
-      appBadge: "v3.12 • PWA Offline • 9 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.12 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.13 • PWA Offline • 9 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.13 Escritorio • Rust 3D • 3D-FEM",
       btnDrillSvg: "Plantilla 1:1 (.SVG)", btnSaveProj: "Guardar (.JSON)", btnLoadProj: "Cargar", btnResetProj: "Restaurar",
       lblScrewHead: "Cabeza de tornillo", optScrewCsk: "Avellanado 90° (DIN 7997)", optScrewFlat: "Arandela plana (DIN 9021)",
       lblExportOrient: "Orientación exportación", optExpFlat: "De lado (óptimo X/Y)", optExp45: "Diagonal 45° (Anti-Delaminación)", optExpUp: "Placa mural abajo (sin soporte)",
@@ -1278,8 +1278,8 @@
       slicerProfileNote: "Solo parámetros de proceso neutros (paredes, relleno, soporte) — revise temperatura y ventilación en el laminador."
     },
     fr: {
-      appBadge: "v3.12 • PWA Hors-ligne • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.12 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.13 • PWA Hors-ligne • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.13 Bureau • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarit 1:1 (.SVG)", btnSaveProj: "Enregistrer (.JSON)", btnLoadProj: "Charger", btnResetProj: "Réinitialiser",
       lblScrewHead: "Tête de vis", optScrewCsk: "Fraisée 90° (DIN 7997)", optScrewFlat: "Tête plate / Rondelle (DIN 9021)",
       lblExportOrient: "Orientation export STL/3MF", optExpFlat: "Sur le flanc (optimal X/Y)", optExp45: "Diagonale 45° (Anti-délaminage)", optExpUp: "Platine murale à plat",
@@ -1326,8 +1326,8 @@
       slicerProfileNote: "Paramètres de processus neutres uniquement (parois, remplissage, supports) — vérifiez température et refroidissement."
     },
     pt: {
-      appBadge: "v3.12 • PWA Offline • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.12 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.13 • PWA Offline • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.13 Desktop • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarito 1:1 (.SVG)", btnSaveProj: "Salvar (.JSON)", btnLoadProj: "Carregar", btnResetProj: "Reset",
       lblScrewHead: "Cabeça do parafuso", optScrewCsk: "Escareada 90° (DIN 7997)", optScrewFlat: "Arruela plana (DIN 9021)",
       lblExportOrient: "Orientação exportação", optExpFlat: "Deitado de lado (X/Y)", optExp45: "Diagonal 45° (Proteção fibra)", optExpUp: "Flange parede na mesa",
@@ -1374,8 +1374,8 @@
       slicerProfileNote: "Apenas valores de processo neutros (paredes, preenchimento, suporte) — confira temperatura e refrigeração no fatiador."
     },
     zh: {
-      appBadge: "v3.12 • 离线PWA • 9套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.12 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.13 • 离线PWA • 9套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.13 桌面版 • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 钻孔模板 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "导入", btnResetProj: "重置",
       lblScrewHead: "螺丝沉孔形式", optScrewCsk: "90° 沉头锥孔 (DIN 7997)", optScrewFlat: "平头/垫片平底孔 (DIN 9021)",
       lblExportOrient: "导出打印摆放方向", optExpFlat: "侧卧摆放 (X/Y最优强度)", optExp45: "45°斜立 (防层间断裂)", optExpUp: "墙板平贴热床 (免支撑)",
@@ -1422,8 +1422,8 @@
       slicerProfileNote: "仅包含中性工艺参数（壁厚、填充、支撑）— 请在切片器中核对材料温度、喷嘴与散热。"
     },
     ja: {
-      appBadge: "v3.12 • オフラインPWA • 9デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.12 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.13 • オフラインPWA • 9デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.13 デスクトップ • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 穴あけ型紙 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "読込", btnResetProj: "リセット",
       lblScrewHead: "ネジ頭形状", optScrewCsk: "皿ネジ90° (DIN 7997)", optScrewFlat: "平座金 / ナベ頭 (DIN 9021)",
       lblExportOrient: "エクスポート造形向き", optExpFlat: "横置き (X/Y最適強)", optExp45: "45°斜め (層間剥離防止)", optExpUp: "壁板を下にフラット (サポート不要)",
@@ -1672,13 +1672,16 @@
       topBotLayers: femOptsNow ? femOptsNow.topBotLayers : 5
     };
 
+    const rawSupMode = (document.getElementById('selSupportInterface') || {}).value;
+    const supportInterfaceMode = (rawSupMode === 'ironed_interface' || rawSupMode === 'petg_interface') ? rawSupMode : 'standard';
+
     return {
       shelfDepth, shelfLength, targetLoadKg, loadRaw, loadUnit, bracketCount,
       boardThick, boardRho, boardE, boardSigma, boardMatId, boardRgb: bmRef.rgb,
       boardMassKg, totalMassKg, boardSagMm, sigmaBoardMpa, clearSpanMm,
       L, H, B, BFlange, designType, sideMode, mirrorZ, offsetZ, TPlate, sizeScale, loadScale,
       forcePerBracketN, momentNm, distFactor, wallScrewD, shelfScrewD, screwHead, exportOrient,
-      slicerProfile, slicerParams,
+      slicerProfile, supportInterfaceMode, slicerParams,
       recWalls, recInfill
     };
   }
@@ -1790,23 +1793,34 @@
     varying vec3 vNrm, vWorldPos, vColor;
     uniform vec3 uColor, uCamPos;
     uniform float uUseVCol, uAlpha;
+    vec3 acesFilm(vec3 x) {
+      return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+    }
     void main() {
       vec3 N = normalize(vNrm);
       vec3 V = normalize(uCamPos - vWorldPos);
       vec3 upRef = abs(V.y) > 0.98 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
       vec3 camR = normalize(cross(upRef, V));
       vec3 camU = normalize(cross(V, camR));
-      vec3 L1 = normalize(V * 0.72 + camR * 0.36 + camU * 0.58);
-      vec3 L2 = normalize(V * 0.54 - camR * 0.66 + camU * 0.24);
-      vec3 L3 = normalize(-V * 0.70 + camU * 0.60);
+      // Studio 3-point lighting: warm key + cool sky fill + subtle rim bounce
+      vec3 L1 = normalize(V * 0.68 + camR * 0.42 + camU * 0.60);
+      vec3 L2 = normalize(V * 0.50 - camR * 0.72 + camU * 0.28);
+      vec3 L3 = normalize(-V * 0.68 + camU * 0.62);
       float d1 = max(dot(N, L1), 0.0);
       float d2 = max(dot(N, L2), 0.0);
       float d3 = max(dot(N, L3), 0.0);
-      float spec = pow(max(dot(N, normalize(L1 + V)), 0.0), 36.0);
-      float rim = pow(1.0 - max(dot(N, V), 0.0), 2.8) * 0.16;
+      vec3 H1 = normalize(L1 + V);
+      float specTight = pow(max(dot(N, H1), 0.0), 64.0);
+      float specSoft = pow(max(dot(N, H1), 0.0), 14.0);
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+      float hemi = N.y * 0.5 + 0.5;
+      vec3 ambCol = mix(vec3(0.18, 0.17, 0.16), vec3(0.32, 0.34, 0.38), hemi);
       vec3 baseCol = mix(uColor, vColor, uUseVCol);
-      vec3 col = baseCol * (0.24 + 0.54 * d1 + 0.24 * d2 + 0.14 * d3) + vec3(0.24) * spec + vec3(rim);
-      gl_FragColor = vec4(col, uAlpha);
+      vec3 lit = baseCol * (ambCol + vec3(1.04, 0.99, 0.93) * (0.64 * d1) + vec3(0.84, 0.92, 1.04) * (0.28 * d2) + vec3(0.95) * (0.14 * d3));
+      lit += vec3(1.00, 0.97, 0.92) * (0.22 * specTight + 0.06 * specSoft);
+      lit += vec3(0.88, 0.94, 1.00) * (fresnel * 0.18);
+      vec3 finalCol = mix(acesFilm(lit * 1.08), lit, uUseVCol * 0.85);
+      gl_FragColor = vec4(finalCol, uAlpha);
     }
   `;
 
@@ -2670,14 +2684,14 @@
         }
         drawFemOverlay2D(projMat, viewMat, lastFemResult, anchors);
       } else {
-        gl.uniform3fv(uColor, fil.color);
+        gl.uniform3fv(uColor, customSceneColors.active ? customSceneColors.bracket : fil.color);
         bindVbo(p.sideMode === 'right' ? bracketVboR : bracketVboL);
         gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, 0));
         gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
         drawFemOverlay2D(projMat, viewMat, null, null);
       }
     } else if (viewMode === 'single') {
-      gl.uniform3fv(uColor, fil.color);
+      gl.uniform3fv(uColor, customSceneColors.active ? customSceneColors.bracket : fil.color);
       if (isPair) {
         bindVbo(bracketVboL);
         gl.uniformMatrix4fv(uModel, false, mat4ST(1, 1, 1, 0, 0, 0));
@@ -2692,7 +2706,7 @@
         gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
       }
     } else if (viewMode === 'assembly') {
-      gl.uniform3fv(uColor, fil.color);
+      gl.uniform3fv(uColor, customSceneColors.active ? customSceneColors.bracket : fil.color);
       const overhang = Math.min(120, p.shelfLength * 0.10);
       const spanTot = Math.max(40, p.shelfLength - 2 * overhang - (p.BFlange || p.B));
       const splitIdx = Math.ceil(p.bracketCount / 2);
@@ -2704,9 +2718,38 @@
         gl.drawArrays(gl.TRIANGLES, 0, bracketVertCount);
       }
       bindVbo(boxVbo);
-      gl.uniform3fv(uColor, p.boardRgb);
+      gl.uniform3fv(uColor, customSceneColors.active ? customSceneColors.board : p.boardRgb);
       gl.uniformMatrix4fv(uModel, false, mat4ST(p.shelfDepth, p.boardThick, p.shelfLength, 0, p.H, 0));
       gl.drawArrays(gl.TRIANGLES, 0, 36);
+      // Optional front trim strip (stirnseitige Zierleiste) with hatching/rib profile
+      if (trimState.enabled) {
+        const tCol = customSceneColors.active ? customSceneColors.trim : [0.12, 0.13, 0.15];
+        const tThk = trimState.thickMm;
+        gl.uniform3fv(uColor, tCol);
+        gl.uniformMatrix4fv(uModel, false, mat4ST(tThk, p.boardThick, p.shelfLength, p.shelfDepth, p.H, 0));
+        gl.drawArrays(gl.TRIANGLES, 0, 36);
+        const ribCol = [Math.min(1, tCol[0] + 0.08), Math.min(1, tCol[1] + 0.08), Math.min(1, tCol[2] + 0.09)];
+        gl.uniform3fv(uColor, ribCol);
+        if (trimState.pattern === 'horizontal_ribs') {
+          const nRibs = Math.max(3, Math.floor(p.boardThick / 3.8));
+          const pitch = p.boardThick / nRibs;
+          for (let r = 0; r < nRibs; r++) {
+            const yr = p.H + r * pitch + pitch * 0.25;
+            gl.uniformMatrix4fv(uModel, false, mat4ST(1.2, pitch * 0.42, p.shelfLength, p.shelfDepth + tThk, yr, 0));
+            gl.drawArrays(gl.TRIANGLES, 0, 36);
+          }
+        } else if (trimState.pattern === 'diagonal_45' || trimState.pattern === 'diamond_knurl') {
+          const stepZ = Math.max(18, p.shelfLength / 32);
+          for (let z = 0; z < p.shelfLength - stepZ * 0.5; z += stepZ) {
+            gl.uniformMatrix4fv(uModel, false, mat4ST(1.1, p.boardThick * 0.85, 2.6, p.shelfDepth + tThk, p.H + p.boardThick * 0.075, z));
+            gl.drawArrays(gl.TRIANGLES, 0, 36);
+            if (trimState.pattern === 'diamond_knurl') {
+              gl.uniformMatrix4fv(uModel, false, mat4ST(1.1, 2.0, stepZ * 0.72, p.shelfDepth + tThk, p.H + p.boardThick * 0.42, z));
+              gl.drawArrays(gl.TRIANGLES, 0, 36);
+            }
+          }
+        }
+      }
     } else {
       bindVbo(boxVbo);
       const isUpright = p.exportOrient === 'upright';
@@ -2721,7 +2764,7 @@
       gl.uniformMatrix4fv(uModel, false, mat4ST(bed, 2.5, bed, -bed * 0.5, -2.5, -bed * 0.5));
       gl.drawArrays(gl.TRIANGLES, 0, 36);
 
-      gl.uniform3fv(uColor, fil.color);
+      gl.uniform3fv(uColor, customSceneColors.active ? customSceneColors.bracket : fil.color);
       if (isPair) {
         if (isTilted) {
           const tz45 = (p.L + p.H) * c45 * 0.5;
@@ -3610,6 +3653,7 @@
               screwHead: p.screwHead,
               exportOrient: p.exportOrient,
               slicerProfile: p.slicerProfile,
+              supportInterfaceMode: p.supportInterfaceMode,
               slicerWalls: Math.round(p.slicerParams.wallCount),
               slicerInfillPct: Math.round(p.slicerParams.infillPct),
               slicerInfillPattern: p.slicerParams.infillPattern,
@@ -3710,7 +3754,7 @@
     out.push('  <rect x="0" y="0" width="' + svgW + '" height="' + svgH + '" fill="#ffffff"/>\n');
     out.push('  <g font-family="Arial, Helvetica, sans-serif" fill="#0f172a">\n');
     out.push('    <text x="' + padL + '" y="9" font-size="3.8" font-weight="bold">' +
-      (isDe ? 'Bionik-Regalhalter Studio v3.12 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.12 — 1:1 Wall Drilling Template') +
+      (isDe ? 'Bionik-Regalhalter Studio v3.13 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.13 — 1:1 Wall Drilling Template') +
       '</text>\n');
     out.push('    <text x="' + padL + '" y="14.5" font-size="3.1" fill="#475569">' +
       escapeXml(
@@ -4374,10 +4418,189 @@
   let draftSettings = Object.assign({}, appSettings);
   applyAppSettingsToDom(appSettings);
 
+  // v3.13: Scene Color Overrides & Optional Front Trim Strip State
+  const trimState = { enabled: false, pattern: 'horizontal_ribs', thickMm: 4.0 };
+  const customSceneColors = { active: false, bracket: [0.15, 0.16, 0.18], board: [0.84, 0.75, 0.61], trim: [0.12, 0.13, 0.15] };
+
+  function hexToRgb01(hex, fb) {
+    const m = /^#([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return fb;
+    const n = parseInt(m[1], 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  function buildTrimStripBinaryStl(lengthMm, heightMm, thickMm, pattern) {
+    const tris = [];
+    const pushBox = (x0, y0, z0, x1, y1, z1) => {
+      const p000 = [x0, y0, z0], p100 = [x1, y0, z0], p110 = [x1, y1, z0], p010 = [x0, y1, z0];
+      const p001 = [x0, y0, z1], p101 = [x1, y0, z1], p111 = [x1, y1, z1], p011 = [x0, y1, z1];
+      const addQ = (a, b, c, d, nx, ny, nz) => {
+        tris.push([nx, ny, nz, a, b, c]);
+        tris.push([nx, ny, nz, a, c, d]);
+      };
+      addQ(p000, p010, p110, p100, 0, 0, -1); // bottom
+      addQ(p001, p101, p111, p011, 0, 0, 1);  // top
+      addQ(p000, p100, p101, p001, 0, -1, 0); // front
+      addQ(p110, p010, p011, p111, 0, 1, 0);  // back
+      addQ(p010, p000, p001, p011, -1, 0, 0); // left
+      addQ(p100, p110, p111, p101, 1, 0, 0);  // right
+    };
+    pushBox(0, 0, 0, lengthMm, thickMm, heightMm);
+    if (pattern === 'horizontal_ribs') {
+      const nRibs = Math.max(3, Math.floor(heightMm / 3.8));
+      const pitch = heightMm / nRibs;
+      for (let r = 0; r < nRibs; r++) {
+        const z0 = r * pitch + pitch * 0.25;
+        pushBox(0, thickMm, z0, lengthMm, thickMm + 1.2, z0 + pitch * 0.42);
+      }
+    } else if (pattern === 'diagonal_45' || pattern === 'diamond_knurl') {
+      const step = Math.max(18, lengthMm / 32);
+      for (let x = 0; x < lengthMm - step * 0.5; x += step) {
+        pushBox(x, thickMm, heightMm * 0.08, x + 2.6, thickMm + 1.1, heightMm * 0.92);
+        if (pattern === 'diamond_knurl') {
+          pushBox(x, thickMm, heightMm * 0.42, x + step * 0.72, thickMm + 1.1, heightMm * 0.42 + 2.0);
+        }
+      }
+    }
+    const buf = new ArrayBuffer(84 + tris.length * 50);
+    const dv = new DataView(buf);
+    const hdr = 'Bionik Shelf Trim Strip ' + Math.round(lengthMm) + 'x' + Math.round(heightMm) + 'x' + thickMm.toFixed(1) + 'mm';
+    for (let i = 0; i < Math.min(79, hdr.length); i++) dv.setUint8(i, hdr.charCodeAt(i));
+    dv.setUint32(80, tris.length, true);
+    let off = 84;
+    for (let i = 0; i < tris.length; i++) {
+      const t = tris[i];
+      dv.setFloat32(off, t[0], true); dv.setFloat32(off + 4, t[1], true); dv.setFloat32(off + 8, t[2], true);
+      for (let k = 0; k < 3; k++) {
+        const v = t[3 + k];
+        dv.setFloat32(off + 12 + k * 12, v[0], true);
+        dv.setFloat32(off + 16 + k * 12, v[1], true);
+        dv.setFloat32(off + 20 + k * 12, v[2], true);
+      }
+      dv.setUint16(off + 48, 0, true);
+      off += 50;
+    }
+    return buf;
+  }
+
+  function syncSupportInterfaceNote() {
+    const sel = document.getElementById('selSupportInterface');
+    const note = document.getElementById('supportInterfaceNote');
+    if (!sel || !note) return;
+    const mode = sel.value;
+    if (mode === 'ironed_interface') {
+      note.textContent = 'Single-Material Support-Ironing (Bambu Studio ≥ 2.9.1 Develop Mode): Rectilinear, 0 mm Spacing, Top-Z ≥ 0,2 mm! (+~4 Min. Druckzeit; Ablösen pro Filament testen.)';
+    } else if (mode === 'petg_interface') {
+      note.textContent = '⚠️ Multi-Material PETG-Interface für PLA (AMS/MMU nötig): 2 Layer, 0 mm Top-Z, 0 mm Spacing. WICHTIG: Spülvolumen PETG→PLA stark erhöhen, sonst bricht die Layerhaftung!';
+    } else {
+      note.textContent = 'Standard: Baum-Stützen nur von der Druckplatte.';
+    }
+  }
+
+  const selSupportIntEl = document.getElementById('selSupportInterface');
+  if (selSupportIntEl) {
+    selSupportIntEl.addEventListener('change', () => {
+      syncSupportInterfaceNote();
+      if (typeof scheduleSaveProject === 'function') scheduleSaveProject();
+    });
+    syncSupportInterfaceNote();
+  }
+
+  const chkTrimEl = document.getElementById('chkTrimEnabled');
+  const trimRowEl = document.getElementById('trimOptionsRow');
+  const selTrimPatEl = document.getElementById('selTrimPattern');
+  const inpTrimThkEl = document.getElementById('inpTrimThick');
+  const btnExportTrimEl = document.getElementById('btnExportTrimStl');
+  if (chkTrimEl) chkTrimEl.addEventListener('change', () => {
+    trimState.enabled = Boolean(chkTrimEl.checked);
+    if (trimRowEl) trimRowEl.classList.toggle('hidden', !trimState.enabled);
+    drawScene();
+  });
+  if (selTrimPatEl) selTrimPatEl.addEventListener('change', () => { trimState.pattern = selTrimPatEl.value; drawScene(); });
+  if (inpTrimThkEl) inpTrimThkEl.addEventListener('input', () => {
+    trimState.thickMm = Math.max(2, Math.min(12, Number(inpTrimThkEl.value) || 4));
+    drawScene();
+  });
+  if (btnExportTrimEl) btnExportTrimEl.addEventListener('click', () => {
+    const p = computeBracketParams();
+    const buf = buildTrimStripBinaryStl(p.shelfLength, p.boardThick, trimState.thickMm, trimState.pattern);
+    const blob = new Blob([buf], { type: 'application/octet-stream' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'zierleiste_' + Math.round(p.shelfLength) + 'x' + Math.round(p.boardThick) + '_' + trimState.pattern + '.stl';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+
+  const inpColBr = document.getElementById('inpColorBracket');
+  const inpColBd = document.getElementById('inpColorBoard');
+  const inpColTr = document.getElementById('inpColorTrim');
+  const btnResetCol = document.getElementById('btnResetSceneColors');
+  const onColorPick = () => {
+    customSceneColors.active = true;
+    if (inpColBr) customSceneColors.bracket = hexToRgb01(inpColBr.value, customSceneColors.bracket);
+    if (inpColBd) customSceneColors.board = hexToRgb01(inpColBd.value, customSceneColors.board);
+    if (inpColTr) customSceneColors.trim = hexToRgb01(inpColTr.value, customSceneColors.trim);
+    drawScene();
+  };
+  if (inpColBr) inpColBr.addEventListener('input', onColorPick);
+  if (inpColBd) inpColBd.addEventListener('input', onColorPick);
+  if (inpColTr) inpColTr.addEventListener('input', onColorPick);
+  if (btnResetCol) btnResetCol.addEventListener('click', () => {
+    customSceneColors.active = false;
+    drawScene();
+  });
+
+  const btnOpenSlicerEl = document.getElementById('btnOpenInSlicer');
+  if (btnOpenSlicerEl) {
+    btnOpenSlicerEl.addEventListener('click', async () => {
+      const p = computeBracketParams();
+      if (isTauriDesktop) {
+        btnOpenSlicerEl.disabled = true;
+        try {
+          const msg = await window.__TAURI__.core.invoke('open_in_slicer', {
+            params: {
+              shelfDepthMm: p.shelfDepth,
+              targetLoadKg: p.targetLoadKg,
+              bracketCount: p.bracketCount,
+              beefScale: clampNum(document.getElementById('inpBeef').value, 80, 135, 100) / 100.0,
+              mirrorZ: p.mirrorZ,
+              designType: p.designType,
+              wallScrewD: p.wallScrewD,
+              shelfScrewD: p.shelfScrewD,
+              screwHead: p.screwHead,
+              exportOrient: p.exportOrient,
+              slicerProfile: p.slicerProfile,
+              supportInterfaceMode: p.supportInterfaceMode,
+              slicerWalls: Math.round(p.slicerParams.wallCount),
+              slicerInfillPct: Math.round(p.slicerParams.infillPct),
+              slicerInfillPattern: p.slicerParams.infillPattern,
+              slicerLayerHeightMm: p.slicerParams.layerHeightMm,
+              slicerLineWidthMm: p.slicerParams.lineWidthMm,
+              slicerTopBotLayers: Math.round(p.slicerParams.topBotLayers)
+            },
+            step3d: 1.0,
+            baseName: 'bionik_' + p.designType + '_' + Math.round(p.L) + 'x' + Math.round(p.H)
+          });
+          showProjectStatus('projLoaded', false);
+          if (msg) console.info('[Slicer Launch]', msg);
+        } catch (err) {
+          console.error('[Slicer Launch Error]', err);
+        } finally {
+          btnOpenSlicerEl.disabled = false;
+        }
+      } else {
+        const btn3mfEl = document.getElementById('btnExport3mf');
+        if (btn3mfEl) btn3mfEl.click();
+      }
+    });
+  }
+
   // =========================================================================
   // 9. SECURE SIGNED 1-CLICK UPDATER (DESKTOP TAURI ED25519 + PWA + STANDALONE)
   // =========================================================================
-  const APP_SEMVER = '3.12.0';
+  const APP_SEMVER = '3.13.0';
   const AUTO_UPDATE_KEY = 'bionik_auto_update_optin';
   const UPD_LAST_CHECK_KEY = 'bionik_upd_last_checked';
   const UPD_SKIP_VER_KEY = 'bionik_upd_skipped_ver';

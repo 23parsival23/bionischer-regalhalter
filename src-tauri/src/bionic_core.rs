@@ -79,6 +79,7 @@ fn default_design_type() -> String { "bionic".to_string() }
 fn default_screw_head() -> String { "countersink".to_string() }
 fn default_export_orient() -> String { "upright".to_string() }
 fn default_slicer_profile() -> String { "universal".to_string() }
+fn default_support_interface_mode() -> String { "standard".to_string() }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -105,6 +106,8 @@ pub struct BracketParams {
     pub export_orient: String,
     #[serde(default = "default_slicer_profile")]
     pub slicer_profile: String,
+    #[serde(default = "default_support_interface_mode")]
+    pub support_interface_mode: String,
     #[serde(default)]
     pub slicer_walls: Option<u32>,
     #[serde(default)]
@@ -148,6 +151,7 @@ impl Default for BracketParams {
             screw_head: default_screw_head(),
             export_orient: default_export_orient(),
             slicer_profile: default_slicer_profile(),
+            support_interface_mode: default_support_interface_mode(),
             slicer_walls: None,
             slicer_infill_pct: None,
             slicer_infill_pattern: None,
