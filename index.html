@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v3.12 • Offline PWA • 9 Designs • 3D-FEM
+            v3.13 • Offline PWA • 9 Designs • 3D-FEM
           </span>
           <span id="projectStatusBadge" class="hidden px-2 py-0.5 text-xs font-medium rounded-md bg-[var(--secondary)] text-[var(--success)]"></span>
         </div>
@@ -60,6 +60,10 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
           </svg>
           <span id="threemfBtnLabel">.3MF herunterladen</span>
+        </button>
+
+        <button id="btnOpenInSlicer" type="button" class="btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer" title="Optimierte .3MF direkt im Slicer öffnen (Anycubic/Orca/Bambu/Prusa)">
+          <span id="t_btnOpenSlicer">↗ Im Slicer öffnen</span>
         </button>
 
         <button id="btnExportDrillSvg" type="button" class="btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer">
@@ -386,6 +390,54 @@
                 <option value="all_profiles" id="t_optSlicerAll">Multi-Slicer (Anycubic/Orca/Bambu + Prusa kombiniert)</option>
               </select>
               <p id="t_slicerProfileNote" class="text-[11px] text-[var(--muted-foreground)] leading-snug">Nur neutrale Prozesswerte (Wandlinien, Infill, Support) — Filamenttemperatur, Düse &amp; Kühlung stets im Slicer prüfen.</p>
+            </div>
+            <div class="space-y-1 text-xs">
+              <label for="selSupportInterface" id="t_lblSupportInt" class="block text-[var(--muted-foreground)] truncate">Support-Interface-Strategie (optional)</label>
+              <select id="selSupportInterface" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="standard" selected>Standard Tree-Support (Single-Material)</option>
+                <option value="ironed_interface">Support-Ironing (Single-Material, Top-Z ≥ 0,2 mm)</option>
+                <option value="petg_interface">PETG-Interface für PLA (Multi-Material, Top-Z = 0 mm)</option>
+              </select>
+              <p id="supportInterfaceNote" class="text-[11px] text-[var(--muted-foreground)] leading-snug">Standard: Baum-Stützen nur von der Druckplatte.</p>
+            </div>
+            <div class="pt-2 border-t border-[var(--border)] space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="flex items-center gap-2 text-[var(--foreground)] cursor-pointer font-medium">
+                  <input id="chkTrimEnabled" type="checkbox" />
+                  <span>Stirnseitige Zierleiste (Regalboden-Front)</span>
+                </label>
+                <button id="btnExportTrimStl" type="button" class="btn-secondary px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer">Zierleiste .STL</button>
+              </div>
+              <div id="trimOptionsRow" class="hidden grid grid-cols-2 gap-2">
+                <div class="space-y-1">
+                  <label for="selTrimPattern" class="block text-[var(--muted-foreground)] truncate">Schraffur / Profil</label>
+                  <select id="selTrimPattern" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)] cursor-pointer">
+                    <option value="horizontal_ribs" selected>Längsrippen (geriffelt)</option>
+                    <option value="smooth">Glatt (minimalistisch)</option>
+                    <option value="diagonal_45">Diagonal-Schraffur 45°</option>
+                    <option value="diamond_knurl">Rauten-Struktur (Kreuz)</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label for="inpTrimThick" class="block text-[var(--muted-foreground)] truncate">Dicke (mm)</label>
+                  <input id="inpTrimThick" type="number" min="2" max="12" step="0.5" value="4" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-1 text-xs text-[var(--foreground)]" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]">
+                  <input id="inpColorBracket" type="color" value="#26292e" class="w-6 h-5 rounded border border-[var(--border)] bg-transparent cursor-pointer" />
+                  <span>Halter</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]">
+                  <input id="inpColorBoard" type="color" value="#d6be9c" class="w-6 h-5 rounded border border-[var(--border)] bg-transparent cursor-pointer" />
+                  <span>Platte</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]">
+                  <input id="inpColorTrim" type="color" value="#1e2228" class="w-6 h-5 rounded border border-[var(--border)] bg-transparent cursor-pointer" />
+                  <span>Zierleiste</span>
+                </label>
+                <button id="btnResetSceneColors" type="button" class="btn-secondary px-2 py-0.5 rounded text-[11px] cursor-pointer">Auto-Farbe</button>
+              </div>
             </div>
           </div>
         </details>
@@ -798,7 +850,7 @@
       </div>
 
       <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-        <span id="updCurrentMeta" class="font-mono">v3.12.0</span>
+        <span id="updCurrentMeta" class="font-mono">v3.13.0</span>
         <span id="updSecurityNote">Fragt ausschließlich GitHub nach dem neuesten Release (Ed25519)</span>
       </div>
 
@@ -910,7 +962,7 @@
           <div class="rounded-lg p-3 bg-[var(--background)] border border-[var(--border)] text-xs space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="font-medium text-[var(--foreground)]">Installierte Version</span>
-              <span id="settingsUpdVer" class="font-mono text-[var(--foreground)]">v3.12.0</span>
+              <span id="settingsUpdVer" class="font-mono text-[var(--foreground)]">v3.13.0</span>
             </div>
             <div class="flex items-center justify-between gap-2">
               <span class="text-[var(--muted-foreground)]">Zuletzt geprüft</span>

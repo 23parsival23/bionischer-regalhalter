@@ -576,6 +576,9 @@ struct ResolvedSlicerExport {
     line_width: f64,
     top_bot_layers: u32,
     enable_support: bool,
+    support_interface_mode: &'static str,
+    support_top_z_mm: f64,
+    support_advice: &'static str,
     fiber_advice: &'static str,
     material_note: &'static str,
 }
@@ -627,10 +630,24 @@ fn resolve_slicer_export(p: &BracketParams) -> ResolvedSlicerExport {
         .map(|v| (v.clamp(0.30, 1.20) * 100.0).round() / 100.0)
         .unwrap_or(0.42);
     let top_bot_layers = p.slicer_top_bot_layers.unwrap_or(5).clamp(2, 12);
-    let enable_support = if orient == "tilted45" || orient == "upright" {
+    let support_interface_mode = match p.support_interface_mode.trim().to_ascii_lowercase().as_str() {
+        "ironed_interface" => "ironed_interface",
+        "petg_interface" => "petg_interface",
+        _ => "standard",
+    };
+    let enable_support = if orient == "tilted45" || orient == "upright" || support_interface_mode != "standard" {
         true
     } else {
         !p.is_support_free_flat()
+    };
+    let support_top_z_mm = match support_interface_mode {
+        "petg_interface" => 0.0,
+        _ => 0.2, // Strictly >= 0.2 mm for single-material ironed_interface & standard
+    };
+    let support_advice = match support_interface_mode {
+        "petg_interface" => "Multi-material PETG interface for PLA bracket (AMS/MMU/Toolchanger): 2 top layers, 0mm Z-distance, 0mm spacing. CRITICAL: increase PETG->PLA purge/flushing volume!",
+        "ironed_interface" => "Single-material support-interface ironing (Bambu Studio >= 2.9.1 Develop mode): rectilinear, 0mm spacing, Top Z-distance MUST stay >= 0.2mm.",
+        _ => "Standard single-material support (tree build-plate only).",
     };
     let fiber_advice = match orient {
         "tilted45" => "45-deg tilted pose: layers cut diagonally across corner; zero 90-deg delamination plane; enable tree support build-plate only.",
@@ -650,26 +667,44 @@ fn resolve_slicer_export(p: &BracketParams) -> ResolvedSlicerExport {
         line_width,
         top_bot_layers,
         enable_support,
+        support_interface_mode,
+        support_top_z_mm,
+        support_advice,
         fiber_advice,
         material_note: "Verify filament temperatures, nozzle type (hardened for CF), and cooling in your slicer before printing. Recommended: PETG, PETG-CF, or ASA.",
     }
 }
 
 fn build_orca_project_settings_json(sp: &ResolvedSlicerExport) -> Vec<u8> {
-    let val = serde_json::json!({
-        "from": "project",
-        "wall_loops": sp.wall_loops.to_string(),
-        "sparse_infill_density": format!("{}%", sp.infill_pct),
-        "sparse_infill_pattern": sp.orca_infill_pattern,
-        "layer_height": format!("{}", sp.layer_height),
-        "initial_layer_print_height": format!("{}", sp.layer_height),
-        "line_width": format!("{}", sp.line_width),
-        "top_shell_layers": sp.top_bot_layers.to_string(),
-        "bottom_shell_layers": sp.top_bot_layers.to_string(),
-        "enable_support": if sp.enable_support { "1" } else { "0" },
-        "support_type": "tree(auto)",
-        "support_on_build_plate_only": "1"
-    });
+    let mut map = serde_json::Map::new();
+    map.insert("from".into(), serde_json::json!("project"));
+    map.insert("wall_loops".into(), serde_json::json!(sp.wall_loops.to_string()));
+    map.insert("sparse_infill_density".into(), serde_json::json!(format!("{}%", sp.infill_pct)));
+    map.insert("sparse_infill_pattern".into(), serde_json::json!(sp.orca_infill_pattern));
+    map.insert("layer_height".into(), serde_json::json!(format!("{}", sp.layer_height)));
+    map.insert("initial_layer_print_height".into(), serde_json::json!(format!("{}", sp.layer_height)));
+    map.insert("line_width".into(), serde_json::json!(format!("{}", sp.line_width)));
+    map.insert("top_shell_layers".into(), serde_json::json!(sp.top_bot_layers.to_string()));
+    map.insert("bottom_shell_layers".into(), serde_json::json!(sp.top_bot_layers.to_string()));
+    map.insert("enable_support".into(), serde_json::json!(if sp.enable_support { "1" } else { "0" }));
+    map.insert("support_type".into(), serde_json::json!("tree(auto)"));
+    map.insert("support_on_build_plate_only".into(), serde_json::json!("1"));
+    match sp.support_interface_mode {
+        "ironed_interface" => {
+            map.insert("support_interface_pattern".into(), serde_json::json!("rectilinear"));
+            map.insert("support_interface_spacing".into(), serde_json::json!("0"));
+            map.insert("support_interface_top_layers".into(), serde_json::json!("2"));
+            map.insert("support_top_z_distance".into(), serde_json::json!(format!("{}", sp.support_top_z_mm.max(0.2))));
+        }
+        "petg_interface" => {
+            map.insert("support_interface_filament".into(), serde_json::json!("2"));
+            map.insert("support_interface_spacing".into(), serde_json::json!("0"));
+            map.insert("support_interface_top_layers".into(), serde_json::json!("2"));
+            map.insert("support_top_z_distance".into(), serde_json::json!("0"));
+        }
+        _ => {}
+    }
+    let val = serde_json::Value::Object(map);
     let mut s = serde_json::to_string_pretty(&val).unwrap_or_else(|_| "{}".to_string());
     s.push('\n');
     s.into_bytes()
@@ -712,9 +747,10 @@ fn build_orca_model_settings_xml(
 }
 
 fn build_prusa_config_ini(sp: &ResolvedSlicerExport) -> Vec<u8> {
-    format!(
+    let mut s = format!(
         "; generated by Bionic Shelf Bracket Studio (neutral process recommendations only)\n\
          ; {note}\n\
+         ; {sup_advice}\n\
          perimeters = {walls}\n\
          fill_density = {infill}%\n\
          fill_pattern = {pat}\n\
@@ -727,6 +763,7 @@ fn build_prusa_config_ini(sp: &ResolvedSlicerExport) -> Vec<u8> {
          support_material_buildplate_only = 1\n\
          support_material_style = organic\n",
         note = sp.material_note,
+        sup_advice = sp.support_advice,
         walls = sp.wall_loops,
         infill = sp.infill_pct,
         pat = sp.prusa_infill_pattern,
@@ -734,8 +771,28 @@ fn build_prusa_config_ini(sp: &ResolvedSlicerExport) -> Vec<u8> {
         lw = sp.line_width,
         tb = sp.top_bot_layers,
         sup = if sp.enable_support { "1" } else { "0" },
-    )
-    .into_bytes()
+    );
+    match sp.support_interface_mode {
+        "ironed_interface" => {
+            s.push_str(&format!(
+                "support_material_interface_pattern = rectilinear\n\
+                 support_material_interface_spacing = 0\n\
+                 support_material_interface_layers = 2\n\
+                 support_material_contact_distance = {}\n",
+                sp.support_top_z_mm.max(0.2)
+            ));
+        }
+        "petg_interface" => {
+            s.push_str(
+                "support_material_interface_extruder = 2\n\
+                 support_material_interface_spacing = 0\n\
+                 support_material_interface_layers = 2\n\
+                 support_material_contact_distance = 0\n",
+            );
+        }
+        _ => {}
+    }
+    s.into_bytes()
 }
 
 fn build_prusa_model_config_xml(
@@ -1145,5 +1202,31 @@ mod tests {
             assert_eq!(&hdr, b"PK\x03\x04");
             let _ = std::fs::remove_file(&out);
         }
+    }
+
+    #[test]
+    fn test_support_interface_modes() {
+        let mut p = BracketParams::default();
+        p.support_interface_mode = "ironed_interface".to_string();
+        let sp_iron = resolve_slicer_export(&p);
+        assert!(sp_iron.enable_support);
+        assert!(sp_iron.support_top_z_mm >= 0.2, "ironed single-material must NEVER use 0mm Z distance");
+        let orca_iron = String::from_utf8(build_orca_project_settings_json(&sp_iron)).unwrap();
+        assert!(orca_iron.contains("\"support_interface_pattern\": \"rectilinear\""));
+        assert!(orca_iron.contains("\"support_interface_spacing\": \"0\""));
+        assert!(orca_iron.contains("\"support_top_z_distance\": \"0.2\""));
+        let prusa_iron = String::from_utf8(build_prusa_config_ini(&sp_iron)).unwrap();
+        assert!(prusa_iron.contains("support_material_contact_distance = 0.2"));
+
+        p.support_interface_mode = "petg_interface".to_string();
+        let sp_petg = resolve_slicer_export(&p);
+        assert!(sp_petg.enable_support);
+        assert_eq!(sp_petg.support_top_z_mm, 0.0);
+        let orca_petg = String::from_utf8(build_orca_project_settings_json(&sp_petg)).unwrap();
+        assert!(orca_petg.contains("\"support_interface_filament\": \"2\""));
+        assert!(orca_petg.contains("\"support_top_z_distance\": \"0\""));
+        let prusa_petg = String::from_utf8(build_prusa_config_ini(&sp_petg)).unwrap();
+        assert!(prusa_petg.contains("support_material_interface_extruder = 2"));
+        assert!(prusa_petg.contains("support_material_contact_distance = 0"));
     }
 }
