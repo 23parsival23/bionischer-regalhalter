@@ -16,8 +16,8 @@
   const I18N = {
     de: {
       appTitle: "Bionik-Regalhalter Studio",
-      appBadge: "v3.11 • Offline PWA • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.11 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.12 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.12 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automatische 3D-Konstruktion im organischen Referenzdesign inkl. Platten-Kennwerten, Slicer-Profil & Traglasttabelle",
       dlStl: ".STL herunterladen",
       dlStlPair: ".STL-Paar (L+R ZIP)",
@@ -266,8 +266,8 @@
     },
     en: {
       appTitle: "Bionic Shelf Bracket Studio",
-      appBadge: "v3.11 • Offline PWA • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.11 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.12 • Offline PWA • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.12 Desktop • Rust 3D • 3D-FEM",
       appSub: "Automated 3D CAD generator matching the organic reference aesthetic with editable board properties, slicer settings & load table",
       dlStl: "Download .STL",
       dlStlPair: "Download .STL Pair (L+R ZIP)",
@@ -1230,8 +1230,8 @@
       slicerProfileNote: "Neutral process values only (walls, infill, support) — always verify filament temperature, nozzle & cooling in your slicer."
     },
     es: {
-      appBadge: "v3.11 • PWA Offline • 9 Diseños • 3D-FEM",
-      appBadgeDesktop: "v3.11 Escritorio • Rust 3D • 3D-FEM",
+      appBadge: "v3.12 • PWA Offline • 9 Diseños • 3D-FEM",
+      appBadgeDesktop: "v3.12 Escritorio • Rust 3D • 3D-FEM",
       btnDrillSvg: "Plantilla 1:1 (.SVG)", btnSaveProj: "Guardar (.JSON)", btnLoadProj: "Cargar", btnResetProj: "Restaurar",
       lblScrewHead: "Cabeza de tornillo", optScrewCsk: "Avellanado 90° (DIN 7997)", optScrewFlat: "Arandela plana (DIN 9021)",
       lblExportOrient: "Orientación exportación", optExpFlat: "De lado (óptimo X/Y)", optExp45: "Diagonal 45° (Anti-Delaminación)", optExpUp: "Placa mural abajo (sin soporte)",
@@ -1278,8 +1278,8 @@
       slicerProfileNote: "Solo parámetros de proceso neutros (paredes, relleno, soporte) — revise temperatura y ventilación en el laminador."
     },
     fr: {
-      appBadge: "v3.11 • PWA Hors-ligne • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.11 Bureau • Rust 3D • 3D-FEM",
+      appBadge: "v3.12 • PWA Hors-ligne • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.12 Bureau • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarit 1:1 (.SVG)", btnSaveProj: "Enregistrer (.JSON)", btnLoadProj: "Charger", btnResetProj: "Réinitialiser",
       lblScrewHead: "Tête de vis", optScrewCsk: "Fraisée 90° (DIN 7997)", optScrewFlat: "Tête plate / Rondelle (DIN 9021)",
       lblExportOrient: "Orientation export STL/3MF", optExpFlat: "Sur le flanc (optimal X/Y)", optExp45: "Diagonale 45° (Anti-délaminage)", optExpUp: "Platine murale à plat",
@@ -1326,8 +1326,8 @@
       slicerProfileNote: "Paramètres de processus neutres uniquement (parois, remplissage, supports) — vérifiez température et refroidissement."
     },
     pt: {
-      appBadge: "v3.11 • PWA Offline • 9 Designs • 3D-FEM",
-      appBadgeDesktop: "v3.11 Desktop • Rust 3D • 3D-FEM",
+      appBadge: "v3.12 • PWA Offline • 9 Designs • 3D-FEM",
+      appBadgeDesktop: "v3.12 Desktop • Rust 3D • 3D-FEM",
       btnDrillSvg: "Gabarito 1:1 (.SVG)", btnSaveProj: "Salvar (.JSON)", btnLoadProj: "Carregar", btnResetProj: "Reset",
       lblScrewHead: "Cabeça do parafuso", optScrewCsk: "Escareada 90° (DIN 7997)", optScrewFlat: "Arruela plana (DIN 9021)",
       lblExportOrient: "Orientação exportação", optExpFlat: "Deitado de lado (X/Y)", optExp45: "Diagonal 45° (Proteção fibra)", optExpUp: "Flange parede na mesa",
@@ -1374,8 +1374,8 @@
       slicerProfileNote: "Apenas valores de processo neutros (paredes, preenchimento, suporte) — confira temperatura e refrigeração no fatiador."
     },
     zh: {
-      appBadge: "v3.11 • 离线PWA • 9套方案 • 3D-FEM",
-      appBadgeDesktop: "v3.11 桌面版 • Rust 3D • 3D-FEM",
+      appBadge: "v3.12 • 离线PWA • 9套方案 • 3D-FEM",
+      appBadgeDesktop: "v3.12 桌面版 • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 钻孔模板 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "导入", btnResetProj: "重置",
       lblScrewHead: "螺丝沉孔形式", optScrewCsk: "90° 沉头锥孔 (DIN 7997)", optScrewFlat: "平头/垫片平底孔 (DIN 9021)",
       lblExportOrient: "导出打印摆放方向", optExpFlat: "侧卧摆放 (X/Y最优强度)", optExp45: "45°斜立 (防层间断裂)", optExpUp: "墙板平贴热床 (免支撑)",
@@ -1422,8 +1422,8 @@
       slicerProfileNote: "仅包含中性工艺参数（壁厚、填充、支撑）— 请在切片器中核对材料温度、喷嘴与散热。"
     },
     ja: {
-      appBadge: "v3.11 • オフラインPWA • 9デザイン • 3D-FEM",
-      appBadgeDesktop: "v3.11 デスクトップ • Rust 3D • 3D-FEM",
+      appBadge: "v3.12 • オフラインPWA • 9デザイン • 3D-FEM",
+      appBadgeDesktop: "v3.12 デスクトップ • Rust 3D • 3D-FEM",
       btnDrillSvg: "1:1 穴あけ型紙 (.SVG)", btnSaveProj: "保存 (.JSON)", btnLoadProj: "読込", btnResetProj: "リセット",
       lblScrewHead: "ネジ頭形状", optScrewCsk: "皿ネジ90° (DIN 7997)", optScrewFlat: "平座金 / ナベ頭 (DIN 9021)",
       lblExportOrient: "エクスポート造形向き", optExpFlat: "横置き (X/Y最適強)", optExp45: "45°斜め (層間剥離防止)", optExpUp: "壁板を下にフラット (サポート不要)",
@@ -2197,9 +2197,11 @@
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('dblclick', resetCamera);
   canvas.addEventListener('pointerdown', e => {
-    dragMode = (e.button === 1 || e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+    const preset = getCadNavPreset(appSettings.navPreset);
+    const mode = preset.resolveDrag(e.button, e.shiftKey, e.ctrlKey || e.metaKey, e.altKey);
+    dragMode = mode === 'none' ? null : mode;
     lx = e.clientX; ly = e.clientY;
-    canvas.setPointerCapture(e.pointerId);
+    if (dragMode) canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', e => {
     if (!dragMode) return;
@@ -2213,6 +2215,9 @@
       camPan[1] += (-cam.xAxis[1] * dx + cam.yAxis[1] * dy) * worldPerPx;
       camPan[2] += (-cam.xAxis[2] * dx + cam.yAxis[2] * dy) * worldPerPx;
       clampCamPan();
+    } else if (dragMode === 'zoom') {
+      const factor = Math.exp(dy * 0.008);
+      camDist = Math.max(35, Math.min(2800, camDist * factor));
     } else {
       camYaw -= dx * 0.009;
       camPitch = Math.max(-1.35, Math.min(1.40, camPitch + dy * 0.009));
@@ -3705,7 +3710,7 @@
     out.push('  <rect x="0" y="0" width="' + svgW + '" height="' + svgH + '" fill="#ffffff"/>\n');
     out.push('  <g font-family="Arial, Helvetica, sans-serif" fill="#0f172a">\n');
     out.push('    <text x="' + padL + '" y="9" font-size="3.8" font-weight="bold">' +
-      (isDe ? 'Bionik-Regalhalter Studio v3.11 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.11 — 1:1 Wall Drilling Template') +
+      (isDe ? 'Bionik-Regalhalter Studio v3.12 — 1:1 Wand-Bohrschablone' : 'Bionic Shelf Bracket Studio v3.12 — 1:1 Wall Drilling Template') +
       '</text>\n');
     out.push('    <text x="' + padL + '" y="14.5" font-size="3.1" fill="#475569">' +
       escapeXml(
@@ -4268,10 +4273,117 @@
   }
 
   // =========================================================================
-  // 8. SECURE OPT-IN 1-CLICK UPDATER (DESKTOP TAURI ED25519 + PWA + STANDALONE)
+  // 8. SOLIDCRAFT SETTINGS MODAL & 14 CAD MOUSE PRESETS (ZERO innerHTML)
   // =========================================================================
-  const APP_SEMVER = '3.11.0';
+  const SETTINGS_STORAGE_KEY = 'bionik_app_settings_v1';
+  const CAD_NAV_PRESETS = [
+    { id: 'solidworks', label: 'SolidWorks (Standard)', hi: 'M', rows: [['MMB', 'Drehen'], ['Strg + MMB', 'Schieben'], ['Shift + MMB', 'Zoom']], resolveDrag: (b, s, c) => (b === 1 ? (c ? 'pan' : (s ? 'zoom' : 'orbit')) : (b === 2 ? 'pan' : 'none')) },
+    { id: 'freecad', label: 'FreeCAD (CAD)', hi: 'M', rows: [['MMB + RMB', 'Drehen'], ['MMB', 'Schieben'], ['LMB', 'Drehen']], resolveDrag: (b, s, c) => (b === 1 ? (s ? 'orbit' : 'pan') : (b === 0 ? (c ? 'pan' : 'orbit') : (b === 2 ? 'orbit' : 'none'))) },
+    { id: 'onshape', label: 'Onshape', hi: 'R', rows: [['RMB', 'Drehen'], ['MMB', 'Schieben'], ['Strg + RMB', 'Schieben']], resolveDrag: (b, s, c) => (b === 2 ? (c || s ? 'pan' : 'orbit') : (b === 1 ? 'pan' : 'none')) },
+    { id: 'fusion', label: 'Autodesk Fusion', hi: 'M', rows: [['Shift + MMB', 'Drehen'], ['MMB', 'Schieben'], ['LMB', 'Drehen']], resolveDrag: (b, s) => (b === 1 ? (s ? 'orbit' : 'pan') : (b === 0 ? 'orbit' : (b === 2 ? 'pan' : 'none'))) },
+    { id: 'creo', label: 'PTC Creo', hi: 'M', rows: [['MMB', 'Drehen'], ['Shift + MMB', 'Schieben'], ['Strg + MMB', 'Zoom']], resolveDrag: (b, s, c) => (b === 1 ? (s ? 'pan' : (c ? 'zoom' : 'orbit')) : (b === 2 ? 'pan' : 'none')) },
+    { id: 'catia', label: 'CATIA V5 / 3DEXPERIENCE', hi: 'M', rows: [['MMB', 'Schieben'], ['Strg + MMB', 'Zoom'], ['MMB + RMB', 'Drehen']], resolveDrag: (b, s, c) => (b === 1 ? (c ? 'zoom' : (s ? 'orbit' : 'pan')) : (b === 2 ? 'orbit' : 'none')) },
+    { id: 'nx', label: 'Siemens NX', hi: 'M', rows: [['MMB', 'Drehen'], ['Shift + MMB', 'Schieben'], ['Strg + MMB', 'Zoom']], resolveDrag: (b, s, c) => (b === 1 ? (s ? 'pan' : (c ? 'zoom' : 'orbit')) : (b === 2 ? 'pan' : 'none')) },
+    { id: 'inventor', label: 'Autodesk Inventor', hi: 'M', rows: [['Shift + MMB', 'Drehen'], ['MMB', 'Schieben'], ['RMB', 'Drehen']], resolveDrag: (b, s) => (b === 1 ? (s ? 'orbit' : 'pan') : (b === 2 ? 'orbit' : 'none')) },
+    { id: 'alias', label: 'Autodesk Alias', hi: 'L', rows: [['Alt + LMB', 'Drehen'], ['Alt + MMB', 'Schieben'], ['Alt + RMB', 'Zoom']], resolveDrag: (b, _s, _c, a) => (a ? (b === 0 ? 'orbit' : (b === 1 ? 'pan' : (b === 2 ? 'zoom' : 'none'))) : (b === 0 ? 'orbit' : (b === 1 || b === 2 ? 'pan' : 'none'))) },
+    { id: 'maya', label: 'Autodesk Maya', hi: 'L', rows: [['Alt + LMB', 'Drehen'], ['Alt + MMB', 'Schieben'], ['Alt + RMB', 'Zoom']], resolveDrag: (b, _s, _c, a) => (a ? (b === 0 ? 'orbit' : (b === 1 ? 'pan' : (b === 2 ? 'zoom' : 'none'))) : (b === 0 ? 'orbit' : 'pan')) },
+    { id: 'tinkercad', label: 'Tinkercad', hi: 'R', rows: [['RMB', 'Drehen'], ['MMB', 'Schieben'], ['Shift + RMB', 'Schieben']], resolveDrag: (b, s) => (b === 2 ? (s ? 'pan' : 'orbit') : (b === 1 ? 'pan' : (b === 0 ? 'orbit' : 'none'))) },
+    { id: 'blender', label: 'Blender', hi: 'M', rows: [['MMB', 'Drehen'], ['Shift + MMB', 'Schieben'], ['Strg + MMB', 'Zoom']], resolveDrag: (b, s, c) => (b === 1 ? (s ? 'pan' : (c ? 'zoom' : 'orbit')) : (b === 0 ? 'orbit' : 'pan')) },
+    { id: 'openscad', label: 'OpenSCAD', hi: 'L', rows: [['LMB', 'Drehen'], ['RMB', 'Schieben'], ['Shift + LMB', 'Schieben']], resolveDrag: (b, s) => (b === 0 ? (s ? 'pan' : 'orbit') : (b === 1 || b === 2 ? 'pan' : 'none')) },
+    { id: 'hfss', label: 'Ansys HFSS / AEDT', hi: 'M', rows: [['Alt + LMB', 'Drehen'], ['Shift + LMB', 'Schieben'], ['MMB', 'Drehen']], resolveDrag: (b, s, _c, a) => (b === 1 ? 'orbit' : (b === 0 ? (s ? 'pan' : (a ? 'orbit' : 'orbit')) : 'pan')) }
+  ];
+  const ALLOWED_THEMES = ['solidcraft', 'navy'];
+  const ALLOWED_CVD = ['off', 'protan', 'deutan', 'tritan'];
+  const DEFAULT_APP_SETTINGS = { theme: 'solidcraft', uiScalePct: 100, colorVision: 'off', navPreset: 'solidworks' };
+
+  function getCadNavPreset(id) {
+    return CAD_NAV_PRESETS.find(p => p.id === id) || CAD_NAV_PRESETS[0];
+  }
+
+  function sanitizeAppSettings(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return Object.assign({}, DEFAULT_APP_SETTINGS);
+    const theme = ALLOWED_THEMES.includes(raw.theme) ? raw.theme : DEFAULT_APP_SETTINGS.theme;
+    const cvd = ALLOWED_CVD.includes(raw.colorVision) ? raw.colorVision : DEFAULT_APP_SETTINGS.colorVision;
+    const scaleNum = Math.round(Number(raw.uiScalePct));
+    const uiScalePct = Number.isFinite(scaleNum) ? Math.max(75, Math.min(200, scaleNum)) : 100;
+    const navPreset = CAD_NAV_PRESETS.some(p => p.id === raw.navPreset) ? raw.navPreset : DEFAULT_APP_SETTINGS.navPreset;
+    return { theme, uiScalePct, colorVision: cvd, navPreset };
+  }
+
+  function loadAppSettings() {
+    try {
+      const s = localStorage.getItem(SETTINGS_STORAGE_KEY);
+      if (s && s.length <= 4096) return sanitizeAppSettings(JSON.parse(s));
+    } catch (_e) {}
+    return Object.assign({}, DEFAULT_APP_SETTINGS);
+  }
+
+  function saveAppSettings(s) {
+    try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(sanitizeAppSettings(s))); } catch (_e) {}
+  }
+
+  function applyAppSettingsToDom(s) {
+    document.documentElement.setAttribute('data-theme', s.theme);
+    document.documentElement.setAttribute('data-cvd', s.colorVision);
+    document.documentElement.style.fontSize = s.uiScalePct + '%';
+    if (typeof drawScene === 'function' && gl) drawScene();
+  }
+
+  function renderNavMouseDiagram(preset) {
+    const wrap = document.getElementById('navMouseDiagramWrap');
+    const tbody = document.getElementById('navShortcutsBody');
+    if (wrap) {
+      while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 80 120');
+      svg.setAttribute('width', '78');
+      svg.setAttribute('height', '117');
+      const mk = (tag, attrs) => {
+        const el = document.createElementNS(ns, tag);
+        for (const k of Object.keys(attrs)) el.setAttribute(k, attrs[k]);
+        return el;
+      };
+      const hiCol = '#38bdf8';
+      const baseCol = '#2b313c';
+      svg.appendChild(mk('rect', { x: '10', y: '8', width: '60', height: '104', rx: '28', fill: '#1b1f26', stroke: '#64748b', 'stroke-width': '2' }));
+      svg.appendChild(mk('path', { d: 'M12 48 L12 36 A26 26 0 0 1 38 10 L38 48 Z', fill: preset.hi === 'L' ? hiCol : baseCol, stroke: '#64748b', 'stroke-width': '1.2' }));
+      svg.appendChild(mk('path', { d: 'M42 48 L42 10 A26 26 0 0 1 68 36 L68 48 Z', fill: preset.hi === 'R' ? hiCol : baseCol, stroke: '#64748b', 'stroke-width': '1.2' }));
+      svg.appendChild(mk('rect', { x: '34', y: '18', width: '12', height: '24', rx: '5', fill: preset.hi === 'M' ? hiCol : '#475569', stroke: '#0f172a', 'stroke-width': '1.2' }));
+      wrap.appendChild(svg);
+    }
+    if (tbody) {
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      for (const row of preset.rows) {
+        const trEl = document.createElement('tr');
+        const td1 = document.createElement('td');
+        const kbd = document.createElement('kbd');
+        kbd.className = 'cad-kbd';
+        kbd.textContent = row[0];
+        td1.appendChild(kbd);
+        const td2 = document.createElement('td');
+        td2.textContent = row[1];
+        trEl.appendChild(td1);
+        trEl.appendChild(td2);
+        tbody.appendChild(trEl);
+      }
+    }
+  }
+
+  let appSettings = loadAppSettings();
+  let draftSettings = Object.assign({}, appSettings);
+  applyAppSettingsToDom(appSettings);
+
+  // =========================================================================
+  // 9. SECURE SIGNED 1-CLICK UPDATER (DESKTOP TAURI ED25519 + PWA + STANDALONE)
+  // =========================================================================
+  const APP_SEMVER = '3.12.0';
   const AUTO_UPDATE_KEY = 'bionik_auto_update_optin';
+  const UPD_LAST_CHECK_KEY = 'bionik_upd_last_checked';
+  const UPD_SKIP_VER_KEY = 'bionik_upd_skipped_ver';
+  const UPD_SNOOZE_KEY = 'bionik_upd_snooze_until';
+  const MANUAL_COOLDOWN_MS = 30000;
+  const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000;
   const GITHUB_RELEASE_API = 'https://api.github.com/repos/23parsival23/bionischer-regalhalter/releases/latest';
   const RELEASES_LATEST_URL = 'https://github.com/23parsival23/bionischer-regalhalter/releases/latest';
   const ALLOWED_RELEASE_URL_RE = /^https:\/\/github\.com\/23parsival23\/bionischer-regalhalter\/releases\/.+$/;
@@ -4280,6 +4392,7 @@
   let swReloadPending = false;
   let desktopSignedUpdateReady = false;
   let updateCheckBusy = false;
+  let lastManualCheckMs = 0;
   let updaterState = { kind: 'offline', ver: null };
 
   function parseSemverParts(raw) {
@@ -4307,9 +4420,11 @@
 
   function getAutoUpdateOptIn() {
     try {
-      return localStorage.getItem(AUTO_UPDATE_KEY) === 'true';
+      const v = localStorage.getItem(AUTO_UPDATE_KEY);
+      // Default true per v3.12 (checks startup & daily unless explicitly disabled)
+      return v === null ? true : v === 'true';
     } catch (_e) {
-      return false;
+      return true;
     }
   }
 
@@ -4319,12 +4434,53 @@
     } catch (_e) {}
   }
 
+  function getLastCheckedAt() {
+    try { return localStorage.getItem(UPD_LAST_CHECK_KEY) || ''; } catch (_e) { return ''; }
+  }
+  function setLastCheckedAt(iso) {
+    try { localStorage.setItem(UPD_LAST_CHECK_KEY, iso); } catch (_e) {}
+  }
+  function getSkippedVersion() {
+    try { return localStorage.getItem(UPD_SKIP_VER_KEY) || ''; } catch (_e) { return ''; }
+  }
+  function setSkippedVersion(ver) {
+    try { localStorage.setItem(UPD_SKIP_VER_KEY, String(ver || '')); } catch (_e) {}
+  }
+  function getRemindUntilMs() {
+    try {
+      const n = Number(localStorage.getItem(UPD_SNOOZE_KEY));
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch (_e) { return 0; }
+  }
+  function setRemindUntilMs(ms) {
+    try { localStorage.setItem(UPD_SNOOZE_KEY, String(Math.max(0, Math.round(ms)))); } catch (_e) {}
+  }
+  function formatLastChecked(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString();
+  }
+  function shouldSuppressNotification(ver) {
+    if (!ver) return false;
+    if (getSkippedVersion() === ver) return true;
+    if (Date.now() < getRemindUntilMs()) return true;
+    return false;
+  }
+
   function syncUpdaterModalText() {
     const metaEl = document.getElementById('updCurrentMeta');
     const edition = isTauriDesktop
       ? 'Desktop (Tauri v2 / Rust)'
       : ((location.protocol === 'file:') ? 'Standalone HTML' : 'Web-App / Offline PWA');
     if (metaEl) metaEl.textContent = 'v' + APP_SEMVER + ' • ' + edition;
+
+    const lastTxt = 'Zuletzt geprüft: ' + formatLastChecked(getLastCheckedAt());
+    const lastEl = document.getElementById('updLastChecked');
+    if (lastEl) lastEl.textContent = lastTxt;
+    const setLastEl = document.getElementById('settingsUpdLast');
+    if (setLastEl) setLastEl.textContent = formatLastChecked(getLastCheckedAt());
+    const setVerEl = document.getElementById('settingsUpdVer');
+    if (setVerEl) setVerEl.textContent = 'v' + APP_SEMVER;
 
     const statEl = document.getElementById('updStatusText');
     if (statEl) {
@@ -4341,13 +4497,26 @@
 
     const instSpan = document.getElementById('t_updBtnInstall');
     if (instSpan) {
-      instSpan.textContent = desktopSignedUpdateReady ? tr('updBtnInstall') : tr('updBtnInstallPwa');
+      instSpan.textContent = desktopSignedUpdateReady ? 'Installieren (schließt App)' : tr('updBtnInstallPwa');
     }
+    const hasNewVer = (updaterState.kind === 'signed' || updaterState.kind === 'avail') && Boolean(updaterState.ver);
+    const btnSkip = document.getElementById('btnSkipUpdate');
+    const btnSnooze = document.getElementById('btnSnoozeUpdate');
+    if (btnSkip) btnSkip.classList.toggle('hidden', !hasNewVer);
+    if (btnSnooze) btnSnooze.classList.toggle('hidden', !hasNewVer);
   }
 
-  function markUpdateAvailable(hasUpdate) {
+  function markUpdateAvailable(hasUpdate, ver) {
+    const suppressed = hasUpdate && ver ? shouldSuppressNotification(ver) : false;
+    const show = hasUpdate && !suppressed;
     const dot = document.getElementById('updateBadgeDot');
-    if (dot) dot.classList.toggle('hidden', !hasUpdate);
+    if (dot) dot.classList.toggle('hidden', !show);
+    const pill = document.getElementById('btnUpdatePill');
+    const pillTxt = document.getElementById('updatePillText');
+    if (pill) {
+      pill.classList.toggle('hidden', !show);
+      if (show && pillTxt) pillTxt.textContent = ver ? ('Update auf v' + ver) : 'Update verfügbar';
+    }
   }
 
   function openUpdateModal() {
@@ -4386,6 +4555,11 @@
 
   async function checkForUpdates(isAuto) {
     if (updateCheckBusy) return null;
+    if (!isAuto && (Date.now() - lastManualCheckMs) < MANUAL_COOLDOWN_MS) {
+      syncUpdaterModalText();
+      return null;
+    }
+    if (!isAuto) lastManualCheckMs = Date.now();
     updateCheckBusy = true;
     const btnCheck = document.getElementById('btnCheckUpdates');
     const btnInstall = document.getElementById('btnInstallUpdate');
@@ -4417,12 +4591,14 @@
               linkGh.href = sanitizeReleaseUrl(res.releaseUrl);
               linkGh.classList.remove('hidden');
             }
-            markUpdateAvailable(true);
+            markUpdateAvailable(true, res.latestVersion);
+            setLastCheckedAt(new Date().toISOString());
             syncUpdaterModalText();
             return { updateAvailable: true, mode: 'tauri-signed', version: res.latestVersion };
           }
           // Already up to date on signed channel — still show latest English GitHub notes on manual check
           updaterState = { kind: 'uptodate', ver: null };
+          setLastCheckedAt(new Date().toISOString());
           if (!isAuto && notesBox) {
             try {
               const gh = await fetchGitHubLatestRelease();
@@ -4445,6 +4621,7 @@
 
       // 3. GitHub Releases latest API check (returns English Release Notes verbatim)
       const gh = await fetchGitHubLatestRelease();
+      setLastCheckedAt(new Date().toISOString());
       if (notesBox) notesBox.textContent = gh.notes;
       const isNewer = Boolean(gh.version && compareSemver(gh.version, APP_SEMVER) > 0);
 
@@ -4455,14 +4632,14 @@
           linkGh.href = gh.url;
           linkGh.classList.remove('hidden');
         }
-        markUpdateAvailable(true);
+        markUpdateAvailable(true, gh.version || APP_SEMVER);
       } else if (isNewer) {
         updaterState = { kind: 'avail', ver: gh.version };
         if (linkGh) {
           linkGh.href = gh.url;
           linkGh.classList.remove('hidden');
         }
-        markUpdateAvailable(true);
+        markUpdateAvailable(true, gh.version);
       } else {
         updaterState = { kind: 'uptodate', ver: null };
         markUpdateAvailable(false);
@@ -4533,6 +4710,9 @@
   }
 
   const btnOpenUpdates = document.getElementById('btnOpenUpdates');
+  const btnUpdatePill = document.getElementById('btnUpdatePill');
+  const btnSkipUpdate = document.getElementById('btnSkipUpdate');
+  const btnSnoozeUpdate = document.getElementById('btnSnoozeUpdate');
   const btnCloseUpdateModal = document.getElementById('btnCloseUpdateModal');
   const updateModalEl = document.getElementById('updateModal');
   const chkAutoUpdateEl = document.getElementById('chkAutoUpdateCheck');
@@ -4540,15 +4720,135 @@
   const btnInstallUpdateEl = document.getElementById('btnInstallUpdate');
 
   if (btnOpenUpdates) btnOpenUpdates.addEventListener('click', openUpdateModal);
+  if (btnUpdatePill) btnUpdatePill.addEventListener('click', openUpdateModal);
+  if (btnSkipUpdate) {
+    btnSkipUpdate.addEventListener('click', () => {
+      if (updaterState.ver) setSkippedVersion(updaterState.ver);
+      markUpdateAvailable(false);
+      closeUpdateModal();
+    });
+  }
+  if (btnSnoozeUpdate) {
+    btnSnoozeUpdate.addEventListener('click', () => {
+      setRemindUntilMs(Date.now() + SNOOZE_MS);
+      markUpdateAvailable(false);
+      closeUpdateModal();
+    });
+  }
   if (btnCloseUpdateModal) btnCloseUpdateModal.addEventListener('click', closeUpdateModal);
   if (updateModalEl) {
     updateModalEl.addEventListener('click', (e) => {
       if (e.target === updateModalEl) closeUpdateModal();
     });
   }
+
+  // Settings Modal wiring
+  const settingsModalEl = document.getElementById('settingsModal');
+  const btnOpenSettings = document.getElementById('btnOpenSettings');
+  const btnCloseSettingsX = document.getElementById('btnCloseSettingsX');
+  const selSettingTheme = document.getElementById('selSettingTheme');
+  const inpSettingScale = document.getElementById('inpSettingScale');
+  const lblSettingScaleVal = document.getElementById('lblSettingScaleVal');
+  const selSettingCvd = document.getElementById('selSettingCvd');
+  const selSettingNavPreset = document.getElementById('selSettingNavPreset');
+  const chkSettingsAutoUpdate = document.getElementById('chkSettingsAutoUpdate');
+  const btnSettingsCheckUpdates = document.getElementById('btnSettingsCheckUpdates');
+  const btnSettingsOpenUpdateDlg = document.getElementById('btnSettingsOpenUpdateDlg');
+  const btnSettingsDefaults = document.getElementById('btnSettingsDefaults');
+  const btnSettingsCancel = document.getElementById('btnSettingsCancel');
+  const btnSettingsApply = document.getElementById('btnSettingsApply');
+  const btnSettingsOk = document.getElementById('btnSettingsOk');
+
+  if (selSettingNavPreset) {
+    while (selSettingNavPreset.firstChild) selSettingNavPreset.removeChild(selSettingNavPreset.firstChild);
+    for (const p of CAD_NAV_PRESETS) {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.label;
+      selSettingNavPreset.appendChild(opt);
+    }
+  }
+
+  function syncSettingsControls(s) {
+    if (selSettingTheme) selSettingTheme.value = s.theme;
+    if (inpSettingScale) inpSettingScale.value = String(s.uiScalePct);
+    if (lblSettingScaleVal) lblSettingScaleVal.textContent = s.uiScalePct + ' %';
+    if (selSettingCvd) selSettingCvd.value = s.colorVision;
+    if (selSettingNavPreset) selSettingNavPreset.value = s.navPreset;
+    if (chkSettingsAutoUpdate) chkSettingsAutoUpdate.checked = getAutoUpdateOptIn();
+    renderNavMouseDiagram(getCadNavPreset(s.navPreset));
+    syncUpdaterModalText();
+  }
+
+  function openSettingsModal() {
+    draftSettings = Object.assign({}, appSettings);
+    syncSettingsControls(draftSettings);
+    if (settingsModalEl) settingsModalEl.classList.remove('hidden');
+  }
+
+  function closeSettingsModal(revert) {
+    if (revert) applyAppSettingsToDom(appSettings);
+    if (settingsModalEl) settingsModalEl.classList.add('hidden');
+  }
+
+  function commitDraftSettings() {
+    appSettings = sanitizeAppSettings(draftSettings);
+    saveAppSettings(appSettings);
+    applyAppSettingsToDom(appSettings);
+  }
+
+  document.querySelectorAll('.settings-rail-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.settingsTab || 'appearance';
+      document.querySelectorAll('.settings-rail-btn').forEach(b => b.classList.toggle('active', b === btn));
+      const pApp = document.getElementById('settingsPaneAppearance');
+      const pNav = document.getElementById('settingsPaneNavigation');
+      const pUpd = document.getElementById('settingsPaneUpdates');
+      if (pApp) pApp.classList.toggle('hidden', tab !== 'appearance');
+      if (pNav) pNav.classList.toggle('hidden', tab !== 'navigation');
+      if (pUpd) pUpd.classList.toggle('hidden', tab !== 'updates');
+    });
+  });
+
+  if (btnOpenSettings) btnOpenSettings.addEventListener('click', openSettingsModal);
+  if (btnCloseSettingsX) btnCloseSettingsX.addEventListener('click', () => closeSettingsModal(true));
+  if (settingsModalEl) {
+    settingsModalEl.addEventListener('click', (e) => {
+      if (e.target === settingsModalEl) closeSettingsModal(true);
+    });
+  }
+  if (selSettingTheme) selSettingTheme.addEventListener('change', () => { draftSettings.theme = selSettingTheme.value; applyAppSettingsToDom(sanitizeAppSettings(draftSettings)); });
+  if (inpSettingScale) inpSettingScale.addEventListener('input', () => {
+    const v = Math.round(Number(inpSettingScale.value)) || 100;
+    draftSettings.uiScalePct = Math.max(75, Math.min(200, v));
+    if (lblSettingScaleVal) lblSettingScaleVal.textContent = draftSettings.uiScalePct + ' %';
+    applyAppSettingsToDom(sanitizeAppSettings(draftSettings));
+  });
+  if (selSettingCvd) selSettingCvd.addEventListener('change', () => { draftSettings.colorVision = selSettingCvd.value; applyAppSettingsToDom(sanitizeAppSettings(draftSettings)); });
+  if (selSettingNavPreset) selSettingNavPreset.addEventListener('change', () => {
+    draftSettings.navPreset = selSettingNavPreset.value;
+    renderNavMouseDiagram(getCadNavPreset(draftSettings.navPreset));
+  });
+  if (chkSettingsAutoUpdate) chkSettingsAutoUpdate.addEventListener('change', () => {
+    const en = Boolean(chkSettingsAutoUpdate.checked);
+    setAutoUpdateOptIn(en);
+    if (chkAutoUpdateEl) chkAutoUpdateEl.checked = en;
+  });
+  if (btnSettingsCheckUpdates) btnSettingsCheckUpdates.addEventListener('click', () => checkForUpdates(false));
+  if (btnSettingsOpenUpdateDlg) btnSettingsOpenUpdateDlg.addEventListener('click', () => { closeSettingsModal(true); openUpdateModal(); });
+  if (btnSettingsDefaults) btnSettingsDefaults.addEventListener('click', () => {
+    draftSettings = Object.assign({}, DEFAULT_APP_SETTINGS);
+    syncSettingsControls(draftSettings);
+    applyAppSettingsToDom(draftSettings);
+  });
+  if (btnSettingsCancel) btnSettingsCancel.addEventListener('click', () => closeSettingsModal(true));
+  if (btnSettingsApply) btnSettingsApply.addEventListener('click', () => commitDraftSettings());
+  if (btnSettingsOk) btnSettingsOk.addEventListener('click', () => { commitDraftSettings(); closeSettingsModal(false); });
+
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && updateModalEl && !updateModalEl.classList.contains('hidden')) {
-      closeUpdateModal();
+    if (e.key === 'Escape') {
+      if (settingsModalEl && !settingsModalEl.classList.contains('hidden')) closeSettingsModal(true);
+      else if (updateModalEl && !updateModalEl.classList.contains('hidden')) closeUpdateModal();
     }
   });
   if (chkAutoUpdateEl) {
@@ -4572,7 +4872,15 @@
     getAutoUpdateOptIn
   };
 
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  if (isTauriDesktop) {
+    // Unregister any leftover Service Worker & clear stale caches inside Tauri desktop shell
+    if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => { try { r.unregister(); } catch (_e) {} })).catch(() => {});
+    }
+    if (typeof caches !== 'undefined' && typeof caches.keys === 'function') {
+      caches.keys().then(keys => keys.forEach(k => { try { caches.delete(k); } catch (_e) {} })).catch(() => {});
+    }
+  } else if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (swReloadPending) window.location.reload();
     });

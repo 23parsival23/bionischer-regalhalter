@@ -640,6 +640,167 @@ details[open] .group-open\:rotate-180 { transform: rotate(180deg); }
   accent-color: var(--success);
 }
 
+/* =========================================================================
+ * v3.12: Dual Themes (SolidCraft Slate & Dunkelblau WCAG AAA), CVD Filters,
+ *        Update Header Pill & SolidCraft Settings Modal + Mouse Diagram
+ * ========================================================================= */
+:root[data-theme="solidcraft"] {
+  --background: #1b1f26;
+  --foreground: #e6edf3;
+  --card: #222731;
+  --card-foreground: #e6edf3;
+  --secondary: #2b313c;
+  --secondary-foreground: #d0d7de;
+  --muted-foreground: #9ba6b4;
+  --border: #3a4250;
+  --primary: #38bdf8;
+  --primary-foreground: #0b1220;
+  --success: #3fb950;
+  --warning: #d29922;
+  --destructive: #f85149;
+}
+
+:root[data-theme="navy"] {
+  --background: #0b1220;
+  --foreground: #f8fafc;
+  --card: #111c30;
+  --card-foreground: #f8fafc;
+  --secondary: #1a2944;
+  --secondary-foreground: #e2e8f0;
+  --muted-foreground: #b6c4d9;
+  --border: #2f4368;
+  --primary: #7dd3fc;
+  --primary-foreground: #08101c;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --destructive: #f87171;
+}
+
+:root[data-cvd="protan"] body { filter: contrast(1.06) saturate(1.12) hue-rotate(-14deg); }
+:root[data-cvd="deutan"] body { filter: contrast(1.06) saturate(1.15) hue-rotate(12deg); }
+:root[data-cvd="tritan"] body { filter: contrast(1.08) saturate(1.10) hue-rotate(-32deg); }
+
+.update-pill {
+  background-color: #14532d;
+  color: #dcfce7;
+  border: 1px solid #22c55e;
+  border-radius: 9999px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.update-pill:hover { background-color: #166534; }
+
+.settings-modal-card {
+  width: 100%;
+  max-width: 48rem;
+  background-color: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  overflow: hidden;
+}
+.settings-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+}
+.settings-modal-body {
+  display: grid;
+  grid-template-columns: 11.5rem 1fr;
+  min-height: 22rem;
+  overflow-y: auto;
+}
+@media (max-width: 639px) {
+  .settings-modal-body { grid-template-columns: 1fr; }
+  .settings-rail { flex-direction: row !important; border-right: none !important; border-bottom: 1px solid var(--border); }
+}
+.settings-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  background-color: var(--background);
+  border-right: 1px solid var(--border);
+}
+.settings-rail-btn {
+  text-align: left;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.settings-rail-btn:hover { color: var(--foreground); background-color: var(--secondary); }
+.settings-rail-btn.active {
+  color: var(--foreground);
+  background-color: var(--secondary);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+.settings-pane {
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.settings-modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1.15rem;
+  border-top: 1px solid var(--border);
+  background-color: var(--background);
+}
+.nav-diagram-grid {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 1rem;
+  align-items: center;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+.nav-kbd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+.nav-kbd-table td {
+  padding: 0.28rem 0.35rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+.nav-kbd-table tr:last-child td { border-bottom: none; }
+kbd.cad-kbd {
+  display: inline-block;
+  padding: 0.1rem 0.38rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--foreground);
+  background-color: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+}
+
 /* Responsive Breakpoints (sm >= 640px, lg >= 1024px) */
 @media (min-width: 640px) {
   .sm\:p-5 { padding: 1.25rem; }

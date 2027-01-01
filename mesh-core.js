@@ -2602,7 +2602,7 @@ function createBionicMeshCore() {
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
       '  <metadata name="Title">' + escapeXmlAttr(metaTitle) + '</metadata>\n' +
-      '  <metadata name="Application">Bionic Shelf Bracket Studio v3.11</metadata>\n' +
+      '  <metadata name="Application">Bionic Shelf Bracket Studio v3.12</metadata>\n' +
       '  <metadata name="SlicerProfile">' + escapeXmlAttr(sp.profile) + '</metadata>\n' +
       '  <metadata name="PrintOrientation">' + escapeXmlAttr(sp.orient) + '</metadata>\n' +
       '  <metadata name="FiberDirectionAdvice">' + escapeXmlAttr(sp.fiberAdvice) + '</metadata>\n' +

@@ -22,7 +22,7 @@
             Bionik-Regalhalter Studio
           </h1>
           <span id="t_appBadge" class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            v3.11 • Offline PWA • 9 Designs • 3D-FEM
+            v3.12 • Offline PWA • 9 Designs • 3D-FEM
           </span>
           <span id="projectStatusBadge" class="hidden px-2 py-0.5 text-xs font-medium rounded-md bg-[var(--secondary)] text-[var(--success)]"></span>
         </div>
@@ -77,6 +77,14 @@
 
         <button id="btnResetProject" type="button" class="btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer">
           <span id="t_btnResetProj">Reset</span>
+        </button>
+
+        <button id="btnUpdatePill" type="button" class="update-pill hidden" title="Neues Update verfügbar">
+          <span id="updatePillText">Update verfügbar</span>
+        </button>
+
+        <button id="btnOpenSettings" type="button" class="btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer" title="Einstellungen">
+          <span id="t_btnSettings">⚙ Einstellungen</span>
         </button>
 
         <button id="btnOpenUpdates" type="button" class="btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium transition flex items-center gap-1.5 cursor-pointer">
@@ -790,14 +798,17 @@
       </div>
 
       <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-        <span id="updCurrentMeta" class="font-mono">v3.11.0</span>
-        <span id="updSecurityNote">Offline bis Klick • Verifiziert über GitHub HTTPS / Ed25519</span>
+        <span id="updCurrentMeta" class="font-mono">v3.12.0</span>
+        <span id="updSecurityNote">Fragt ausschließlich GitHub nach dem neuesten Release (Ed25519)</span>
       </div>
 
-      <label class="flex items-center gap-2 text-xs text-[var(--foreground)] cursor-pointer">
-        <input id="chkAutoUpdateCheck" type="checkbox" />
-        <span id="t_updAutoLbl">Beim Programmstart automatisch nach Updates suchen (Opt-in)</span>
-      </label>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <label class="flex items-center gap-2 text-[var(--foreground)] cursor-pointer">
+          <input id="chkAutoUpdateCheck" type="checkbox" checked />
+          <span id="t_updAutoLbl">Beim Programmstart &amp; täglich automatisch nach Updates suchen</span>
+        </label>
+        <span id="updLastChecked" class="text-[var(--muted-foreground)] font-mono">Zuletzt geprüft: —</span>
+      </div>
 
       <div class="rounded-lg p-2.5 bg-[var(--background)] border border-[var(--border)] text-xs space-y-2">
         <div id="updStatusText" class="font-medium text-[var(--foreground)]">Offline-Modus aktiv — noch keine Update-Prüfung gestartet.</div>
@@ -812,16 +823,120 @@
         <pre id="updNotesBox" class="update-notes-box">No release notes fetched yet. Click "Check for Updates" to load the latest English GitHub release notes.</pre>
       </div>
 
-      <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-        <button id="btnCheckUpdates" type="button" class="btn-active-hc px-3 py-1.5 rounded-lg text-xs cursor-pointer">
-          <span id="t_updBtnCheck">Nach Updates suchen</span>
-        </button>
-        <button id="btnInstallUpdate" type="button" class="hidden btn-active-hc px-3 py-1.5 rounded-lg text-xs cursor-pointer">
-          <span id="t_updBtnInstall">Jetzt mit 1 Klick aktualisieren</span>
-        </button>
-        <a id="linkReleaseDownload" href="https://github.com/23parsival23/bionischer-regalhalter/releases/latest" target="_blank" rel="noopener noreferrer" class="hidden btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">
-          <span id="t_updBtnGitHub">GitHub Release öffnen</span>
-        </a>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnSkipUpdate" type="button" class="hidden btn-secondary px-2.5 py-1.5 rounded-lg text-xs cursor-pointer">
+            <span>Diese Version überspringen</span>
+          </button>
+          <button id="btnSnoozeUpdate" type="button" class="hidden btn-secondary px-2.5 py-1.5 rounded-lg text-xs cursor-pointer">
+            <span>Später erinnern (3 Tage)</span>
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnCheckUpdates" type="button" class="btn-active-hc px-3 py-1.5 rounded-lg text-xs cursor-pointer">
+            <span id="t_updBtnCheck">Jetzt suchen</span>
+          </button>
+          <button id="btnInstallUpdate" type="button" class="hidden btn-active-hc px-3 py-1.5 rounded-lg text-xs cursor-pointer">
+            <span id="t_updBtnInstall">Installieren (schließt App)</span>
+          </button>
+          <a id="linkReleaseDownload" href="https://github.com/23parsival23/bionischer-regalhalter/releases/latest" target="_blank" rel="noopener noreferrer" class="hidden btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">
+            <span id="t_updBtnGitHub">Im Webbrowser herunterladen</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SolidCraft Settings Modal (Erscheinungsbild, Navigation 14 CAD Presets, Updates) -->
+  <div id="settingsModal" class="update-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="settings-modal-card">
+      <div class="settings-modal-head">
+        <h2 id="settingsModalTitle" class="text-base font-semibold text-[var(--foreground)]">Einstellungen</h2>
+        <button id="btnCloseSettingsX" type="button" class="btn-secondary px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">✕</button>
+      </div>
+      <div class="settings-modal-body">
+        <nav class="settings-rail" aria-label="Einstellungskategorien">
+          <button type="button" class="settings-rail-btn active" data-settings-tab="appearance">Erscheinungsbild</button>
+          <button type="button" class="settings-rail-btn" data-settings-tab="navigation">Navigation</button>
+          <button type="button" class="settings-rail-btn" data-settings-tab="updates">Updates</button>
+        </nav>
+
+        <div class="settings-pane" id="settingsPaneAppearance">
+          <div class="space-y-1.5 text-xs">
+            <label for="selSettingTheme" class="block font-medium text-[var(--foreground)]">Farbschema (Theme)</label>
+            <select id="selSettingTheme" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] cursor-pointer">
+              <option value="solidcraft">SolidCraft Slate (Standard)</option>
+              <option value="navy">Dunkelblau (WCAG AAA)</option>
+            </select>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <label for="inpSettingScale" class="font-medium text-[var(--foreground)]">Textskalierung (UI)</label>
+              <span id="lblSettingScaleVal" class="font-mono text-[var(--muted-foreground)]">100 %</span>
+            </div>
+            <input id="inpSettingScale" type="range" min="75" max="200" step="5" value="100" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-[var(--muted-foreground)] font-mono">
+              <span>75 %</span><span>100 %</span><span>150 %</span><span>200 %</span>
+            </div>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <label for="selSettingCvd" class="block font-medium text-[var(--foreground)]">Farbsehen (Barrierefreiheit)</label>
+            <select id="selSettingCvd" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] cursor-pointer">
+              <option value="off">Aus (Standard)</option>
+              <option value="protan">Protanopie / Rot-Schwäche</option>
+              <option value="deutan">Deuteranopie / Grün-Schwäche</option>
+              <option value="tritan">Tritanopie / Blau-Gelb-Schwäche</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-pane hidden" id="settingsPaneNavigation">
+          <div class="space-y-1.5 text-xs">
+            <label for="selSettingNavPreset" class="block font-medium text-[var(--foreground)]">CAD-Maussteuerung (14 Presets)</label>
+            <select id="selSettingNavPreset" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] cursor-pointer"></select>
+          </div>
+          <div class="nav-diagram-grid">
+            <div id="navMouseDiagramWrap" class="flex items-center justify-center"></div>
+            <table class="nav-kbd-table">
+              <tbody id="navShortcutsBody"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
+            Mausrad zoomt weiterhin mauszentriert in die 3D-Ansicht. Doppelklick zentriert die Kamera.
+          </p>
+        </div>
+
+        <div class="settings-pane hidden" id="settingsPaneUpdates">
+          <div class="rounded-lg p-3 bg-[var(--background)] border border-[var(--border)] text-xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium text-[var(--foreground)]">Installierte Version</span>
+              <span id="settingsUpdVer" class="font-mono text-[var(--foreground)]">v3.12.0</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[var(--muted-foreground)]">Zuletzt geprüft</span>
+              <span id="settingsUpdLast" class="font-mono text-[var(--muted-foreground)]">—</span>
+            </div>
+            <label class="flex items-center gap-2 text-[var(--foreground)] cursor-pointer pt-1">
+              <input id="chkSettingsAutoUpdate" type="checkbox" checked />
+              <span>Beim Start &amp; täglich automatisch prüfen</span>
+            </label>
+            <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
+              Datenschutz: Fragt ausschließlich GitHub Releases nach der neuesten signierten Version (Ed25519). Keine Telemetrie.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnSettingsCheckUpdates" type="button" class="btn-active-hc px-3 py-1.5 rounded-lg text-xs cursor-pointer">Jetzt suchen</button>
+            <button id="btnSettingsOpenUpdateDlg" type="button" class="btn-secondary px-3 py-1.5 rounded-lg text-xs cursor-pointer">Update-Dialog öffnen</button>
+          </div>
+        </div>
+      </div>
+      <div class="settings-modal-foot">
+        <button id="btnSettingsDefaults" type="button" class="btn-secondary px-3 py-1.5 rounded-lg text-xs cursor-pointer">Standardwerte</button>
+        <div class="flex items-center gap-2">
+          <button id="btnSettingsCancel" type="button" class="btn-secondary px-3 py-1.5 rounded-lg text-xs cursor-pointer">Abbrechen</button>
+          <button id="btnSettingsApply" type="button" class="btn-secondary px-3 py-1.5 rounded-lg text-xs cursor-pointer">Anwenden</button>
+          <button id="btnSettingsOk" type="button" class="btn-active-hc px-3 py-1.5 rounded-lg text-xs cursor-pointer">OK</button>
+        </div>
       </div>
     </div>
   </div>
